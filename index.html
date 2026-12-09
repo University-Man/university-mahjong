@@ -288,6 +288,24 @@
       color: #f5f2e9;
     }
 
+    .confirm-modal-card {
+      max-width: 420px;
+    }
+
+    .confirm-message {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: #edf5f1;
+      text-align: center;
+      margin: 6px 0 16px;
+    }
+
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
     .modal-title {
       font-size: 1.25rem;
       font-weight: 900;
@@ -832,6 +850,18 @@
   </style>
 </head>
 <body>
+  <!-- 確認ポップアップモーダル -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-card confirm-modal-card sans">
+      <div id="confirmModalTitle" class="modal-title">確 認</div>
+      <div id="confirmModalMessage" class="confirm-message">本当によろしいですか？</div>
+      <div class="confirm-actions">
+        <button id="confirmCancelBtn" type="button" class="mj-btn ghost" onclick="resolveConfirmModal(false)">キャンセル</button>
+        <button id="confirmOkBtn" type="button" class="mj-btn danger" onclick="resolveConfirmModal(true)">はい</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ルール確認モーダル -->
   <div id="rulesModal" class="modal-backdrop hidden">
     <div class="modal-card sans">
@@ -1112,7 +1142,7 @@
           <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="openYakuExamplesModal()">役の例</button>
           <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="openUnivListModal()">収録大学一覧</button>
         </div>
-        <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="resetToSetup()">ロビー・設定へ戻る</button>
+        <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnToSetup()">ロビー・設定へ戻る</button>
       </div>
     </div>
 
@@ -1123,7 +1153,7 @@
       </div>
       <div id="finalHandsArea"></div>
       <div class="row sans" style="margin-top: 14px;">
-        <button class="mj-btn accent" style="width: 100%;" onclick="resetToSetup()">新しい対局を始める</button>
+        <button class="mj-btn accent" style="width: 100%;" onclick="requestStartNewMatch()">新しい対局を始める</button>
       </div>
     </div>
   </div>
@@ -1309,6 +1339,7 @@
     let selectedRiverDiscardId = null;
     let handRevealed = false;
     let lastTurnOwnerKey = null;
+    let pendingConfirmResolver = null;
 
     let onlineState = {
       clientId: getOrCreateClientId(),
@@ -1330,6 +1361,77 @@
         localStorage.setItem(key, id);
       }
       return id;
+    }
+
+    function openConfirmModal(options = {}) {
+      const {
+        title = "確 認",
+        message = "本当によろしいですか？",
+        okLabel = "はい",
+        cancelLabel = "キャンセル"
+      } = options;
+
+      if (pendingConfirmResolver) {
+        const prevResolve = pendingConfirmResolver;
+        pendingConfirmResolver = null;
+        prevResolve(false);
+      }
+
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalMessage").textContent = message;
+      document.getElementById("confirmOkBtn").textContent = okLabel;
+      document.getElementById("confirmCancelBtn").textContent = cancelLabel;
+      document.getElementById("confirmModal").classList.remove("hidden");
+
+      return new Promise((resolve) => {
+        pendingConfirmResolver = resolve;
+      });
+    }
+
+    function resolveConfirmModal(accepted) {
+      document.getElementById("confirmModal").classList.add("hidden");
+      const resolver = pendingConfirmResolver;
+      pendingConfirmResolver = null;
+      if (resolver) {
+        resolver(Boolean(accepted));
+      }
+    }
+
+    async function requestReturnToSetup() {
+      const state = getActiveGameState();
+      const shouldConfirm = Boolean(state && !isShowdownReady(state));
+
+      if (shouldConfirm) {
+        const message = currentMode === "online"
+          ? "対局・整列の途中ですが、ロビー・設定画面へ戻っても本当によろしいですか？"
+          : "対局・整列の途中ですが、ロビー・設定画面へ戻っても本当によろしいですか？現在の進行状況は破棄されます。";
+        const ok = await openConfirmModal({
+          title: "ロビーへ戻りますか？",
+          message,
+          okLabel: "戻る",
+          cancelLabel: "対局を続ける"
+        });
+        if (!ok) return;
+      }
+
+      resetToSetup();
+    }
+
+    async function requestStartNewMatch() {
+      const state = getActiveGameState();
+      const shouldConfirm = Boolean(state && !isShowdownReady(state));
+
+      if (shouldConfirm) {
+        const ok = await openConfirmModal({
+          title: "新しい対局を始めますか？",
+          message: "まだ全員の並び順が確定していませんが、新しい対局を始める画面へ進んでも本当によろしいですか？",
+          okLabel: "新しい対局へ",
+          cancelLabel: "整列を続ける"
+        });
+        if (!ok) return;
+      }
+
+      resetToSetup();
     }
 
     function normalizeTurns(value) {
