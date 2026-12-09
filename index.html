@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>大学麻雀</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --felt-dark: #0a291e;
@@ -53,7 +54,6 @@
       gap: 10px;
     }
 
-    /* 雀卓の縁取りフレーム */
     .table-board {
       border: 6px solid var(--wood-frame);
       outline: 2px solid var(--gold);
@@ -67,7 +67,6 @@
         0 10px 25px rgba(0, 0, 0, 0.5);
     }
 
-    /* タイトル・セットアップ画面 */
     .title-emblem {
       text-align: center;
       padding: 14px 8px 18px;
@@ -90,11 +89,61 @@
       letter-spacing: 0.08em;
     }
 
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-tab {
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: rgba(6, 22, 16, 0.65);
+      color: #c8dcd3;
+      min-height: 44px;
+    }
+
+    .mode-tab.active {
+      background: linear-gradient(180deg, #277553 0%, #154933 100%);
+      color: var(--gold-soft);
+      border-color: var(--gold);
+      box-shadow: 0 2px 8px rgba(212, 175, 55, 0.25);
+    }
+
     .setup-box {
       background: rgba(8, 28, 21, 0.65);
       border: 1px solid rgba(212, 175, 55, 0.35);
       border-radius: 12px;
       padding: 14px;
+    }
+
+    .sub-card {
+      background: rgba(5, 19, 14, 0.65);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .room-code-box {
+      background: #081d15;
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .room-code-text {
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: 0.25em;
+      color: var(--gold-soft);
     }
 
     .setting-row {
@@ -149,7 +198,6 @@
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
     }
 
-    /* 麻雀風ボタン */
     button.mj-btn {
       border: 1px solid var(--gold);
       border-radius: 10px;
@@ -216,7 +264,6 @@
       cursor: not-allowed;
     }
 
-    /* ルール説明モーダル */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -267,7 +314,6 @@
       color: var(--gold-soft);
     }
 
-    /* 他家の裏向き牌エリア */
     .opponents-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -339,7 +385,6 @@
       box-shadow: 0 1px 0 var(--ivory-shade);
     }
 
-    /* 中央コンパス */
     .center-compass {
       background: #0c231a;
       border: 2px solid var(--gold);
@@ -380,7 +425,6 @@
       line-height: 1.45;
     }
 
-    /* 河（捨て牌エリア） */
     .river-area {
       background: rgba(5, 19, 14, 0.55);
       border: 1px solid rgba(212, 175, 55, 0.25);
@@ -484,7 +528,6 @@
       white-space: nowrap;
     }
 
-    /* 自分の手牌（理牌ラック） */
     .hand-rack {
       background: linear-gradient(180deg, rgba(16, 52, 39, 0.9) 0%, rgba(8, 28, 21, 0.95) 100%);
       border: 1.5px solid var(--gold);
@@ -635,11 +678,20 @@
       letter-spacing: 0.1em;
     }
 
+    .status-banner {
+      font-size: 0.8rem;
+      color: #fde68a;
+      background: rgba(146, 64, 14, 0.35);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <!-- ルール説明モーダル -->
   <div id="rulesModal" class="modal-backdrop hidden">
     <div class="modal-card sans">
       <div class="modal-title">大 学 麻 雀   対 局 ル ー ル</div>
@@ -658,44 +710,108 @@
   </div>
 
   <div class="app">
-    <!-- セットアップ画面 -->
     <div id="setupView" class="table-board">
       <div class="title-emblem">
         <h1>大 学 麻 雀</h1>
-        <div class="title-sub sans">全国実在136大学牌 ・ リーチ＆途中打ち止め対応</div>
+        <div class="title-sub sans">全国実在136大学牌 ・ 1台ローカル＆複数端末オンライン対応</div>
       </div>
 
       <div class="setup-box sans">
-        <div class="setting-row">
-          <div class="row">
-            <label for="playerCount"><strong>対局人数：</strong></label>
-            <select id="playerCount" onchange="renderPlayerInputs()">
-              <option value="2">2人打ち</option>
-              <option value="3">3人打ち</option>
-              <option value="4" selected>4人打ち</option>
-            </select>
-          </div>
-
-          <div class="row">
-            <label for="allowEarlyStop"><strong>途中打ち止め：</strong></label>
-            <select id="allowEarlyStop">
-              <option value="true" selected>あり（任意で打ち止め可）</option>
-              <option value="false">なし（全員8巡まで進行）</option>
-            </select>
-          </div>
-
-          <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openRulesModal()">ルール確認</button>
+        <div class="mode-tabs">
+          <button id="tabOnline" class="mode-tab active" onclick="switchMode('online')">複数端末（オンライン）</button>
+          <button id="tabLocal" class="mode-tab" onclick="switchMode('local')">1台の携帯（回し打ち）</button>
         </div>
 
-        <div id="playerInputs"></div>
+        <div id="onlinePanel">
+          <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+            <span style="font-size: 0.85rem; color: #cfe0d8;">各自の携帯から部屋コードまたは招待URLで参加</span>
+            <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openRulesModal()">ルール確認</button>
+          </div>
 
-        <div class="row" style="margin-top: 14px;">
-          <button class="mj-btn accent" style="width: 100%;" onclick="startGame()">対局開始（配牌する）</button>
+          <div class="player-setup-item">
+            <span class="wind-badge">名</span>
+            <input type="text" id="onlinePlayerName" value="対局者" maxlength="14" placeholder="あなたの表示名" style="flex:1;" />
+          </div>
+
+          <div class="sub-card">
+            <div style="font-weight: 700; color: var(--gold-soft); margin-bottom: 8px; font-size: 0.9rem;">新しく部屋を作る</div>
+            <div class="row" style="margin-bottom: 8px;">
+              <label for="onlineMaxPlayers" style="font-size: 0.85rem;">定員：</label>
+              <select id="onlineMaxPlayers">
+                <option value="2">2人</option>
+                <option value="3">3人</option>
+                <option value="4" selected>4人</option>
+              </select>
+
+              <label for="onlineAllowEarlyStop" style="font-size: 0.85rem; margin-left: 6px;">途中打ち止め：</label>
+              <select id="onlineAllowEarlyStop">
+                <option value="true" selected>あり</option>
+                <option value="false">なし</option>
+              </select>
+            </div>
+            <div class="row">
+              <button class="mj-btn accent" style="width: 100%;" onclick="createOnlineRoom()">部屋を作成する</button>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <div style="font-weight: 700; color: var(--gold-soft); margin-bottom: 8px; font-size: 0.9rem;">部屋コードで参加する</div>
+            <div class="row">
+              <input type="text" id="joinRoomCodeInput" maxlength="6" placeholder="6桁の部屋コード（例: AB12CD）" style="flex: 1; text-transform: uppercase;" />
+              <button class="mj-btn pick" onclick="joinOnlineRoomByInput()">参加する</button>
+            </div>
+          </div>
+
+          <div id="lobbyBox" class="sub-card hidden">
+            <div style="font-weight: 700; color: var(--gold-soft); font-size: 0.92rem;">対局待機ロビー</div>
+            <div class="room-code-box">
+              <div style="font-size: 0.75rem; color: #b8cfc5;">部屋コード</div>
+              <div id="lobbyRoomCode" class="room-code-text">------</div>
+              <div id="lobbyRuleSummary" style="font-size: 0.76rem; color: #fde68a; margin-top: 4px;"></div>
+              <div class="row" style="justify-content: center; margin-top: 8px;">
+                <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="copyInviteUrl()">招待URLをコピー</button>
+              </div>
+            </div>
+            <div id="lobbyMembersList" style="font-size: 0.85rem; line-height: 1.6;"></div>
+            <div class="row" style="margin-top: 12px;">
+              <button id="startOnlineGameBtn" class="mj-btn accent" style="width: 100%;" onclick="startOnlineMatch()" disabled>全員揃ったら対局開始</button>
+            </div>
+          </div>
+
+          <div id="onlineStatusMsg" class="status-banner hidden"></div>
+        </div>
+
+        <div id="localPanel" class="hidden">
+          <div class="setting-row">
+            <div class="row">
+              <label for="playerCount"><strong>対局人数：</strong></label>
+              <select id="playerCount" onchange="renderPlayerInputs()">
+                <option value="2">2人打ち</option>
+                <option value="3">3人打ち</option>
+                <option value="4" selected>4人打ち</option>
+              </select>
+            </div>
+
+            <div class="row">
+              <label for="allowEarlyStop"><strong>途中打ち止め：</strong></label>
+              <select id="allowEarlyStop">
+                <option value="true" selected>あり（任意で打ち止め可）</option>
+                <option value="false">なし（全員8巡まで進行）</option>
+              </select>
+            </div>
+
+            <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openRulesModal()">ルール確認</button>
+          </div>
+
+          <div id="playerInputs"></div>
+
+          <div class="row" style="margin-top: 14px;">
+            <button class="mj-btn accent" style="width: 100%;" onclick="startLocalGame()">対局開始（配牌する）</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- 対局画面 -->
     <div id="gameView" class="table-board hidden">
       <div id="opponentsBar" class="opponents-bar sans"></div>
 
@@ -705,7 +821,7 @@
           <div>巡目：<strong id="turnProgress">-</strong></div>
         </div>
         <div class="compass-center-box">
-          <div class="round-title" id="stopRuleLabel">大学一局</div>
+          <div class="round-title" id="roomBadgeTitle">大学一局</div>
           <div class="remain-tiles">山札 残 <strong id="deckCount" style="color: #fff;">0</strong> 枚</div>
         </div>
         <div class="compass-side" style="text-align: right;">
@@ -730,11 +846,11 @@
 
         <div class="row sans">
           <button id="revealBtn" class="mj-btn ghost" onclick="toggleHandVisibility()">牌を起こす</button>
-          <button id="drawBtn" class="mj-btn accent" onclick="drawTile()" disabled>ツモ（山から1枚）</button>
-          <button id="pickRiverBtn" class="mj-btn pick" onclick="pickSelectedRiverTile()" disabled>河から拾う</button>
-          <button id="discardBtn" class="mj-btn danger" onclick="discardSelectedTile()" disabled>打牌（捨てる）</button>
-          <button id="reachBtn" class="mj-btn reach" onclick="declareReach()" disabled>リーチ宣言</button>
-          <button id="stopBtn" class="mj-btn stop" onclick="declareStop()" disabled>この手で打ち止め</button>
+          <button id="drawBtn" class="mj-btn accent" disabled>ツモ（山から1枚）</button>
+          <button id="pickRiverBtn" class="mj-btn pick" disabled>河から拾う</button>
+          <button id="discardBtn" class="mj-btn danger" disabled>打牌（捨てる）</button>
+          <button id="reachBtn" class="mj-btn reach" disabled>リーチ宣言</button>
+          <button id="stopBtn" class="mj-btn stop" disabled>この手で打ち止め</button>
         </div>
 
         <div id="handArea"></div>
@@ -742,11 +858,10 @@
 
       <div class="row sans" style="justify-content: space-between; margin-top: 8px;">
         <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="openRulesModal()">ルール説明を見る</button>
-        <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="resetToSetup()">対局を終了して戻る</button>
+        <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="resetToSetup()">ロビー・設定へ戻る</button>
       </div>
     </div>
 
-    <!-- 終了・最終手牌画面 -->
     <div id="finishedView" class="table-board hidden">
       <div class="title-emblem">
         <h1>終 局 ・ 手 牌 確 定</h1>
@@ -760,7 +875,19 @@
   </div>
 
   <script>
-    // 全国136大学マスターデータ（国立30・公立25・私立81：関東30・関西20・その他31）
+    const SUPABASE_URL = "https://nsozoztmoapjtwxkaqjj.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_T0he9QlpXCvrRrjbmbzj1g_7TVFugwW;
+
+    const hasSupabaseConfig =
+      SUPABASE_URL.startsWith("https://") &&
+      !SUPABASE_URL.includes("YOUR_") &&
+      SUPABASE_ANON_KEY.length > 10 &&
+      !SUPABASE_ANON_KEY.includes("YOUR_");
+
+    const sbClient = hasSupabaseConfig
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
     const UNIVERSITIES = [
       { id: 1, name: "北海道大学", type: "国立", region: "北海道", tags: [] },
       { id: 2, name: "小樽商科大学", type: "国立", region: "北海道", tags: [] },
@@ -907,19 +1034,35 @@
     const WINDS = ["東", "南", "西", "北"];
     const MAX_TURNS = 8;
 
-    let state = {
+    let mode = "online";
+    let realtimeChannel = null;
+    let onlineSession = {
+      roomId: null,
+      mySeatIndex: null,
+      room: null,
+      players: []
+    };
+
+    let localState = {
       allowEarlyStop: true,
       players: [],
       deck: [],
       discards: [],
       globalTurnCount: 0,
       currentPlayerIndex: 0,
-      step: "draw", // "draw" | "discard"
+      step: "draw",
       handVisible: false,
       selectedTileId: null,
       selectedRiverTileId: null,
       justDrawnTileId: null,
       justAcquiredMode: null
+    };
+
+    let uiState = {
+      handVisible: false,
+      selectedTileId: null,
+      selectedRiverTileId: null,
+      rulesShownForCurrentMatch: false
     };
 
     function shuffle(array) {
@@ -929,6 +1072,15 @@
         [arr[i], arr[j]] = [arr[j], arr[i]];
       }
       return arr;
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
     }
 
     function getStampHtml(type) {
@@ -943,6 +1095,637 @@
 
     function closeRulesModal() {
       document.getElementById("rulesModal").classList.add("hidden");
+    }
+
+    function showOnlineMsg(msg) {
+      const el = document.getElementById("onlineStatusMsg");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function clearOnlineMsg() {
+      document.getElementById("onlineStatusMsg").classList.add("hidden");
+    }
+
+    function switchMode(nextMode) {
+      mode = nextMode;
+      document.getElementById("tabOnline").classList.toggle("active", mode === "online");
+      document.getElementById("tabLocal").classList.toggle("active", mode === "local");
+      document.getElementById("onlinePanel").classList.toggle("hidden", mode !== "online");
+      document.getElementById("localPanel").classList.toggle("hidden", mode !== "local");
+      clearOnlineMsg();
+      if (mode === "local") renderPlayerInputs();
+    }
+
+    async function createOnlineRoom() {
+      clearOnlineMsg();
+      if (!sbClient) {
+        showOnlineMsg("コード内の SUPABASE_URL と SUPABASE_ANON_KEY を設定してください。");
+        return;
+      }
+
+      const playerName = (document.getElementById("onlinePlayerName").value || "").trim() || "対局者1";
+      const maxPlayers = Number(document.getElementById("onlineMaxPlayers").value);
+      const allowEarlyStop = document.getElementById("onlineAllowEarlyStop").value === "true";
+      const roomId = generateRoomCode();
+
+      const { error: roomErr } = await sbClient.from("rooms").insert({
+        id: roomId,
+        status: "waiting",
+        max_players: maxPlayers,
+        allow_early_stop: allowEarlyStop,
+        current_player_index: 0,
+        step: "draw",
+        global_turn_count: 0,
+        deck: [],
+        discards: []
+      });
+
+      if (roomErr) {
+        showOnlineMsg("部屋作成エラー: " + roomErr.message);
+        return;
+      }
+
+      const { error: pErr } = await sbClient.from("room_players").insert({
+        room_id: roomId,
+        seat_index: 0,
+        wind: WINDS[0],
+        player_name: playerName,
+        hand: [],
+        turns_completed: 0,
+        owned_discard_ids: [],
+        reached: false,
+        stopped: false
+      });
+
+      if (pErr) {
+        showOnlineMsg("参加者登録エラー: " + pErr.message);
+        return;
+      }
+
+      onlineSession.roomId = roomId;
+      onlineSession.mySeatIndex = 0;
+      uiState.rulesShownForCurrentMatch = false;
+      subscribeToRoom(roomId);
+      await refreshOnlineRoomState();
+    }
+
+    async function joinOnlineRoomByInput() {
+      const code = (document.getElementById("joinRoomCodeInput").value || "").trim().toUpperCase();
+      if (code.length < 4) {
+        showOnlineMsg("6桁の部屋コードを入力してください。");
+        return;
+      }
+      await joinOnlineRoom(code);
+    }
+
+    async function joinOnlineRoom(roomId) {
+      clearOnlineMsg();
+      if (!sbClient) {
+        showOnlineMsg("コード内の SUPABASE_URL と SUPABASE_ANON_KEY を設定してください。");
+        return;
+      }
+
+      const playerName = (document.getElementById("onlinePlayerName").value || "").trim() || "対局者";
+
+      const { data: roomData, error: roomErr } = await sbClient
+        .from("rooms")
+        .select("*")
+        .eq("id", roomId)
+        .single();
+
+      if (roomErr || !roomData) {
+        showOnlineMsg("指定された部屋が見つかりません。コードを確認してください。");
+        return;
+      }
+
+      const { data: existingPlayers } = await sbClient
+        .from("room_players")
+        .select("*")
+        .eq("room_id", roomId)
+        .order("seat_index", { ascending: true });
+
+      const list = existingPlayers || [];
+      const sameNameSeat = list.find(p => p.player_name === playerName);
+
+      if (sameNameSeat) {
+        onlineSession.roomId = roomId;
+        onlineSession.mySeatIndex = sameNameSeat.seat_index;
+      } else {
+        if (roomData.status !== "waiting") {
+          showOnlineMsg("この部屋はすでに対局中です。");
+          return;
+        }
+        if (list.length >= roomData.max_players) {
+          showOnlineMsg("この部屋は満員です。");
+          return;
+        }
+        const nextSeat = list.length;
+        const { error: joinErr } = await sbClient.from("room_players").insert({
+          room_id: roomId,
+          seat_index: nextSeat,
+          wind: WINDS[nextSeat],
+          player_name: playerName,
+          hand: [],
+          turns_completed: 0,
+          owned_discard_ids: [],
+          reached: false,
+          stopped: false
+        });
+        if (joinErr) {
+          showOnlineMsg("参加エラー: " + joinErr.message);
+          return;
+        }
+        onlineSession.roomId = roomId;
+        onlineSession.mySeatIndex = nextSeat;
+      }
+
+      uiState.rulesShownForCurrentMatch = false;
+      subscribeToRoom(roomId);
+      await refreshOnlineRoomState();
+    }
+
+    function subscribeToRoom(roomId) {
+      if (realtimeChannel && sbClient) {
+        sbClient.removeChannel(realtimeChannel);
+      }
+      if (!sbClient) return;
+
+      realtimeChannel = sbClient
+        .channel("room-" + roomId)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "rooms", filter: `id=eq.${roomId}` },
+          () => refreshOnlineRoomState()
+        )
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "room_players", filter: `room_id=eq.${roomId}` },
+          () => refreshOnlineRoomState()
+        )
+        .subscribe();
+    }
+
+    async function refreshOnlineRoomState() {
+      if (!sbClient || !onlineSession.roomId) return;
+
+      const { data: room } = await sbClient
+        .from("rooms")
+        .select("*")
+        .eq("id", onlineSession.roomId)
+        .single();
+
+      const { data: players } = await sbClient
+        .from("room_players")
+        .select("*")
+        .eq("room_id", onlineSession.roomId)
+        .order("seat_index", { ascending: true });
+
+      if (!room || !players) return;
+
+      onlineSession.room = room;
+      onlineSession.players = players;
+
+      if (room.status === "waiting") {
+        renderLobby();
+      } else if (room.status === "playing") {
+        document.getElementById("setupView").classList.add("hidden");
+        document.getElementById("finishedView").classList.add("hidden");
+        document.getElementById("gameView").classList.remove("hidden");
+        renderOnlineGame();
+        if (!uiState.rulesShownForCurrentMatch) {
+          uiState.rulesShownForCurrentMatch = true;
+          openRulesModal();
+        }
+      } else if (room.status === "finished") {
+        showFinishedViewFromPlayers(players);
+      }
+    }
+
+    function renderLobby() {
+      const room = onlineSession.room;
+      const players = onlineSession.players;
+      if (!room) return;
+
+      document.getElementById("lobbyBox").classList.remove("hidden");
+      document.getElementById("lobbyRoomCode").textContent = room.id;
+      document.getElementById("lobbyRuleSummary").textContent =
+        `途中打ち止め：${room.allow_early_stop !== false ? "あり（任意で打ち止め可）" : "なし（8巡固定）"}`;
+
+      const membersHtml = players
+        .map(p => `<div><span class="wind-badge" style="width:22px;height:22px;font-size:0.78rem;">${p.wind}</span> <strong>${p.player_name}</strong> ${p.seat_index === onlineSession.mySeatIndex ? "(あなた)" : ""}</div>`)
+        .join("");
+      document.getElementById("lobbyMembersList").innerHTML =
+        `<div style="margin-bottom:4px;color:#c5d6ce;">参加者（${players.length} / ${room.max_players}人）：</div>` + membersHtml;
+
+      const startBtn = document.getElementById("startOnlineGameBtn");
+      const isHost = onlineSession.mySeatIndex === 0;
+      if (isHost) {
+        startBtn.disabled = players.length < 2;
+        startBtn.textContent = players.length >= 2 ? `対局開始（${players.length}人で配牌）` : "2人以上揃うと開始できます";
+      } else {
+        startBtn.disabled = true;
+        startBtn.textContent = "ホストが対局を開始するのを待っています...";
+      }
+    }
+
+    function copyInviteUrl() {
+      if (!onlineSession.roomId) return;
+      const url = `${window.location.origin}${window.location.pathname}?room=${onlineSession.roomId}`;
+      navigator.clipboard?.writeText(url).then(() => {
+        showOnlineMsg("招待URLをコピーしました！友だちに送ってください。");
+      }).catch(() => {
+        showOnlineMsg("招待URL: " + url);
+      });
+    }
+
+    async function startOnlineMatch() {
+      if (!sbClient || !onlineSession.room || onlineSession.mySeatIndex !== 0) return;
+
+      const players = onlineSession.players;
+      if (players.length < 2) return;
+
+      const shuffled = shuffle(UNIVERSITIES);
+
+      for (const p of players) {
+        const hand = shuffled.splice(0, 10);
+        await sbClient
+          .from("room_players")
+          .update({
+            hand,
+            turns_completed: 0,
+            owned_discard_ids: [],
+            reached: false,
+            stopped: false
+          })
+          .eq("id", p.id);
+      }
+
+      await sbClient
+        .from("rooms")
+        .update({
+          status: "playing",
+          current_player_index: 0,
+          step: "draw",
+          global_turn_count: 0,
+          deck: shuffled,
+          discards: [],
+          just_drawn_tile_id: null,
+          just_acquired_mode: null
+        })
+        .eq("id", onlineSession.room.id);
+
+      await refreshOnlineRoomState();
+    }
+
+    function getOnlineDiscardPickStatus(discardItem, myPlayer, totalPlayers) {
+      if (
+        discardItem.byPlayerId === myPlayer.seat_index ||
+        (myPlayer.owned_discard_ids || []).includes(discardItem.id)
+      ) {
+        return { canPick: false, reason: "own" };
+      }
+      const elapsed = (onlineSession.room.global_turn_count || 0) - (discardItem.discardTurnIndex || 0);
+      if (elapsed >= totalPlayers) {
+        return { canPick: false, reason: "expired" };
+      }
+      return { canPick: true, reason: "fresh" };
+    }
+
+    function isOnlinePlayerDone(p) {
+      return Boolean(p.stopped) || (p.turns_completed || 0) >= MAX_TURNS;
+    }
+
+    function findNextOnlineSeat(players, currentSeat) {
+      const len = players.length;
+      let idx = (currentSeat + 1) % len;
+      let guard = 0;
+      while (isOnlinePlayerDone(players[idx]) && guard < len) {
+        idx = (idx + 1) % len;
+        guard += 1;
+      }
+      return idx;
+    }
+
+    async function onlineDrawTile() {
+      const room = onlineSession.room;
+      const players = onlineSession.players;
+      const myPlayer = players.find(p => p.seat_index === onlineSession.mySeatIndex);
+      if (!room || !myPlayer || isOnlinePlayerDone(myPlayer)) return;
+      if (room.current_player_index !== myPlayer.seat_index || room.step !== "draw") return;
+
+      const deck = [...(room.deck || [])];
+      if (deck.length === 0) return;
+
+      const drawn = deck.shift();
+      const nextHand = [...(myPlayer.hand || []), drawn];
+
+      uiState.handVisible = true;
+      uiState.selectedTileId = null;
+      uiState.selectedRiverTileId = null;
+
+      await sbClient.from("room_players").update({ hand: nextHand }).eq("id", myPlayer.id);
+      await sbClient
+        .from("rooms")
+        .update({
+          deck,
+          step: "discard",
+          just_drawn_tile_id: drawn.id,
+          just_acquired_mode: "tsumo"
+        })
+        .eq("id", room.id);
+
+      await refreshOnlineRoomState();
+    }
+
+    async function onlinePickRiverTile() {
+      const room = onlineSession.room;
+      const players = onlineSession.players;
+      const myPlayer = players.find(p => p.seat_index === onlineSession.mySeatIndex);
+      if (!room || !myPlayer || !uiState.selectedRiverTileId || isOnlinePlayerDone(myPlayer)) return;
+      if (room.current_player_index !== myPlayer.seat_index || room.step !== "draw") return;
+
+      const discards = [...(room.discards || [])];
+      const idx = discards.findIndex(d => d.id === uiState.selectedRiverTileId);
+      if (idx === -1) return;
+
+      const target = discards[idx];
+      const status = getOnlineDiscardPickStatus(target, myPlayer, players.length);
+      if (!status.canPick) return;
+
+      const [picked] = discards.splice(idx, 1);
+      const cleanTile = {
+        id: picked.id,
+        name: picked.name,
+        type: picked.type,
+        region: picked.region,
+        tags: picked.tags || []
+      };
+      const nextHand = [...(myPlayer.hand || []), cleanTile];
+
+      uiState.handVisible = true;
+      uiState.selectedTileId = null;
+      uiState.selectedRiverTileId = null;
+
+      await sbClient.from("room_players").update({ hand: nextHand }).eq("id", myPlayer.id);
+      await sbClient
+        .from("rooms")
+        .update({
+          discards,
+          step: "discard",
+          just_drawn_tile_id: cleanTile.id,
+          just_acquired_mode: "picked"
+        })
+        .eq("id", room.id);
+
+      await refreshOnlineRoomState();
+    }
+
+    async function onlineDiscardTile() {
+      const room = onlineSession.room;
+      const players = onlineSession.players;
+      const myPlayer = players.find(p => p.seat_index === onlineSession.mySeatIndex);
+      if (!room || !myPlayer || uiState.selectedTileId === null) return;
+      if (room.current_player_index !== myPlayer.seat_index || room.step !== "discard") return;
+
+      const hand = [...(myPlayer.hand || [])];
+      const idx = hand.findIndex(t => t.id === uiState.selectedTileId);
+      if (idx === -1) return;
+
+      const [discarded] = hand.splice(idx, 1);
+      const ownedDiscardIds = [...(myPlayer.owned_discard_ids || []), discarded.id];
+      const nextTurnsCompleted = (myPlayer.turns_completed || 0) + 1;
+      const nextTurnCount = (room.global_turn_count || 0) + 1;
+
+      const discards = [
+        ...(room.discards || []),
+        {
+          ...discarded,
+          by: myPlayer.player_name,
+          byPlayerId: myPlayer.seat_index,
+          wind: myPlayer.wind,
+          discardTurnIndex: room.global_turn_count || 0
+        }
+      ];
+
+      await sbClient
+        .from("room_players")
+        .update({
+          hand,
+          turns_completed: nextTurnsCompleted,
+          owned_discard_ids: ownedDiscardIds
+        })
+        .eq("id", myPlayer.id);
+
+      const { data: updatedPlayers } = await sbClient
+        .from("room_players")
+        .select("*")
+        .eq("room_id", room.id)
+        .order("seat_index", { ascending: true });
+
+      const list = updatedPlayers || players;
+      const allFinished = list.every(p => isOnlinePlayerDone(p));
+      const nextSeat = findNextOnlineSeat(list, room.current_player_index);
+
+      uiState.selectedTileId = null;
+      uiState.selectedRiverTileId = null;
+
+      await sbClient
+        .from("rooms")
+        .update({
+          status: allFinished ? "finished" : "playing",
+          discards,
+          global_turn_count: nextTurnCount,
+          current_player_index: nextSeat,
+          step: "draw",
+          just_drawn_tile_id: null,
+          just_acquired_mode: null
+        })
+        .eq("id", room.id);
+
+      await refreshOnlineRoomState();
+    }
+
+    async function onlineDeclareReach() {
+      const room = onlineSession.room;
+      const players = onlineSession.players;
+      const myPlayer = players.find(p => p.seat_index === onlineSession.mySeatIndex);
+      if (!room || !myPlayer || isOnlinePlayerDone(myPlayer) || myPlayer.reached) return;
+      if (room.current_player_index !== myPlayer.seat_index) return;
+
+      await sbClient.from("room_players").update({ reached: true }).eq("id", myPlayer.id);
+      await refreshOnlineRoomState();
+    }
+
+    async function onlineDeclareStop() {
+      const room = onlineSession.room;
+      const players = onlineSession.players;
+      const myPlayer = players.find(p => p.seat_index === onlineSession.mySeatIndex);
+      if (!room || !myPlayer || room.allow_early_stop === false || isOnlinePlayerDone(myPlayer)) return;
+      if (room.current_player_index !== myPlayer.seat_index) return;
+
+      let hand = [...(myPlayer.hand || [])];
+      const ownedDiscardIds = [...(myPlayer.owned_discard_ids || [])];
+      const discards = [...(room.discards || [])];
+      let nextTurnCount = room.global_turn_count || 0;
+
+      if (hand.length > 10) {
+        const extraTile = hand.pop();
+        if (extraTile) {
+          ownedDiscardIds.push(extraTile.id);
+          discards.push({
+            ...extraTile,
+            by: myPlayer.player_name,
+            byPlayerId: myPlayer.seat_index,
+            wind: myPlayer.wind,
+            discardTurnIndex: nextTurnCount
+          });
+          nextTurnCount += 1;
+        }
+      }
+
+      await sbClient
+        .from("room_players")
+        .update({
+          hand,
+          stopped: true,
+          owned_discard_ids: ownedDiscardIds
+        })
+        .eq("id", myPlayer.id);
+
+      const { data: updatedPlayers } = await sbClient
+        .from("room_players")
+        .select("*")
+        .eq("room_id", room.id)
+        .order("seat_index", { ascending: true });
+
+      const list = updatedPlayers || players;
+      const allFinished = list.every(p => isOnlinePlayerDone(p));
+      const nextSeat = findNextOnlineSeat(list, room.current_player_index);
+
+      uiState.selectedTileId = null;
+      uiState.selectedRiverTileId = null;
+
+      await sbClient
+        .from("rooms")
+        .update({
+          status: allFinished ? "finished" : "playing",
+          discards,
+          global_turn_count: nextTurnCount,
+          current_player_index: nextSeat,
+          step: "draw",
+          just_drawn_tile_id: null,
+          just_acquired_mode: null
+        })
+        .eq("id", room.id);
+
+      await refreshOnlineRoomState();
+    }
+
+    function renderOnlineGame() {
+      const room = onlineSession.room;
+      const players = onlineSession.players;
+      const myPlayer = players.find(p => p.seat_index === onlineSession.mySeatIndex);
+      if (!room || !myPlayer) return;
+
+      const allowEarlyStop = room.allow_early_stop !== false;
+      const activePlayer = players[room.current_player_index] || players[0];
+      const isMyTurn = activePlayer.seat_index === myPlayer.seat_index && !isOnlinePlayerDone(myPlayer);
+      const discards = room.discards || [];
+      const deck = room.deck || [];
+      const myHand = myPlayer.hand || [];
+
+      const totalHeld = players.reduce((sum, p) => sum + ((p.hand || []).length), 0);
+      const usedCount = totalHeld + discards.length;
+
+      document.getElementById("roomBadgeTitle").textContent = `部屋 ${room.id}${allowEarlyStop ? "・止可" : "・8巡"}`;
+      document.getElementById("deckCount").textContent = deck.length;
+      document.getElementById("usedCount").textContent = usedCount;
+      document.getElementById("handCount").textContent = myHand.length;
+      document.getElementById("currentPlayerLabel").textContent = `${activePlayer.wind}家・${activePlayer.player_name}`;
+      document.getElementById("turnProgress").textContent = `${Math.min((myPlayer.turns_completed || 0) + 1, MAX_TURNS)} / ${MAX_TURNS} 巡目`;
+
+      document.getElementById("opponentsBar").innerHTML = players
+        .map(p => {
+          const isCurrent = p.seat_index === activePlayer.seat_index;
+          const hCount = (p.hand || []).length;
+          const miniTiles = Array.from({ length: hCount })
+            .map(() => `<span class="mini-tile-back"></span>`)
+            .join("");
+          return `
+            <div class="opponent-seat ${isCurrent ? "active-seat" : ""}">
+              <div class="seat-header">
+                <span><strong>${p.wind}</strong> ${p.player_name} ${p.seat_index === myPlayer.seat_index ? "(自)" : ""}</span>
+                <span>${p.turns_completed || 0}/${MAX_TURNS}巡</span>
+              </div>
+              <div class="seat-badges sans">
+                ${p.reached ? `<span class="badge-reach">リーチ</span>` : ""}
+                ${p.stopped ? `<span class="badge-stopped">打ち止め</span>` : ""}
+              </div>
+              <div class="mini-backs">${miniTiles}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const pickableDiscards = discards.filter(d => getOnlineDiscardPickStatus(d, myPlayer, players.length).canPick);
+      const selectedRiverTile = pickableDiscards.find(d => d.id === uiState.selectedRiverTileId);
+
+      const revealBtn = document.getElementById("revealBtn");
+      const drawBtn = document.getElementById("drawBtn");
+      const pickRiverBtn = document.getElementById("pickRiverBtn");
+      const discardBtn = document.getElementById("discardBtn");
+      const reachBtn = document.getElementById("reachBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const phaseText = document.getElementById("phaseText");
+      const guideText = document.getElementById("guideText");
+
+      revealBtn.textContent = uiState.handVisible ? "手牌を隠す" : "手牌を見る";
+      drawBtn.onclick = onlineDrawTile;
+      pickRiverBtn.onclick = onlinePickRiverTile;
+      discardBtn.onclick = onlineDiscardTile;
+      reachBtn.onclick = onlineDeclareReach;
+      stopBtn.onclick = onlineDeclareStop;
+
+      if (myPlayer.stopped) {
+        phaseText.textContent = "あなたは「打ち止め」宣言済みです";
+        guideText.textContent = "他プレイヤーの進行を見守っています。全員が終了すると最終手牌画面へ進みます。";
+        drawBtn.disabled = true;
+        pickRiverBtn.disabled = true;
+        discardBtn.disabled = true;
+      } else if (!isMyTurn) {
+        phaseText.textContent = `【${activePlayer.wind}家】${activePlayer.player_name} の手番を待機中...`;
+        guideText.textContent = "相手の操作が完了すると自動的に画面が更新されます。自分の手牌はいつでも確認できます。";
+        drawBtn.disabled = true;
+        pickRiverBtn.disabled = true;
+        pickRiverBtn.textContent = "河から拾う";
+        discardBtn.disabled = true;
+      } else if (room.step === "draw") {
+        phaseText.textContent = `あなたのツモ番です（${myPlayer.wind}家）${myPlayer.reached ? "（リーチ中）" : ""}`;
+        guideText.textContent = pickableDiscards.length > 0
+          ? "「ツモ」か「河から拾う」を選ぶか、リーチ宣言・打ち止め宣言を行えます。"
+          : "「ツモ（山から1枚）」を押すか、リーチ宣言・打ち止め宣言を行えます。";
+        drawBtn.disabled = deck.length === 0;
+        pickRiverBtn.disabled = !selectedRiverTile;
+        pickRiverBtn.textContent = selectedRiverTile ? `「${selectedRiverTile.name}」を拾う` : "河から拾う";
+        discardBtn.disabled = true;
+      } else {
+        phaseText.textContent = `あなたの打牌番です（${myPlayer.wind}家・捨てる牌を選択）${myPlayer.reached ? "（リーチ中）" : ""}`;
+        guideText.textContent = "手牌を1枚タップしてせり上げ、「打牌（捨てる）」を押すと10枚に戻り次家へ移ります。";
+        drawBtn.disabled = true;
+        pickRiverBtn.disabled = true;
+        pickRiverBtn.textContent = "河から拾う";
+        discardBtn.disabled = uiState.selectedTileId === null;
+      }
+
+      reachBtn.disabled = !isMyTurn || Boolean(myPlayer.reached);
+      reachBtn.textContent = myPlayer.reached ? "リーチ済" : "リーチ宣言";
+
+      stopBtn.classList.toggle("hidden", !allowEarlyStop);
+      stopBtn.disabled = !allowEarlyStop || !isMyTurn || Boolean(myPlayer.stopped);
+
+      renderRiverView(discards, d => getOnlineDiscardPickStatus(d, myPlayer, players.length), isMyTurn && room.step === "draw");
+      renderMyHandView(myHand, isMyTurn && room.step === "discard", room.just_drawn_tile_id, room.just_acquired_mode);
     }
 
     function renderPlayerInputs() {
@@ -960,34 +1743,38 @@
       }
     }
 
-    function isPlayerDone(player) {
+    function isLocalPlayerDone(player) {
       return Boolean(player.stopped) || player.turnsCompleted >= MAX_TURNS;
     }
 
-    function allPlayersFinished() {
-      return state.players.every(p => isPlayerDone(p));
-    }
-
-    function advanceToNextActivePlayer() {
-      if (allPlayersFinished()) {
-        showFinishedView();
+    function advanceLocalTurn() {
+      if (localState.players.every(p => isLocalPlayerDone(p))) {
+        showFinishedViewFromPlayers(
+          localState.players.map(p => ({
+            wind: p.wind,
+            player_name: p.name,
+            hand: p.hand,
+            reached: p.reached,
+            stopped: p.stopped
+          }))
+        );
         return;
       }
 
-      const len = state.players.length;
-      let nextIdx = (state.currentPlayerIndex + 1) % len;
+      const len = localState.players.length;
+      let nextIdx = (localState.currentPlayerIndex + 1) % len;
       let guard = 0;
-      while (isPlayerDone(state.players[nextIdx]) && guard < len) {
+      while (isLocalPlayerDone(localState.players[nextIdx]) && guard < len) {
         nextIdx = (nextIdx + 1) % len;
         guard += 1;
       }
 
-      state.currentPlayerIndex = nextIdx;
-      state.step = "draw";
-      renderGame();
+      localState.currentPlayerIndex = nextIdx;
+      localState.step = "draw";
+      renderLocalGame();
     }
 
-    function startGame() {
+    function startLocalGame() {
       const count = Number(document.getElementById("playerCount").value);
       const allowEarlyStop = document.getElementById("allowEarlyStop").value === "true";
       const shuffledDeck = shuffle(UNIVERSITIES);
@@ -1008,7 +1795,7 @@
         });
       }
 
-      state = {
+      localState = {
         allowEarlyStop,
         players,
         deck: shuffledDeck,
@@ -1023,75 +1810,59 @@
         justAcquiredMode: null
       };
 
+      uiState.handVisible = false;
+      uiState.selectedTileId = null;
+      uiState.selectedRiverTileId = null;
+
       document.getElementById("setupView").classList.add("hidden");
       document.getElementById("finishedView").classList.add("hidden");
       document.getElementById("gameView").classList.remove("hidden");
-      renderGame();
+      renderLocalGame();
       openRulesModal();
     }
 
-    function getCurrentPlayer() {
-      return state.players[state.currentPlayerIndex];
+    function getLocalCurrentPlayer() {
+      return localState.players[localState.currentPlayerIndex];
     }
 
-    function getDiscardPickStatus(discardItem, player) {
+    function getLocalDiscardPickStatus(discardItem, player) {
       if (discardItem.byPlayerId === player.id || player.ownedDiscardIds.includes(discardItem.id)) {
         return { canPick: false, reason: "own" };
       }
-      const turnsElapsedSinceDiscard = state.globalTurnCount - discardItem.discardTurnIndex;
-      if (turnsElapsedSinceDiscard >= state.players.length) {
+      const elapsed = localState.globalTurnCount - discardItem.discardTurnIndex;
+      if (elapsed >= localState.players.length) {
         return { canPick: false, reason: "expired" };
       }
       return { canPick: true, reason: "fresh" };
     }
 
-    function toggleHandVisibility() {
-      state.handVisible = !state.handVisible;
-      state.selectedTileId = null;
-      renderGame();
-    }
+    function localDrawTile() {
+      const player = getLocalCurrentPlayer();
+      if (localState.step !== "draw" || localState.deck.length === 0 || isLocalPlayerDone(player)) return;
 
-    function drawTile() {
-      const player = getCurrentPlayer();
-      if (state.step !== "draw" || state.deck.length === 0 || isPlayerDone(player)) return;
-
-      const drawn = state.deck.shift();
+      const drawn = localState.deck.shift();
       player.hand.push(drawn);
-      state.justDrawnTileId = drawn.id;
-      state.justAcquiredMode = "tsumo";
-      state.step = "discard";
-      state.handVisible = true;
-      state.selectedTileId = null;
-      state.selectedRiverTileId = null;
-      renderGame();
+      localState.justDrawnTileId = drawn.id;
+      localState.justAcquiredMode = "tsumo";
+      localState.step = "discard";
+      uiState.handVisible = true;
+      uiState.selectedTileId = null;
+      uiState.selectedRiverTileId = null;
+      renderLocalGame();
     }
 
-    function selectRiverTile(tileId) {
-      const player = getCurrentPlayer();
-      if (state.step !== "draw" || isPlayerDone(player)) return;
+    function localPickRiverTile() {
+      const player = getLocalCurrentPlayer();
+      if (localState.step !== "draw" || uiState.selectedRiverTileId === null || isLocalPlayerDone(player)) return;
 
-      const target = state.discards.find(d => d.id === tileId);
-      if (!target) return;
-
-      const status = getDiscardPickStatus(target, player);
-      if (!status.canPick) return;
-
-      state.selectedRiverTileId = state.selectedRiverTileId === tileId ? null : tileId;
-      renderGame();
-    }
-
-    function pickSelectedRiverTile() {
-      const player = getCurrentPlayer();
-      if (state.step !== "draw" || state.selectedRiverTileId === null || isPlayerDone(player)) return;
-
-      const idx = state.discards.findIndex(d => d.id === state.selectedRiverTileId);
+      const idx = localState.discards.findIndex(d => d.id === uiState.selectedRiverTileId);
       if (idx === -1) return;
 
-      const target = state.discards[idx];
-      const status = getDiscardPickStatus(target, player);
+      const target = localState.discards[idx];
+      const status = getLocalDiscardPickStatus(target, player);
       if (!status.canPick) return;
 
-      const [picked] = state.discards.splice(idx, 1);
+      const [picked] = localState.discards.splice(idx, 1);
       const cleanTile = {
         id: picked.id,
         name: picked.name,
@@ -1101,106 +1872,96 @@
       };
 
       player.hand.push(cleanTile);
-      state.justDrawnTileId = cleanTile.id;
-      state.justAcquiredMode = "picked";
-      state.step = "discard";
-      state.handVisible = true;
-      state.selectedTileId = null;
-      state.selectedRiverTileId = null;
-      renderGame();
+      localState.justDrawnTileId = cleanTile.id;
+      localState.justAcquiredMode = "picked";
+      localState.step = "discard";
+      uiState.handVisible = true;
+      uiState.selectedTileId = null;
+      uiState.selectedRiverTileId = null;
+      renderLocalGame();
     }
 
-    function selectTile(tileId) {
-      if (state.step !== "discard" || !state.handVisible) return;
-      state.selectedTileId = state.selectedTileId === tileId ? null : tileId;
-      renderGame();
-    }
+    function localDiscardTile() {
+      const player = getLocalCurrentPlayer();
+      if (localState.step !== "discard" || uiState.selectedTileId === null) return;
 
-    function discardSelectedTile() {
-      const player = getCurrentPlayer();
-      if (state.step !== "discard" || state.selectedTileId === null) return;
-
-      const idx = player.hand.findIndex(t => t.id === state.selectedTileId);
+      const idx = player.hand.findIndex(t => t.id === uiState.selectedTileId);
       if (idx === -1) return;
 
       const [discarded] = player.hand.splice(idx, 1);
       player.ownedDiscardIds.push(discarded.id);
 
-      state.discards.push({
+      localState.discards.push({
         ...discarded,
         by: player.name,
         byPlayerId: player.id,
         wind: player.wind,
-        discardTurnIndex: state.globalTurnCount
+        discardTurnIndex: localState.globalTurnCount
       });
 
-      state.globalTurnCount += 1;
+      localState.globalTurnCount += 1;
       player.turnsCompleted += 1;
-      state.selectedTileId = null;
-      state.selectedRiverTileId = null;
-      state.justDrawnTileId = null;
-      state.justAcquiredMode = null;
-      state.handVisible = false;
+      uiState.selectedTileId = null;
+      uiState.selectedRiverTileId = null;
+      uiState.handVisible = false;
+      localState.justDrawnTileId = null;
+      localState.justAcquiredMode = null;
 
-      advanceToNextActivePlayer();
+      advanceLocalTurn();
     }
 
-    // リーチ宣言
-    function declareReach() {
-      const player = getCurrentPlayer();
-      if (isPlayerDone(player) || player.reached) return;
+    function localDeclareReach() {
+      const player = getLocalCurrentPlayer();
+      if (isLocalPlayerDone(player) || player.reached) return;
       player.reached = true;
-      renderGame();
+      renderLocalGame();
     }
 
-    // 任意の途中打ち止め宣言（自分だけ行動停止し、現在の10枚を確定）
-    function declareStop() {
-      const player = getCurrentPlayer();
-      if (!state.allowEarlyStop || isPlayerDone(player)) return;
+    function localDeclareStop() {
+      const player = getLocalCurrentPlayer();
+      if (!localState.allowEarlyStop || isLocalPlayerDone(player)) return;
 
-      // もし11枚持っている途中で打ち止めを押した場合は、直近獲得牌（または末尾1枚）を河へ戻して10枚にする
       if (player.hand.length > 10) {
         const extraTile = player.hand.pop();
         if (extraTile) {
           player.ownedDiscardIds.push(extraTile.id);
-          state.discards.push({
+          localState.discards.push({
             ...extraTile,
             by: player.name,
             byPlayerId: player.id,
             wind: player.wind,
-            discardTurnIndex: state.globalTurnCount
+            discardTurnIndex: localState.globalTurnCount
           });
-          state.globalTurnCount += 1;
+          localState.globalTurnCount += 1;
         }
       }
 
       player.stopped = true;
-      state.selectedTileId = null;
-      state.selectedRiverTileId = null;
-      state.justDrawnTileId = null;
-      state.justAcquiredMode = null;
-      state.handVisible = false;
+      uiState.selectedTileId = null;
+      uiState.selectedRiverTileId = null;
+      uiState.handVisible = false;
+      localState.justDrawnTileId = null;
+      localState.justAcquiredMode = null;
 
-      advanceToNextActivePlayer();
+      advanceLocalTurn();
     }
 
-    function renderGame() {
-      const player = getCurrentPlayer();
-      const totalHeld = state.players.reduce((sum, p) => sum + p.hand.length, 0);
-      const usedCount = totalHeld + state.discards.length;
+    function renderLocalGame() {
+      const player = getLocalCurrentPlayer();
+      const totalHeld = localState.players.reduce((sum, p) => sum + p.hand.length, 0);
+      const usedCount = totalHeld + localState.discards.length;
 
-      document.getElementById("stopRuleLabel").textContent =
-        state.allowEarlyStop ? "大学一局（途中打ち止め可）" : "大学一局（8巡固定）";
-      document.getElementById("deckCount").textContent = state.deck.length;
+      document.getElementById("roomBadgeTitle").textContent =
+        localState.allowEarlyStop ? "ローカル・止可" : "ローカル・8巡";
+      document.getElementById("deckCount").textContent = localState.deck.length;
       document.getElementById("usedCount").textContent = usedCount;
       document.getElementById("handCount").textContent = player.hand.length;
       document.getElementById("currentPlayerLabel").textContent = `${player.wind}家・${player.name}`;
       document.getElementById("turnProgress").textContent = `${Math.min(player.turnsCompleted + 1, MAX_TURNS)} / ${MAX_TURNS} 巡目`;
 
-      const opponentsBar = document.getElementById("opponentsBar");
-      opponentsBar.innerHTML = state.players
+      document.getElementById("opponentsBar").innerHTML = localState.players
         .map((p, idx) => {
-          const isCurrent = idx === state.currentPlayerIndex;
+          const isCurrent = idx === localState.currentPlayerIndex;
           const miniTiles = Array.from({ length: p.hand.length })
             .map(() => `<span class="mini-tile-back"></span>`)
             .join("");
@@ -1220,8 +1981,8 @@
         })
         .join("");
 
-      const pickableDiscards = state.discards.filter(d => getDiscardPickStatus(d, player).canPick);
-      const selectedRiverTile = pickableDiscards.find(d => d.id === state.selectedRiverTileId);
+      const pickableDiscards = localState.discards.filter(d => getLocalDiscardPickStatus(d, player).canPick);
+      const selectedRiverTile = pickableDiscards.find(d => d.id === uiState.selectedRiverTileId);
 
       const revealBtn = document.getElementById("revealBtn");
       const drawBtn = document.getElementById("drawBtn");
@@ -1232,14 +1993,19 @@
       const phaseText = document.getElementById("phaseText");
       const guideText = document.getElementById("guideText");
 
-      revealBtn.textContent = state.handVisible ? "牌を伏せる" : "牌を起こす";
+      revealBtn.textContent = uiState.handVisible ? "牌を伏せる" : "牌を起こす";
+      drawBtn.onclick = localDrawTile;
+      pickRiverBtn.onclick = localPickRiverTile;
+      discardBtn.onclick = localDiscardTile;
+      reachBtn.onclick = localDeclareReach;
+      stopBtn.onclick = localDeclareStop;
 
-      if (state.step === "draw") {
+      if (localState.step === "draw") {
         phaseText.textContent = `【${player.wind}家】${player.name} のツモ番です${player.reached ? "（リーチ中）" : ""}`;
         guideText.textContent = pickableDiscards.length > 0
           ? "「ツモ」か「河から拾う」を選ぶか、リーチ宣言・打ち止め宣言を行えます。"
           : "「ツモ（山から1枚）」を押すか、リーチ宣言・打ち止め宣言を行えます。";
-        drawBtn.disabled = state.deck.length === 0;
+        drawBtn.disabled = localState.deck.length === 0;
         pickRiverBtn.disabled = !selectedRiverTile;
         pickRiverBtn.textContent = selectedRiverTile ? `「${selectedRiverTile.name}」を拾う` : "河から拾う";
         discardBtn.disabled = true;
@@ -1249,103 +2015,134 @@
         drawBtn.disabled = true;
         pickRiverBtn.disabled = true;
         pickRiverBtn.textContent = "河から拾う";
-        discardBtn.disabled = state.selectedTileId === null;
+        discardBtn.disabled = uiState.selectedTileId === null;
       }
 
-      reachBtn.disabled = player.reached;
+      reachBtn.disabled = Boolean(player.reached);
       reachBtn.textContent = player.reached ? "リーチ済" : "リーチ宣言";
 
-      stopBtn.classList.toggle("hidden", !state.allowEarlyStop);
-      stopBtn.disabled = !state.allowEarlyStop || player.stopped;
+      stopBtn.classList.toggle("hidden", !localState.allowEarlyStop);
+      stopBtn.disabled = !localState.allowEarlyStop || Boolean(player.stopped);
 
-      document.getElementById("discardCountLabel").textContent = `${state.discards.length}枚`;
-      const discardArea = document.getElementById("discardArea");
-      if (state.discards.length === 0) {
-        discardArea.className = "sans";
-        discardArea.innerHTML = `<div style="font-size: 0.78rem; color: #9db8ad; padding: 8px 0;">まだ河に牌は切られていません</div>`;
-      } else {
-        discardArea.className = "river-grid";
-        discardArea.innerHTML = "";
-        state.discards.forEach(d => {
-          const status = getDiscardPickStatus(d, player);
-          const isPickable = state.step === "draw" && status.canPick;
-          const isRiverSelected = state.selectedRiverTileId === d.id && isPickable;
-
-          const card = document.createElement("div");
-          card.className =
-            "river-tile" +
-            (!status.canPick ? " locked-discard" : "") +
-            (isPickable ? " pickable" : "") +
-            (isRiverSelected ? " river-selected" : "");
-
-          if (isPickable) {
-            card.onclick = () => selectRiverTile(d.id);
-          }
-
-          let statusTagHtml = "";
-          if (status.reason === "own") {
-            statusTagHtml = `<span class="river-status-tag tag-own sans">自捨</span>`;
-          } else if (status.reason === "expired") {
-            statusTagHtml = `<span class="river-status-tag tag-expired sans">流</span>`;
-          } else if (state.step === "draw") {
-            statusTagHtml = `<span class="river-status-tag tag-new sans">拾可</span>`;
-          }
-
-          card.innerHTML = `
-            ${statusTagHtml}
-            <div class="river-tile-name">${d.name}</div>
-            <div class="river-tile-by sans">${d.wind}:${d.by}</div>
-          `;
-          discardArea.appendChild(card);
-        });
-      }
-
-      const handArea = document.getElementById("handArea");
-      if (!state.handVisible) {
-        handArea.className = "hidden-hand-deck";
-        handArea.innerHTML = Array.from({ length: player.hand.length })
-          .map(() => `<div class="mj-tile-back-large">大學</div>`)
-          .join("");
-      } else {
-        handArea.className = "hand-tiles-wrap";
-        handArea.innerHTML = "";
-        player.hand.forEach(tile => {
-          const isSelected = state.selectedTileId === tile.id;
-          const isNewlyAcquired = state.justDrawnTileId === tile.id && state.step === "discard";
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "mj-tile" + (isSelected ? " selected" : "") + (isNewlyAcquired ? " tsumo-tile" : "");
-          btn.disabled = state.step !== "discard";
-          btn.onclick = () => selectTile(tile.id);
-
-          let tagHtml = "";
-          if (isNewlyAcquired) {
-            tagHtml = state.justAcquiredMode === "picked"
-              ? `<span class="tsumo-tag picked-tag sans">拾得</span>`
-              : `<span class="tsumo-tag sans">ツモ</span>`;
-          }
-
-          btn.innerHTML = `
-            ${tagHtml}
-            <div class="mj-tile-name">${tile.name}</div>
-            <div class="mj-tile-footer sans">
-              ${getStampHtml(tile.type)}
-              <span>${tile.region}</span>
-            </div>
-          `;
-          handArea.appendChild(btn);
-        });
-      }
+      renderRiverView(localState.discards, d => getLocalDiscardPickStatus(d, player), localState.step === "draw");
+      renderMyHandView(player.hand, localState.step === "discard", localState.justDrawnTileId, localState.justAcquiredMode);
     }
 
-    function showFinishedView() {
+    function renderRiverView(discards, getStatusFn, canPickPhase) {
+      document.getElementById("discardCountLabel").textContent = `${discards.length}枚`;
+      const discardArea = document.getElementById("discardArea");
+
+      if (!discards || discards.length === 0) {
+        discardArea.className = "sans";
+        discardArea.innerHTML = `<div style="font-size: 0.78rem; color: #9db8ad; padding: 8px 0;">まだ河に牌は切られていません</div>`;
+        return;
+      }
+
+      discardArea.className = "river-grid";
+      discardArea.innerHTML = "";
+
+      discards.forEach(d => {
+        const status = getStatusFn(d);
+        const isPickable = canPickPhase && status.canPick;
+        const isRiverSelected = uiState.selectedRiverTileId === d.id && isPickable;
+
+        const card = document.createElement("div");
+        card.className =
+          "river-tile" +
+          (!status.canPick ? " locked-discard" : "") +
+          (isPickable ? " pickable" : "") +
+          (isRiverSelected ? " river-selected" : "");
+
+        if (isPickable) {
+          card.onclick = () => {
+            uiState.selectedRiverTileId = uiState.selectedRiverTileId === d.id ? null : d.id;
+            if (mode === "online") renderOnlineGame();
+            else renderLocalGame();
+          };
+        }
+
+        let statusTagHtml = "";
+        if (status.reason === "own") {
+          statusTagHtml = `<span class="river-status-tag tag-own sans">自捨</span>`;
+        } else if (status.reason === "expired") {
+          statusTagHtml = `<span class="river-status-tag tag-expired sans">流</span>`;
+        } else if (canPickPhase) {
+          statusTagHtml = `<span class="river-status-tag tag-new sans">拾可</span>`;
+        }
+
+        card.innerHTML = `
+          ${statusTagHtml}
+          <div class="river-tile-name">${d.name}</div>
+          <div class="river-tile-by sans">${d.wind}:${d.by}</div>
+        `;
+        discardArea.appendChild(card);
+      });
+    }
+
+    function renderMyHandView(hand, canDiscardPhase, justDrawnId, acquiredMode) {
+      const handArea = document.getElementById("handArea");
+
+      if (!uiState.handVisible) {
+        handArea.className = "hidden-hand-deck";
+        handArea.innerHTML = Array.from({ length: hand.length })
+          .map(() => `<div class="mj-tile-back-large">大學</div>`)
+          .join("");
+        return;
+      }
+
+      handArea.className = "hand-tiles-wrap";
+      handArea.innerHTML = "";
+
+      hand.forEach(tile => {
+        const isSelected = uiState.selectedTileId === tile.id;
+        const isNewlyAcquired = justDrawnId === tile.id && canDiscardPhase;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mj-tile" + (isSelected ? " selected" : "") + (isNewlyAcquired ? " tsumo-tile" : "");
+        btn.disabled = !canDiscardPhase;
+        btn.onclick = () => {
+          if (!canDiscardPhase) return;
+          uiState.selectedTileId = uiState.selectedTileId === tile.id ? null : tile.id;
+          if (mode === "online") renderOnlineGame();
+          else renderLocalGame();
+        };
+
+        let tagHtml = "";
+        if (isNewlyAcquired) {
+          tagHtml = acquiredMode === "picked"
+            ? `<span class="tsumo-tag picked-tag sans">拾得</span>`
+            : `<span class="tsumo-tag sans">ツモ</span>`;
+        }
+
+        btn.innerHTML = `
+          ${tagHtml}
+          <div class="mj-tile-name">${tile.name}</div>
+          <div class="mj-tile-footer sans">
+            ${getStampHtml(tile.type)}
+            <span>${tile.region}</span>
+          </div>
+        `;
+        handArea.appendChild(btn);
+      });
+    }
+
+    function toggleHandVisibility() {
+      uiState.handVisible = !uiState.handVisible;
+      uiState.selectedTileId = null;
+      if (mode === "online") renderOnlineGame();
+      else renderLocalGame();
+    }
+
+    function showFinishedViewFromPlayers(players) {
       document.getElementById("gameView").classList.add("hidden");
       document.getElementById("finishedView").classList.remove("hidden");
 
       const area = document.getElementById("finalHandsArea");
-      area.innerHTML = state.players
+      area.innerHTML = players
         .map(p => {
-          const tilesHtml = p.hand
+          const hand = p.hand || [];
+          const tilesHtml = hand
             .map(t => `
               <div class="mj-tile" style="cursor: default;">
                 <div class="mj-tile-name">${t.name}</div>
@@ -1360,11 +2157,11 @@
             <div class="hand-rack" style="margin-bottom: 12px;">
               <div class="area-label sans">
                 <span>
-                  <strong>【${p.wind}家】${p.name}</strong> の最終手牌
+                  <strong>【${p.wind}家】${p.player_name}</strong> の最終手牌
                   ${p.reached ? `<span class="badge-reach" style="margin-left:6px;">リーチ</span>` : ""}
                   ${p.stopped ? `<span class="badge-stopped" style="margin-left:4px;">打ち止め</span>` : ""}
                 </span>
-                <span>${p.hand.length}枚</span>
+                <span>${hand.length}枚</span>
               </div>
               <div class="hand-tiles-wrap">${tilesHtml}</div>
             </div>
@@ -1377,10 +2174,17 @@
       document.getElementById("gameView").classList.add("hidden");
       document.getElementById("finishedView").classList.add("hidden");
       document.getElementById("setupView").classList.remove("hidden");
-      renderPlayerInputs();
+      if (mode === "local") renderPlayerInputs();
     }
 
-    renderPlayerInputs();
+    (function initFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get("room");
+      if (roomParam) {
+        document.getElementById("joinRoomCodeInput").value = roomParam.trim().toUpperCase();
+      }
+      renderPlayerInputs();
+    })();
   </script>
 </body>
 </html>
