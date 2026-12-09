@@ -836,13 +836,18 @@
             <input type="text" id="onlinePlayerName" value="対局者" maxlength="14" placeholder="あなたの表示名" style="flex:1;" />
           </div>
 
-          <div class="player-setup-item">
-            <span class="wind-badge">枠</span>
-            <label for="onlineRoleSelect" style="font-size: 0.85rem;">参加枠：</label>
-            <select id="onlineRoleSelect" style="flex: 1;">
-              <option value="player" selected>プレイヤーとして参加（対局する）</option>
-              <option value="spectator">観戦者として参加（画面閲覧のみ・最大6名枠）</option>
-            </select>
+         <div class="player-setup-item" style="flex-direction: column; align-items: stretch; gap: 4px;">
+            <div class="row" style="gap: 8px;">
+              <span class="wind-badge">枠</span>
+              <label for="onlineRoleSelect" style="font-size: 0.85rem;">参加枠：</label>
+              <select id="onlineRoleSelect" style="flex: 1;">
+                <option value="player" selected>プレイヤーとして参加</option>
+                <option value="spectator">観戦者として参加</option>
+              </select>
+            </div>
+            <div style="font-size: 0.74rem; color: #b8cfc5; padding-left: 36px;">
+              ※ 対局者・観戦者合わせて最大6名まで
+            </div>
           </div>
 
           <div class="sub-card">
@@ -1877,7 +1882,7 @@
       }
 
       const name = document.getElementById("onlinePlayerName").value.trim() || "対局者";
-      const role = document.getElementById("onlineRoleSelect").value === "spectator" ? "spectator" : "player";
+      const role = document.getElementById("").value === "spectator" ? "spectator" : "player";
       const maxPlayers = Number(document.getElementById("onlineMaxPlayers").value);
       const allowEarlyStop = document.getElementById("onlineAllowEarlyStop").value === "true";
       const roomCode = generateRoomCode();
