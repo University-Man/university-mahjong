@@ -314,6 +314,27 @@
       color: var(--gold-soft);
     }
 
+    .yaku-example-card {
+      background: rgba(5, 19, 14, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .yaku-example-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--gold-soft);
+      margin-bottom: 6px;
+    }
+
+    .yaku-example-combo {
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #edf5f1;
+    }
+
     .univ-section {
       background: rgba(5, 19, 14, 0.65);
       border: 1px solid rgba(212, 175, 55, 0.3);
@@ -788,10 +809,45 @@
         <li><strong>ツモと拾得の制限：</strong>自分の番では「山札から1枚引く（ツモ）」か「直近1巡の間に<strong>他家が捨てた牌</strong>を河から1枚拾う」かを選べます。</li>
         <li><strong>拾得禁止ルール：</strong>①<strong>自分が捨てた牌（自捨）は永久に拾えません</strong>。②他家が捨てた牌も、<strong>次の自分の番を過ぎると（2巡目以降は「流」）拾えなくなります</strong>。</li>
         <li><strong>リーチと打ち止め：</strong>自分の番で<strong>「リーチ宣言」</strong>ができます。また「途中打ち止め：あり」の設定では、任意のタイミングで<strong>「この手で打ち止め」</strong>を宣言して以降をスキップできます。</li>
-        <li><strong>勝敗の決め方：</strong>終了後、手元の<strong>10枚すべて</strong>を使って自由なテーマの「オリジナル役」と物語を作り、プレゼンと芸術点で競います。</li>
+        <li><strong>勝敗の決め方：</strong>終了後、手元の牌を使って「オリジナル役」と物語を作ります。<strong>3・3・4のような組み合わせでも、手牌ぜんぶで一つの役にしてもOK。役の数や組み合わせも完全自由</strong>です。勝敗を分けるのは、<strong>発想・知識・そしてプレゼン</strong>（芸術点）です！</li>
       </ul>
       <div class="row" style="margin-top: 16px;">
         <button class="mj-btn accent" style="width: 100%;" onclick="closeRulesModal()">理解して対局へ進む</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 役の例モーダル -->
+  <div id="yakuExamplesModal" class="modal-backdrop hidden">
+    <div class="modal-card sans">
+      <div class="modal-title">オ リ ジ ナ ル 役 の 例</div>
+      <div style="font-size: 0.78rem; color: #c5d6ce; margin-bottom: 10px; text-align: center;">
+        手元の大学牌を組み合わせて、自分だけのテーマと物語を作りましょう。
+      </div>
+
+      <div class="yaku-example-card">
+        <div class="yaku-example-title">① ブランド縛り — 例</div>
+        <div class="yaku-example-combo">
+          <strong>組み合わせ例：</strong>早稲田大学、慶應義塾大学、上智大学、明治大学、青山学院大学、立教大学、中央大学、法政大学 ＋ 残り2〜3枚（東京理科大学・日本大学・東洋大学など）
+        </div>
+      </div>
+
+      <div class="yaku-example-card">
+        <div class="yaku-example-title">② 地域・ご当地縛り — 日本縦断</div>
+        <div class="yaku-example-combo">
+          <strong>組み合わせ例：</strong>北海道大学、東北大学、東京大学、新潟大学、名古屋大学、京都大学、広島大学、九州大学、沖縄国際大学 ＋ 残り1〜2枚（別府大学・鹿児島大学など）
+        </div>
+      </div>
+
+      <div class="yaku-example-card">
+        <div class="yaku-example-title">③ 響き縛り — 学院・学園</div>
+        <div class="yaku-example-combo">
+          <strong>組み合わせ例：</strong>明治学院大学、関西学院大学、追手門学院大学、神戸学院大学、北海学園大学、熊本学園大学、四国学院大学、愛知学院大学 ＋ 残り2〜3枚
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: 14px;">
+        <button class="mj-btn accent" style="width: 100%;" onclick="closeYakuExamplesModal()">閉じる</button>
       </div>
     </div>
   </div>
@@ -828,6 +884,7 @@
             <span style="font-size: 0.85rem; color: #cfe0d8;">部屋コードまたは招待URLで参加（最大6名）</span>
             <div class="row" style="gap: 6px;">
               <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openRulesModal()">ルール確認</button>
+              <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openYakuExamplesModal()">役の例</button>
               <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openUnivListModal()">収録大学一覧</button>
             </div>
           </div>
@@ -923,6 +980,7 @@
 
             <div class="row" style="gap: 6px;">
               <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openRulesModal()">ルール確認</button>
+              <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openYakuExamplesModal()">役の例</button>
               <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openUnivListModal()">収録大学一覧</button>
             </div>
           </div>
@@ -983,6 +1041,7 @@
       <div class="row sans" style="justify-content: space-between; margin-top: 8px;">
         <div class="row" style="gap: 6px;">
           <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="openRulesModal()">ルール説明を見る</button>
+          <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="openYakuExamplesModal()">役の例</button>
           <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="openUnivListModal()">収録大学一覧</button>
         </div>
         <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="resetToSetup()">ロビー・設定へ戻る</button>
@@ -992,7 +1051,7 @@
     <div id="finishedView" class="table-board hidden">
       <div class="title-emblem">
         <h1>終 局 ・ 手 牌 確 定</h1>
-        <div class="title-sub sans">各家10枚の大学牌でオリジナル役と物語を作成してください</div>
+        <div class="title-sub sans">手元の大学牌でオリジナル役と物語を作成してください</div>
       </div>
       <div id="finalHandsArea"></div>
       <div class="row sans" style="margin-top: 14px;">
@@ -1206,6 +1265,14 @@
 
     function closeRulesModal() {
       document.getElementById("rulesModal").classList.add("hidden");
+    }
+
+    function openYakuExamplesModal() {
+      document.getElementById("yakuExamplesModal").classList.remove("hidden");
+    }
+
+    function closeYakuExamplesModal() {
+      document.getElementById("yakuExamplesModal").classList.add("hidden");
     }
 
     function getRegionSortRank(region) {
@@ -1480,7 +1547,7 @@
       selectedRiverDiscardId = null;
       handRevealed = true;
       lastTurnOwnerKey = `${state.turnIndex}_${player.turnsTaken}`;
-      state.statusMessage = `${player.name}が「${drawnTile.name}」をツモしました。捨てる牌を1枚選んで「打牌」を押してください。`;
+      state.statusMessage = `${player.name}が「${drawnTile.name}」をツモしました。捨てる牌を1枚選んで「打牌」を押すか、「この手で打ち止め」を選べます。`;
 
       commitStateChange(state);
     }
@@ -1512,7 +1579,7 @@
       selectedRiverDiscardId = null;
       handRevealed = true;
       lastTurnOwnerKey = `${state.turnIndex}_${player.turnsTaken}`;
-      state.statusMessage = `${player.name}が河から「${pickedTile.name}」を拾いました。1枚選んで「打牌」してください。`;
+      state.statusMessage = `${player.name}が河から「${pickedTile.name}」を拾いました。1枚選んで「打牌」を押すか、「この手で打ち止め」を選べます。`;
 
       commitStateChange(state);
     }
@@ -1543,7 +1610,7 @@
 
       if (areAllPlayersDone(state)) {
         state.phase = "finished";
-        state.statusMessage = "全員の対局が終了しました！手牌10枚でオリジナル役を作りましょう。";
+        state.statusMessage = "全員の対局が終了しました！オリジナル役を作りましょう。";
         commitStateChange(state);
         return;
       }
@@ -1664,7 +1731,7 @@
 
       const playerCards = state.players.map((p, idx) => {
         const isTurn = idx === state.turnIndex;
-        const backs = Array.from({ length: Math.min(p.hand.length, 10) })
+        const backs = Array.from({ length: Math.min(p.hand.length, 11) })
           .map(() => `<span class="mini-tile-back"></span>`)
           .join("");
 
@@ -1769,7 +1836,7 @@
         : (canAct
             ? (state.phase === "draw"
                 ? `あなたの番（${currentPlayer.wind}）：山からツモるか、河から拾ってください`
-                : `あなたの番（${currentPlayer.wind}）：手牌から1枚選んで「打牌」してください`)
+                : `あなたの番（${currentPlayer.wind}）：1枚選んで「打牌」するか、「この手で打ち止め」を選べます`)
             : `待機中：現在は ${currentPlayer ? currentPlayer.name : "-"}（${currentPlayer ? currentPlayer.wind : "-"}）の番です`);
 
       document.getElementById("guideText").textContent = spectator
