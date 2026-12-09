@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大学麻雀（ローカル対戦版）</title>
+  <style>
+    :root {
+      --bg: #0f241c;
+      --table: #16362a;
+      --panel: #f7f4ec;
+      --ink: #1b2420;
+      --muted: #5c6b64;
+      --accent: #1e5631;
+      --accent-2: #b8860b;
+      --danger: #9e2a2b;
+      --tile-bg: #fffdf8;
+      --tile-border: #cfc6b2;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 12px;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      color: var(--accent);
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+
+    p {
+      margin: 6px 0;
+      line-height: 1.5;
+      font-size: 0.92rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      min-height: 44px;
+    }
+
+    button.secondary {
+      background: #e3ddd0;
+      color: var(--ink);
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input[type="text"], select {
+      border: 1px solid #b8b09e;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--ink);
+      min-height: 42px;
+    }
+
+    .player-setup-item {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: var(--table);
+      color: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+    }
+
+    .turn-banner {
+      background: #fff8e6;
+      border: 2px solid var(--accent-2);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .tiles-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .tile {
+      background: var(--tile-bg);
+      border: 2px solid var(--tile-border);
+      border-bottom-width: 4px;
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: left;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-height: 68px;
+    }
+
+    .tile.selected {
+      border-color: var(--danger);
+      background: #fff1f1;
+      transform: translateY(-2px);
+    }
+
+    .tile-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      line-height: 1.25;
+    }
+
+    .tile-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #ece7dc;
+      color: var(--ink);
+      margin-right: 4px;
+    }
+
+    .discard-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .discard-chip {
+      background: #ece7dc;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- セットアップ画面 -->
+    <div id="setupView" class="card">
+      <h1>大学麻雀（ローカル対戦版）</h1>
+      <p class="muted">全136大学牌・重複なし・1人10枚・各8ターン進行（第3段階）</p>
+
+      <div class="row" style="margin: 12px 0;">
+        <label for="playerCount"><strong>参加人数：</strong></label>
+        <select id="playerCount" onchange="renderPlayerInputs()">
+          <option value="2">2人</option>
+          <option value="3">3人</option>
+          <option value="4" selected>4人</option>
+        </select>
+      </div>
+
+      <div id="playerInputs"></div>
+
+      <div class="row" style="margin-top: 12px;">
+        <button onclick="startGame()">対局を開始する</button>
+      </div>
+    </div>
+
+    <!-- 対局画面 -->
+    <div id="gameView" class="hidden">
+      <div class="status-bar">
+        <div>山札残り：<strong id="deckCount">0</strong> 枚</div>
+        <div>使用済み大学：<strong id="usedCount">0</strong> / 136 校</div>
+        <div>現在の手番：<strong id="currentPlayerLabel">-</strong></div>
+        <div>ターン数：<strong id="turnProgress">-</strong></div>
+      </div>
+
+      <div id="turnBanner" class="turn-banner">
+        <div id="phaseText" style="font-weight: 700;">-</div>
+        <div id="guideText" class="muted" style="margin-top: 4px;">-</div>
+        <div class="row" style="margin-top: 10px;">
+          <button id="revealBtn" onclick="toggleHandVisibility()">手牌を表示する</button>
+          <button id="drawBtn" onclick="drawTile()" disabled>山札から1枚引く</button>
+          <button id="discardBtn" class="danger" onclick="discardSelectedTile()" disabled>選択した牌を捨てる</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>手元の大学牌（<span id="handCount">0</span>枚）</h2>
+        <div id="handArea" class="muted">「手牌を表示する」を押すと、現在の手番プレイヤーの手牌が表示されます。</div>
+      </div>
+
+      <div class="card">
+        <h2>捨て牌一覧</h2>
+        <div id="discardArea" class="discard-list"><span class="muted">まだ捨て牌はありません。</span></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content: space-between;">
+          <h2 style="margin: 0;">各プレイヤーの進行状況</h2>
+          <button class="secondary" onclick="resetToSetup()">最初からやり直す</button>
+        </div>
+        <div id="playersSummary" style="margin-top: 10px;"></div>
+      </div>
+    </div>
+
+    <!-- 8ターン終了・手牌確認画面 -->
+    <div id="finishedView" class="card hidden">
+      <h1>8ターン終了！最終手牌（各10枚）</h1>
+      <p>各プレイヤーが10枚の大学牌を揃えました。次の段階（第5〜6段階）で、この10枚を組み合わせて役を作り、プレゼン・芸術点投票を行います。</p>
+      <div id="finalHandsArea"></div>
+      <div class="row" style="margin-top: 14px;">
+        <button class="secondary" onclick="resetToSetup()">新しい対局を始める</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 全国136大学マスターデータ（国立30・公立25・私立81：関東30・関西20・その他31）
+    const UNIVERSITIES = [
+      // 国立（30）
+      { id: 1, name: "北海道大学", type: "国立", region: "北海道", tags: [] },
+      { id: 2, name: "小樽商科大学", type: "国立", region: "北海道", tags: [] },
+      { id: 3, name: "弘前大学", type: "国立", region: "東北", tags: [] },
+      { id: 4, name: "東北大学", type: "国立", region: "東北", tags: [] },
+      { id: 5, name: "秋田大学", type: "国立", region: "東北", tags: [] },
+      { id: 6, name: "山形大学", type: "国立", region: "東北", tags: [] },
+      { id: 7, name: "筑波大学", type: "国立", region: "関東", tags: [] },
+      { id: 8, name: "宇都宮大学", type: "国立", region: "関東", tags: [] },
+      { id: 9, name: "千葉大学", type: "国立", region: "関東", tags: [] },
+      { id: 10, name: "東京大学", type: "国立", region: "関東", tags: [] },
+      { id: 11, name: "東京科学大学", type: "国立", region: "関東", tags: [] },
+      { id: 12, name: "一橋大学", type: "国立", region: "関東", tags: [] },
+      { id: 13, name: "東京芸術大学", type: "国立", region: "関東", tags: [] },
+      { id: 14, name: "東京外国語大学", type: "国立", region: "関東", tags: [] },
+      { id: 15, name: "横浜国立大学", type: "国立", region: "関東", tags: [] },
+      { id: 16, name: "新潟大学", type: "国立", region: "甲信越", tags: [] },
+      { id: 17, name: "金沢大学", type: "国立", region: "北陸", tags: [] },
+      { id: 18, name: "信州大学", type: "国立", region: "甲信越", tags: [] },
+      { id: 19, name: "静岡大学", type: "国立", region: "東海", tags: [] },
+      { id: 20, name: "名古屋大学", type: "国立", region: "東海", tags: [] },
+      { id: 21, name: "三重大学", type: "国立", region: "東海", tags: [] },
+      { id: 22, name: "京都大学", type: "国立", region: "関西", tags: [] },
+      { id: 23, name: "大阪大学", type: "国立", region: "関西", tags: [] },
+      { id: 24, name: "神戸大学", type: "国立", region: "関西", tags: [] },
+      { id: 25, name: "岡山大学", type: "国立", region: "中国", tags: [] },
+      { id: 26, name: "広島大学", type: "国立", region: "中国", tags: [] },
+      { id: 27, name: "香川大学", type: "国立", region: "四国", tags: [] },
+      { id: 28, name: "九州大学", type: "国立", region: "九州", tags: [] },
+      { id: 29, name: "熊本大学", type: "国立", region: "九州", tags: [] },
+      { id: 30, name: "琉球大学", type: "国立", region: "沖縄", tags: [] },
+
+      // 公立（25）
+      { id: 31, name: "札幌医科大学", type: "公立", region: "北海道", tags: [] },
+      { id: 32, name: "公立はこだて未来大学", type: "公立", region: "北海道", tags: [] },
+      { id: 33, name: "国際教養大学", type: "公立", region: "東北", tags: [] },
+      { id: 34, name: "会津大学", type: "公立", region: "東北", tags: [] },
+      { id: 35, name: "高崎経済大学", type: "公立", region: "関東", tags: [] },
+      { id: 36, name: "東京都立大学", type: "公立", region: "関東", tags: [] },
+      { id: 37, name: "横浜市立大学", type: "公立", region: "関東", tags: [] },
+      { id: 38, name: "富山県立大学", type: "公立", region: "北陸", tags: [] },
+      { id: 39, name: "金沢美術工芸大学", type: "公立", region: "北陸", tags: [] },
+      { id: 40, name: "都留文科大学", type: "公立", region: "甲信越", tags: [] },
+      { id: 41, name: "静岡県立大学", type: "公立", region: "東海", tags: [] },
+      { id: 42, name: "愛知県立大学", type: "公立", region: "東海", tags: [] },
+      { id: 43, name: "名古屋市立大学", type: "公立", region: "東海", tags: [] },
+      { id: 44, name: "京都府立大学", type: "公立", region: "関西", tags: [] },
+      { id: 45, name: "京都市立芸術大学", type: "公立", region: "関西", tags: [] },
+      { id: 46, name: "大阪公立大学", type: "公立", region: "関西", tags: [] },
+      { id: 47, name: "兵庫県立大学", type: "公立", region: "関西", tags: [] },
+      { id: 48, name: "神戸市外国語大学", type: "公立", region: "関西", tags: [] },
+      { id: 49, name: "奈良県立医科大学", type: "公立", region: "関西", tags: [] },
+      { id: 50, name: "和歌山県立医科大学", type: "公立", region: "関西", tags: [] },
+      { id: 51, name: "広島市立大学", type: "公立", region: "中国", tags: [] },
+      { id: 52, name: "下関市立大学", type: "公立", region: "中国", tags: [] },
+      { id: 53, name: "高知工科大学", type: "公立", region: "四国", tags: [] },
+      { id: 54, name: "北九州市立大学", type: "公立", region: "九州", tags: [] },
+      { id: 55, name: "沖縄県立芸術大学", type: "公立", region: "沖縄", tags: [] },
+
+      // 私立・関東（30）
+      { id: 56, name: "流通経済大学", type: "私立", region: "関東", tags: [] },
+      { id: 57, name: "自治医科大学", type: "私立", region: "関東", tags: [] },
+      { id: 58, name: "獨協大学", type: "私立", region: "関東", tags: [] },
+      { id: 59, name: "文教大学", type: "私立", region: "関東", tags: [] },
+      { id: 60, name: "芝浦工業大学", type: "私立", region: "関東", tags: [] },
+      { id: 61, name: "千葉工業大学", type: "私立", region: "関東", tags: [] },
+      { id: 62, name: "神田外語大学", type: "私立", region: "関東", tags: [] },
+      { id: 63, name: "麗澤大学", type: "私立", region: "関東", tags: [] },
+      { id: 64, name: "青山学院大学", type: "私立", region: "関東", tags: [] },
+      { id: 65, name: "学習院大学", type: "私立", region: "関東", tags: [] },
+      { id: 66, name: "慶應義塾大学", type: "私立", region: "関東", tags: [] },
+      { id: 67, name: "工学院大学", type: "私立", region: "関東", tags: [] },
+      { id: 68, name: "國學院大學", type: "私立", region: "関東", tags: [] },
+      { id: 69, name: "国際基督教大学", type: "私立", region: "関東", tags: [] },
+      { id: 70, name: "駒澤大学", type: "私立", region: "関東", tags: [] },
+      { id: 71, name: "上智大学", type: "私立", region: "関東", tags: [] },
+      { id: 72, name: "成蹊大学", type: "私立", region: "関東", tags: [] },
+      { id: 73, name: "成城大学", type: "私立", region: "関東", tags: [] },
+      { id: 74, name: "専修大学", type: "私立", region: "関東", tags: [] },
+      { id: 75, name: "中央大学", type: "私立", region: "関東", tags: [] },
+      { id: 76, name: "津田塾大学", type: "私立", region: "関東", tags: [] },
+      { id: 77, name: "東海大学", type: "私立", region: "関東", tags: [] },
+      { id: 78, name: "東京農業大学", type: "私立", region: "関東", tags: [] },
+      { id: 79, name: "東京理科大学", type: "私立", region: "関東", tags: [] },
+      { id: 80, name: "東洋大学", type: "私立", region: "関東", tags: [] },
+      { id: 81, name: "日本大学", type: "私立", region: "関東", tags: [] },
+      { id: 82, name: "法政大学", type: "私立", region: "関東", tags: [] },
+      { id: 83, name: "武蔵野美術大学", type: "私立", region: "関東", tags: [] },
+      { id: 84, name: "明治大学", type: "私立", region: "関東", tags: [] },
+      { id: 85, name: "早稲田大学", type: "私立", region: "関東", tags: [] },
+
+      // 私立・関西（20）
+      { id: 86, name: "びわこ成蹊スポーツ大学", type: "私立", region: "関西", tags: [] },
+      { id: 87, name: "大谷大学", type: "私立", region: "関西", tags: [] },
+      { id: 88, name: "京都産業大学", type: "私立", region: "関西", tags: [] },
+      { id: 89, name: "京都精華大学", type: "私立", region: "関西", tags: [] },
+      { id: 90, name: "同志社大学", type: "私立", region: "関西", tags: [] },
+      { id: 91, name: "佛教大学", type: "私立", region: "関西", tags: [] },
+      { id: 92, name: "立命館大学", type: "私立", region: "関西", tags: [] },
+      { id: 93, name: "龍谷大学", type: "私立", region: "関西", tags: [] },
+      { id: 94, name: "追手門学院大学", type: "私立", region: "関西", tags: [] },
+      { id: 95, name: "大阪工業大学", type: "私立", region: "関西", tags: [] },
+      { id: 96, name: "大阪商業大学", type: "私立", region: "関西", tags: [] },
+      { id: 97, name: "関西大学", type: "私立", region: "関西", tags: [] },
+      { id: 98, name: "近畿大学", type: "私立", region: "関西", tags: [] },
+      { id: 99, name: "摂南大学", type: "私立", region: "関西", tags: [] },
+      { id: 100, name: "桃山学院大学", type: "私立", region: "関西", tags: [] },
+      { id: 101, name: "関西学院大学", type: "私立", region: "関西", tags: [] },
+      { id: 102, name: "甲南大学", type: "私立", region: "関西", tags: [] },
+      { id: 103, name: "神戸女学院大学", type: "私立", region: "関西", tags: [] },
+      { id: 104, name: "武庫川女子大学", type: "私立", region: "関西", tags: [] },
+      { id: 105, name: "天理大学", type: "私立", region: "関西", tags: [] },
+
+      // 私立・その他地方（31）
+      { id: 106, name: "北海学園大学", type: "私立", region: "北海道", tags: [] },
+      { id: 107, name: "藤女子大学", type: "私立", region: "北海道", tags: [] },
+      { id: 108, name: "酪農学園大学", type: "私立", region: "北海道", tags: [] },
+      { id: 109, name: "青森大学", type: "私立", region: "東北", tags: [] },
+      { id: 110, name: "岩手医科大学", type: "私立", region: "東北", tags: [] },
+      { id: 111, name: "東北学院大学", type: "私立", region: "東北", tags: [] },
+      { id: 112, name: "東北福祉大学", type: "私立", region: "東北", tags: [] },
+      { id: 113, name: "ノースアジア大学", type: "私立", region: "東北", tags: [] },
+      { id: 114, name: "東北芸術工科大学", type: "私立", region: "東北", tags: [] },
+      { id: 115, name: "郡山女子大学", type: "私立", region: "東北", tags: [] },
+      { id: 116, name: "新潟医療福祉大学", type: "私立", region: "甲信越", tags: [] },
+      { id: 117, name: "開志専門職大学", type: "私立", region: "甲信越", tags: ["専門職大学"] },
+      { id: 118, name: "金沢工業大学", type: "私立", region: "北陸", tags: [] },
+      { id: 119, name: "仁愛大学", type: "私立", region: "北陸", tags: [] },
+      { id: 120, name: "山梨学院大学", type: "私立", region: "甲信越", tags: [] },
+      { id: 121, name: "松本大学", type: "私立", region: "甲信越", tags: [] },
+      { id: 122, name: "朝日大学", type: "私立", region: "東海", tags: [] },
+      { id: 123, name: "常葉大学", type: "私立", region: "東海", tags: [] },
+      { id: 124, name: "愛知大学", type: "私立", region: "東海", tags: [] },
+      { id: 125, name: "南山大学", type: "私立", region: "東海", tags: [] },
+      { id: 126, name: "名城大学", type: "私立", region: "東海", tags: [] },
+      { id: 127, name: "中京大学", type: "私立", region: "東海", tags: [] },
+      { id: 128, name: "皇學館大学", type: "私立", region: "東海", tags: [] },
+      { id: 129, name: "川崎医科大学", type: "私立", region: "中国", tags: [] },
+      { id: 130, name: "ノートルダム清心女子大学", type: "私立", region: "中国", tags: [] },
+      { id: 131, name: "広島修道大学", type: "私立", region: "中国", tags: [] },
+      { id: 132, name: "松山大学", type: "私立", region: "四国", tags: [] },
+      { id: 133, name: "西南学院大学", type: "私立", region: "九州", tags: [] },
+      { id: 134, name: "福岡大学", type: "私立", region: "九州", tags: [] },
+      { id: 135, name: "立命館アジア太平洋大学", type: "私立", region: "九州", tags: [] },
+      { id: 136, name: "沖縄国際大学", type: "私立", region: "沖縄", tags: [] }
+    ];
+
+    const MAX_TURNS = 8;
+
+    let state = {
+      players: [],
+      deck: [],
+      discards: [],
+      currentPlayerIndex: 0,
+      step: "draw", // "draw" -> "discard"
+      handVisible: false,
+      selectedTileId: null
+    };
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function renderPlayerInputs() {
+      const count = Number(document.getElementById("playerCount").value);
+      const container = document.getElementById("playerInputs");
+      container.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const div = document.createElement("div");
+        div.className = "player-setup-item";
+        div.innerHTML = `
+          <span>プレイヤー${i + 1}：</span>
+          <input type="text" id="playerName_${i}" value="プレイヤー${i + 1}" maxlength="16" />
+        `;
+        container.appendChild(div);
+      }
+    }
+
+    function startGame() {
+      const count = Number(document.getElementById("playerCount").value);
+      const shuffledDeck = shuffle(UNIVERSITIES);
+
+      const players = [];
+      for (let i = 0; i < count; i++) {
+        const input = document.getElementById(`playerName_${i}`);
+        const name = (input && input.value.trim()) || `プレイヤー${i + 1}`;
+        const initialHand = shuffledDeck.splice(0, 10);
+        players.push({
+          id: i,
+          name,
+          hand: initialHand,
+          turnsCompleted: 0
+        });
+      }
+
+      state = {
+        players,
+        deck: shuffledDeck,
+        discards: [],
+        currentPlayerIndex: 0,
+        step: "draw",
+        handVisible: false,
+        selectedTileId: null
+      };
+
+      document.getElementById("setupView").classList.add("hidden");
+      document.getElementById("finishedView").classList.add("hidden");
+      document.getElementById("gameView").classList.remove("hidden");
+      renderGame();
+    }
+
+    function getCurrentPlayer() {
+      return state.players[state.currentPlayerIndex];
+    }
+
+    function toggleHandVisibility() {
+      state.handVisible = !state.handVisible;
+      state.selectedTileId = null;
+      renderGame();
+    }
+
+    function drawTile() {
+      const player = getCurrentPlayer();
+      if (state.step !== "draw" || state.deck.length === 0) return;
+
+      const drawn = state.deck.shift();
+      player.hand.push(drawn);
+      state.step = "discard";
+      state.handVisible = true;
+      state.selectedTileId = null;
+      renderGame();
+    }
+
+    function selectTile(tileId) {
+      if (state.step !== "discard" || !state.handVisible) return;
+      state.selectedTileId = state.selectedTileId === tileId ? null : tileId;
+      renderGame();
+    }
+
+    function discardSelectedTile() {
+      const player = getCurrentPlayer();
+      if (state.step !== "discard" || state.selectedTileId === null) return;
+
+      const idx = player.hand.findIndex(t => t.id === state.selectedTileId);
+      if (idx === -1) return;
+
+      const [discarded] = player.hand.splice(idx, 1);
+      state.discards.push({
+        ...discarded,
+        by: player.name
+      });
+
+      player.turnsCompleted += 1;
+      state.selectedTileId = null;
+      state.handVisible = false;
+
+      // 全員が8ターン終了したか確認
+      const allFinished = state.players.every(p => p.turnsCompleted >= MAX_TURNS);
+      if (allFinished) {
+        showFinishedView();
+        return;
+      }
+
+      // 次のプレイヤーへ
+      state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+      state.step = "draw";
+      renderGame();
+    }
+
+    function renderGame() {
+      const player = getCurrentPlayer();
+      const totalHeld = state.players.reduce((sum, p) => sum + p.hand.length, 0);
+      const usedCount = totalHeld + state.discards.length;
+
+      document.getElementById("deckCount").textContent = state.deck.length;
+      document.getElementById("usedCount").textContent = usedCount;
+      document.getElementById("currentPlayerLabel").textContent = player.name;
+      document.getElementById("turnProgress").textContent = `${Math.min(player.turnsCompleted + 1, MAX_TURNS)} / ${MAX_TURNS} ターン目`;
+
+      const revealBtn = document.getElementById("revealBtn");
+      const drawBtn = document.getElementById("drawBtn");
+      const discardBtn = document.getElementById("discardBtn");
+      const phaseText = document.getElementById("phaseText");
+      const guideText = document.getElementById("guideText");
+
+      revealBtn.textContent = state.handVisible ? "手牌を隠す" : "手牌を表示する";
+
+      if (state.step === "draw") {
+        phaseText.textContent = `${player.name} の番：山札から1枚引いてください`;
+        guideText.textContent = "「山札から1枚引く」を押すと手牌が11枚になります（山札は必ず136枚から重複なしで配られます）。";
+        drawBtn.disabled = state.deck.length === 0;
+        discardBtn.disabled = true;
+      } else {
+        phaseText.textContent = `${player.name} の番：不要な牌を1枚選んで捨ててください`;
+        guideText.textContent = "手牌をタップして1枚選び、「選択した牌を捨てる」を押すと手牌が10枚に戻り次の人へ進みます。";
+        drawBtn.disabled = true;
+        discardBtn.disabled = state.selectedTileId === null;
+      }
+
+      document.getElementById("handCount").textContent = player.hand.length;
+      const handArea = document.getElementById("handArea");
+
+      if (!state.handVisible) {
+        handArea.className = "muted";
+        handArea.textContent = "他のプレイヤーに見られないよう隠されています。「手牌を表示する」を押してください。";
+      } else {
+        handArea.className = "tiles-grid";
+        handArea.innerHTML = "";
+        player.hand.forEach(tile => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tile" + (state.selectedTileId === tile.id ? " selected" : "");
+          btn.disabled = state.step !== "discard";
+          btn.onclick = () => selectTile(tile.id);
+
+          const tagsHtml = tile.tags.map(tag => `<span class="badge">${tag}</span>`).join("");
+          btn.innerHTML = `
+            <div class="tile-name">${tile.name}</div>
+            <div class="tile-meta">${tile.type}・${tile.region} ${tagsHtml}</div>
+          `;
+          handArea.appendChild(btn);
+        });
+      }
+
+      const discardArea = document.getElementById("discardArea");
+      if (state.discards.length === 0) {
+        discardArea.innerHTML = `<span class="muted">まだ捨て牌はありません。</span>`;
+      } else {
+        discardArea.innerHTML = state.discards
+          .map(d => `<span class="discard-chip">${d.name} <span class="muted">(${d.by})</span></span>`)
+          .join("");
+      }
+
+      const summaryArea = document.getElementById("playersSummary");
+      summaryArea.innerHTML = state.players
+        .map((p, idx) => {
+          const mark = idx === state.currentPlayerIndex ? "▶ " : "";
+          return `<p>${mark}<strong>${p.name}</strong>：完了 ${p.turnsCompleted} / ${MAX_TURNS} ターン（手牌 ${p.hand.length} 枚）</p>`;
+        })
+        .join("");
+    }
+
+    function showFinishedView() {
+      document.getElementById("gameView").classList.add("hidden");
+      document.getElementById("finishedView").classList.remove("hidden");
+
+      const area = document.getElementById("finalHandsArea");
+      area.innerHTML = state.players
+        .map(p => {
+          const list = p.hand
+            .map(t => `<span class="discard-chip">${t.name}（${t.type}・${t.region}）</span>`)
+            .join("");
+          return `
+            <div class="card" style="background: #fff; box-shadow: none; border: 1px solid #dfd8c8;">
+              <h2>${p.name} の最終手牌（${p.hand.length}枚）</h2>
+              <div class="discard-list">${list}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function resetToSetup() {
+      document.getElementById("gameView").classList.add("hidden");
+      document.getElementById("finishedView").classList.add("hidden");
+      document.getElementById("setupView").classList.remove("hidden");
+      renderPlayerInputs();
+    }
+
+    renderPlayerInputs();
+  </script>
+</body>
+</html>
