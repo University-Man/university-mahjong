@@ -277,7 +277,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 620px;
+      max-width: 640px;
       max-height: 88vh;
       overflow-y: auto;
       background: linear-gradient(180deg, #133b2d 0%, #0b241b 100%);
@@ -346,13 +346,13 @@
 
     .univ-tile-rack {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
     }
 
     @media (min-width: 520px) {
       .univ-tile-rack {
-        grid-template-columns: repeat(6, 1fr);
+        grid-template-columns: repeat(5, 1fr);
       }
     }
 
@@ -364,7 +364,7 @@
       border-radius: 6px;
       box-shadow: 0 3px 0 #b7ac92, 0 4px 8px rgba(0, 0, 0, 0.4);
       padding: 6px 4px 5px;
-      min-height: 66px;
+      min-height: 68px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -381,12 +381,13 @@
     }
 
     .univ-mini-region {
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       color: #565043;
       border-top: 1px dashed #d6ccb6;
       width: 100%;
       padding-top: 2px;
       margin-top: 3px;
+      line-height: 1.25;
     }
 
     .opponents-bar {
@@ -720,7 +721,7 @@
       gap: 3px;
       border-top: 1px dashed #d6ccb6;
       padding-top: 3px;
-      font-size: 0.62rem;
+      font-size: 0.6rem;
     }
 
     .stamp {
@@ -733,6 +734,7 @@
       font-weight: 900;
       font-size: 0.6rem;
       border: 1px solid currentColor;
+      flex-shrink: 0;
     }
 
     .stamp.national { color: var(--crimson); }
@@ -798,9 +800,9 @@
   <!-- 収録大学一覧モーダル -->
   <div id="univListModal" class="modal-backdrop hidden">
     <div class="modal-card sans">
-      <div class="modal-title">収 録 大 学 一 覧（北 → 南・牌風表示）</div>
+      <div class="modal-title">収 録 大 学 一 覧（全136校・北 → 南）</div>
       <div style="font-size: 0.78rem; color: #c5d6ce; margin-bottom: 10px; text-align: center;">
-        国立・公立・私立の3区分ごとに、北の地方から南の地方へ並べています。
+        国立・公立・私立の3区分ごとに、北の地方から南の地方へ牌風に並べています。
       </div>
       <div id="univListContent"></div>
       <div class="row" style="margin-top: 14px;">
@@ -824,7 +826,7 @@
 
         <div id="onlinePanel">
           <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
-            <span style="font-size: 0.85rem; color: #cfe0d8;">各自の携帯から部屋コードまたは招待URLで参加（最大6名）</span>
+            <span style="font-size: 0.85rem; color: #cfe0d8;">部屋コードまたは招待URLで参加（最大6名）</span>
             <div class="row" style="gap: 6px;">
               <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openRulesModal()">ルール確認</button>
               <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openUnivListModal()">収録大学一覧</button>
@@ -836,7 +838,7 @@
             <input type="text" id="onlinePlayerName" value="対局者" maxlength="14" placeholder="あなたの表示名" style="flex:1;" />
           </div>
 
-         <div class="player-setup-item" style="flex-direction: column; align-items: stretch; gap: 4px;">
+          <div class="player-setup-item" style="flex-direction: column; align-items: stretch; gap: 4px;">
             <div class="row" style="gap: 8px;">
               <span class="wind-badge">枠</span>
               <label for="onlineRoleSelect" style="font-size: 0.85rem;">参加枠：</label>
@@ -1007,17 +1009,13 @@
     const MAX_ROOM_MEMBERS = 6; // プレイヤー（2〜4人）＋観戦者を含めた1部屋の合計上限
 
     const REGION_ORDER = [
-      "北海道",
-      "東北",
+      "北海道・東北",
       "関東",
-      "甲信越",
-      "北陸",
+      "甲信越・北陸",
       "東海",
       "関西",
-      "中国",
-      "四国",
-      "九州",
-      "沖縄"
+      "中国・四国",
+      "九州・沖縄"
     ];
 
     const hasSupabaseConfig =
@@ -1031,102 +1029,144 @@
       : null;
 
     const UNIVERSITIES = [
-      { id: 1, name: "北海道大学", type: "国立", region: "北海道", tags: [] },
-      { id: 2, name: "小樽商科大学", type: "国立", region: "北海道", tags: [] },
-      { id: 3, name: "弘前大学", type: "国立", region: "東北", tags: [] },
-      { id: 4, name: "東北大学", type: "国立", region: "東北", tags: [] },
-      { id: 5, name: "秋田大学", type: "国立", region: "東北", tags: [] },
-      { id: 6, name: "山形大学", type: "国立", region: "東北", tags: [] },
-      { id: 7, name: "筑波大学", type: "国立", region: "関東", tags: [] },
-      { id: 8, name: "宇都宮大学", type: "国立", region: "関東", tags: [] },
-      { id: 9, name: "千葉大学", type: "国立", region: "関東", tags: [] },
-      { id: 10, name: "東京大学", type: "国立", region: "関東", tags: [] },
-      { id: 11, name: "東京科学大学", type: "国立", region: "関東", tags: [] },
-      { id: 12, name: "一橋大学", type: "国立", region: "関東", tags: [] },
-      { id: 13, name: "東京芸術大学", type: "国立", region: "関東", tags: [] },
-      { id: 14, name: "東京外国語大学", type: "国立", region: "関東", tags: [] },
-      { id: 15, name: "横浜国立大学", type: "国立", region: "関東", tags: [] },
-      { id: 16, name: "新潟大学", type: "国立", region: "甲信越", tags: [] },
-      { id: 17, name: "金沢大学", type: "国立", region: "北陸", tags: [] },
-      { id: 18, name: "信州大学", type: "国立", region: "甲信越", tags: [] },
-      { id: 19, name: "静岡大学", type: "国立", region: "東海", tags: [] },
-      { id: 20, name: "名古屋大学", type: "国立", region: "東海", tags: [] },
-      { id: 21, name: "三重大学", type: "国立", region: "東海", tags: [] },
-      { id: 22, name: "京都大学", type: "国立", region: "関西", tags: [] },
-      { id: 23, name: "大阪大学", type: "国立", region: "関西", tags: [] },
-      { id: 24, name: "神戸大学", type: "国立", region: "関西", tags: [] },
-      { id: 25, name: "岡山大学", type: "国立", region: "中国", tags: [] },
-      { id: 26, name: "広島大学", type: "国立", region: "中国", tags: [] },
-      { id: 27, name: "香川大学", type: "国立", region: "四国", tags: [] },
-      { id: 28, name: "九州大学", type: "国立", region: "九州", tags: [] },
-      { id: 29, name: "熊本大学", type: "国立", region: "九州", tags: [] },
-      { id: 30, name: "琉球大学", type: "国立", region: "沖縄", tags: [] },
+      { id: 1, name: "北海道大学", type: "国立", region: "北海道・東北", prefecture: "北海道", note: "" },
+      { id: 2, name: "東北大学", type: "国立", region: "北海道・東北", prefecture: "宮城県", note: "" },
+      { id: 3, name: "弘前大学", type: "国立", region: "北海道・東北", prefecture: "青森県", note: "" },
+      { id: 4, name: "岩手大学", type: "国立", region: "北海道・東北", prefecture: "岩手県", note: "" },
+      { id: 5, name: "秋田大学", type: "国立", region: "北海道・東北", prefecture: "秋田県", note: "" },
+      { id: 6, name: "山形大学", type: "国立", region: "北海道・東北", prefecture: "山形県", note: "" },
+      { id: 7, name: "福島大学", type: "国立", region: "北海道・東北", prefecture: "福島県", note: "" },
+      { id: 8, name: "筑波大学", type: "国立", region: "関東", prefecture: "茨城県", note: "" },
+      { id: 9, name: "千葉大学", type: "国立", region: "関東", prefecture: "千葉県", note: "" },
+      { id: 10, name: "東京大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 11, name: "東京科学大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 12, name: "東京外国語大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 13, name: "東京学芸大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 14, name: "一橋大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 15, name: "横浜国立大学", type: "国立", region: "関東", prefecture: "神奈川県", note: "" },
+      { id: 16, name: "新潟大学", type: "国立", region: "甲信越・北陸", prefecture: "新潟県", note: "" },
+      { id: 17, name: "金沢大学", type: "国立", region: "甲信越・北陸", prefecture: "石川県", note: "" },
+      { id: 18, name: "信州大学", type: "国立", region: "甲信越・北陸", prefecture: "長野県", note: "" },
+      { id: 19, name: "静岡大学", type: "国立", region: "東海", prefecture: "静岡県", note: "" },
+      { id: 20, name: "名古屋大学", type: "国立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 21, name: "名古屋工業大学", type: "国立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 22, name: "京都大学", type: "国立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 23, name: "大阪大学", type: "国立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 24, name: "神戸大学", type: "国立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 25, name: "岡山大学", type: "国立", region: "中国・四国", prefecture: "岡山県", note: "" },
+      { id: 26, name: "広島大学", type: "国立", region: "中国・四国", prefecture: "広島県", note: "" },
+      { id: 27, name: "徳島大学", type: "国立", region: "中国・四国", prefecture: "徳島県", note: "" },
+      { id: 28, name: "九州大学", type: "国立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
+      { id: 29, name: "熊本大学", type: "国立", region: "九州・沖縄", prefecture: "熊本県", note: "" },
+      { id: 30, name: "鹿児島大学", type: "国立", region: "九州・沖縄", prefecture: "鹿児島県", note: "" },
 
-      { id: 31, name: "札幌医科大学", type: "公立", region: "北海道", tags: [] },
-      { id: 32, name: "公立はこだて未来大学", type: "公立", region: "北海道", tags: [] },
-      { id: 33, name: "国際教養大学", type: "公立", region: "東北", tags: [] },
-      { id: 34, name: "会津大学", type: "公立", region: "東北", tags: [] },
-      { id: 35, name: "高崎経済大学", type: "公立", region: "関東", tags: [] },
-      { id: 36, name: "東京都立大学", type: "公立", region: "関東", tags: [] },
-      { id: 37, name: "横浜市立大学", type: "公立", region: "関東", tags: [] },
-      { id: 38, name: "富山県立大学", type: "公立", region: "北陸", tags: [] },
-      { id: 39, name: "金沢美術工芸大学", type: "公立", region: "北陸", tags: [] },
-      { id: 40, name: "都留文科大学", type: "公立", region: "甲信越", tags: [] },
-      { id: 41, name: "静岡県立大学", type: "公立", region: "東海", tags: [] },
-      { id: 42, name: "愛知県立大学", type: "公立", region: "東海", tags: [] },
-      { id: 43, name: "名古屋市立大学", type: "公立", region: "東海", tags: [] },
-      { id: 44, name: "京都府立大学", type: "公立", region: "関西", tags: [] },
-      { id: 45, name: "京都市立芸術大学", type: "公立", region: "関西", tags: [] },
-      { id: 46, name: "大阪公立大学", type: "公立", region: "関西", tags: [] },
-      { id: 47, name: "兵庫県立大学", type: "公立", region: "関西", tags: [] },
-      { id: 48, name: "神戸市外国語大学", type: "公立", region: "関西", tags: [] },
-      { id: 49, name: "奈良県立医科大学", type: "公立", region: "関西", tags: [] },
-      { id: 50, name: "和歌山県立医科大学", type: "公立", region: "関西", tags: [] },
-      { id: 51, name: "広島市立大学", type: "公立", region: "中国", tags: [] },
-      { id: 52, name: "下関市立大学", type: "公立", region: "中国", tags: [] },
-      { id: 53, name: "高知工科大学", type: "公立", region: "四国", tags: [] },
-      { id: 54, name: "北九州市立大学", type: "公立", region: "九州", tags: [] },
-      { id: 55, name: "沖縄県立芸術大学", type: "公立", region: "沖縄", tags: [] },
+      { id: 31, name: "札幌市立大学", type: "公立", region: "北海道・東北", prefecture: "北海道", note: "" },
+      { id: 32, name: "釧路公立大学", type: "公立", region: "北海道・東北", prefecture: "北海道", note: "" },
+      { id: 33, name: "青森公立大学", type: "公立", region: "北海道・東北", prefecture: "青森県", note: "" },
+      { id: 34, name: "岩手県立大学", type: "公立", region: "北海道・東北", prefecture: "岩手県", note: "" },
+      { id: 35, name: "宮城大学", type: "公立", region: "北海道・東北", prefecture: "宮城県", note: "" },
+      { id: 36, name: "秋田県立大学", type: "公立", region: "北海道・東北", prefecture: "秋田県", note: "" },
+      { id: 37, name: "国際教養大学", type: "公立", region: "北海道・東北", prefecture: "秋田県", note: "" },
+      { id: 38, name: "会津大学", type: "公立", region: "北海道・東北", prefecture: "福島県", note: "" },
+      { id: 39, name: "前橋工科大学", type: "公立", region: "関東", prefecture: "群馬県", note: "" },
+      { id: 40, name: "東京都立大学", type: "公立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 41, name: "横浜市立大学", type: "公立", region: "関東", prefecture: "神奈川県", note: "" },
+      { id: 42, name: "長野大学", type: "公立", region: "甲信越・北陸", prefecture: "長野県", note: "" },
+      { id: 43, name: "金沢美術工芸大学", type: "公立", region: "甲信越・北陸", prefecture: "石川県", note: "" },
+      { id: 44, name: "福井県立大学", type: "公立", region: "甲信越・北陸", prefecture: "福井県", note: "" },
+      { id: 45, name: "静岡県立大学", type: "公立", region: "東海", prefecture: "静岡県", note: "" },
+      { id: 46, name: "名古屋市立大学", type: "公立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 47, name: "滋賀県立大学", type: "公立", region: "関西", prefecture: "滋賀県", note: "" },
+      { id: 48, name: "京都府立大学", type: "公立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 49, name: "大阪公立大学", type: "公立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 50, name: "神戸市外国語大学", type: "公立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 51, name: "兵庫県立大学", type: "公立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 52, name: "奈良県立大学", type: "公立", region: "関西", prefecture: "奈良県", note: "" },
+      { id: 53, name: "岡山県立大学", type: "公立", region: "中国・四国", prefecture: "岡山県", note: "" },
+      { id: 54, name: "広島市立大学", type: "公立", region: "中国・四国", prefecture: "広島県", note: "" },
+      { id: 55, name: "北九州市立大学", type: "公立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
 
-      { id: 56, name: "流通経済大学", type: "私立", region: "関東", tags: [] },
-      { id: 57, name: "自治医科大学", type: "私立", region: "関東", tags: [] },
-      { id: 58, name: "獨協大学", type: "私立", region: "関東", tags: [] },
-      { id: 59, name: "文教大学", type: "私立", region: "関東", tags: [] },
-      { id: 60, name: "芝浦工業大学", type: "私立", region: "関東", tags: [] },
-      { id: 61, name: "千葉工業大学", type: "私立", region: "関東", tags: [] },
-      { id: 62, name: "神田外語大学", type: "私立", region: "関東", tags: [] },
-      { id: 63, name: "麗澤大学", type: "私立", region: "関東", tags: [] },
-      { id: 64, name: "青山学院大学", type: "私立", region: "関東", tags: [] },
-      { id: 65, name: "学習院大学", type: "私立", region: "関東", tags: [] },
-      { id: 66, name: "慶應義塾大学", type: "私立", region: "関東", tags: [] },
-      { id: 67, name: "工学院大学", type: "私立", region: "関東", tags: [] },
-      { id: 68, name: "國學院大學", type: "私立", region: "関東", tags: [] },
-      { id: 69, name: "国際基督教大学", type: "私立", region: "関東", tags: [] },
-      { id: 70, name: "駒澤大学", type: "私立", region: "関東", tags: [] },
-      { id: 71, name: "上智大学", type: "私立", region: "関東", tags: [] },
-      { id: 72, name: "成蹊大学", type: "私立", region: "関東", tags: [] },
-      { id: 73, name: "成城大学", type: "私立", region: "関東", tags: [] },
-      { id: 74, name: "専修大学", type: "私立", region: "関東", tags: [] },
-      { id: 75, name: "中央大学", type: "私立", region: "関東", tags: [] },
-      { id: 76, name: "津田塾大学", type: "私立", region: "関東", tags: [] },
-      { id: 77, name: "東海大学", type: "私立", region: "関東", tags: [] },
-      { id: 78, name: "東京農業大学", type: "私立", region: "関東", tags: [] },
-      { id: 79, name: "東京理科大学", type: "私立", region: "関東", tags: [] },
-      { id: 80, name: "東洋大学", type: "私立", region: "関東", tags: [] },
-      { id: 81, name: "日本大学", type: "私立", region: "関東", tags: [] },
-      { id: 82, name: "法政大学", type: "私立", region: "関東", tags: [] },
-      { id: 83, name: "武蔵野美術大学", type: "私立", region: "関東", tags: [] },
-      { id: 84, name: "明治大学", type: "私立", region: "関東", tags: [] },
-      { id: 85, name: "早稲田大学", type: "私立", region: "関東", tags: [] },
-      { id: 86, name: "びわこ成蹊スポーツ大学", type: "私立", region: "関西", tags: [] },
-      { id: 87, name: "京都産業大学", type: "私立", region: "関西", tags: [] },
-      { id: 88, name: "同志社大学", type: "私立", region: "関西", tags: [] },
-      { id: 89, name: "立命館大学", type: "私立", region: "関西", tags: [] },
-      { id: 90, name: "関西大学", type: "私立", region: "関西", tags: [] },
-      { id: 91, name: "関西学院大学", type: "私立", region: "関西", tags: [] },
-      { id: 92, name: "近畿大学", type: "私立", region: "関西", tags: [] },
-      { id: 93, name: "西南学院大学", type: "私立", region: "九州", tags: [] },
-      { id: 94, name: "福岡大学", type: "私立", region: "九州", tags: [] }
+      { id: 56, name: "早稲田大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 57, name: "慶應義塾大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 58, name: "明治大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 59, name: "青山学院大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 60, name: "立教大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 61, name: "中央大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 62, name: "法政大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 63, name: "学習院大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 64, name: "上智大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 65, name: "国際基督教大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 66, name: "東京理科大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 67, name: "日本大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 68, name: "東洋大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 69, name: "駒澤大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 70, name: "専修大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 71, name: "成蹊大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 72, name: "成城大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 73, name: "明治学院大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 74, name: "武蔵大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 75, name: "國學院大學", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 76, name: "津田塾大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 77, name: "日本女子大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 78, name: "東京女子大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 79, name: "昭和女子大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 80, name: "芝浦工業大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 81, name: "東京都市大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 82, name: "東京電機大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 83, name: "工学院大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 84, name: "順天堂大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 85, name: "千葉工業大学", type: "私立", region: "関東", prefecture: "千葉県", note: "" },
+      { id: 86, name: "同志社大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 87, name: "立命館大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 88, name: "関西大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 89, name: "関西学院大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 90, name: "京都産業大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 91, name: "近畿大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 92, name: "甲南大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 93, name: "龍谷大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 94, name: "京都女子大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 95, name: "同志社女子大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 96, name: "武庫川女子大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 97, name: "神戸女学院大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 98, name: "大阪工業大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 99, name: "大阪芸術大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 100, name: "京都芸術大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 101, name: "関西外国語大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 102, name: "大阪経済大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 103, name: "神戸学院大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 104, name: "摂南大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 105, name: "追手門学院大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 106, name: "北海学園大学", type: "私立", region: "北海道・東北", prefecture: "北海道", note: "" },
+      { id: 107, name: "北星学園大学", type: "私立", region: "北海道・東北", prefecture: "北海道", note: "" },
+      { id: 108, name: "酪農学園大学", type: "私立", region: "北海道・東北", prefecture: "北海道", note: "" },
+      { id: 109, name: "北海道科学大学", type: "私立", region: "北海道・東北", prefecture: "北海道", note: "" },
+      { id: 110, name: "東北学院大学", type: "私立", region: "北海道・東北", prefecture: "宮城県", note: "" },
+      { id: 111, name: "東北福祉大学", type: "私立", region: "北海道・東北", prefecture: "宮城県", note: "" },
+      { id: 112, name: "東北工業大学", type: "私立", region: "北海道・東北", prefecture: "宮城県", note: "" },
+      { id: 113, name: "宮城学院女子大学", type: "私立", region: "北海道・東北", prefecture: "宮城県", note: "" },
+      { id: 114, name: "新潟医療福祉大学", type: "私立", region: "甲信越・北陸", prefecture: "新潟県", note: "" },
+      { id: 115, name: "金沢工業大学", type: "私立", region: "甲信越・北陸", prefecture: "石川県", note: "" },
+      { id: 116, name: "金沢星稜大学", type: "私立", region: "甲信越・北陸", prefecture: "石川県", note: "" },
+      { id: 117, name: "北陸大学", type: "私立", region: "甲信越・北陸", prefecture: "石川県", note: "" },
+      { id: 118, name: "別府大学", type: "私立", region: "九州・沖縄", prefecture: "大分県", note: "" },
+      { id: 119, name: "南山大学", type: "私立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 120, name: "名城大学", type: "私立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 121, name: "中京大学", type: "私立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 122, name: "愛知大学", type: "私立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 123, name: "愛知学院大学", type: "私立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 124, name: "岡山理科大学", type: "私立", region: "中国・四国", prefecture: "岡山県", note: "" },
+      { id: 125, name: "広島修道大学", type: "私立", region: "中国・四国", prefecture: "広島県", note: "" },
+      { id: 126, name: "広島経済大学", type: "私立", region: "中国・四国", prefecture: "広島県", note: "" },
+      { id: 127, name: "松山大学", type: "私立", region: "中国・四国", prefecture: "愛媛県", note: "" },
+      { id: 128, name: "四国学院大学", type: "私立", region: "中国・四国", prefecture: "香川県", note: "" },
+      { id: 129, name: "西南学院大学", type: "私立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
+      { id: 130, name: "福岡大学", type: "私立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
+      { id: 131, name: "久留米大学", type: "私立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
+      { id: 132, name: "九州産業大学", type: "私立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
+      { id: 133, name: "福岡工業大学", type: "私立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
+      { id: 134, name: "崇城大学", type: "私立", region: "九州・沖縄", prefecture: "熊本県", note: "" },
+      { id: 135, name: "熊本学園大学", type: "私立", region: "九州・沖縄", prefecture: "熊本県", note: "" },
+      { id: 136, name: "沖縄国際大学", type: "私立", region: "九州・沖縄", prefecture: "沖縄県", note: "" }
     ];
 
     const WINDS = ["東", "南", "西", "北"];
@@ -1191,7 +1231,7 @@
         const tilesHtml = list.map((u) => `
           <div class="univ-mini-tile">
             <div class="univ-mini-name">${escapeHtml(u.name)}</div>
-            <div class="univ-mini-region">${escapeHtml(u.region)}</div>
+            <div class="univ-mini-region">#${u.id} ${escapeHtml(u.prefecture)}</div>
           </div>
         `).join("");
 
@@ -1790,7 +1830,7 @@
             <span class="mj-tile-name">${escapeHtml(tile.name)}</span>
             <span class="mj-tile-footer">
               <span class="stamp ${stampClass(tile.type)}">${stampChar(tile.type)}</span>
-              <span>${escapeHtml(tile.region)}</span>
+              <span>${escapeHtml(tile.prefecture || tile.region)}</span>
             </span>
           </button>
         `;
@@ -1821,7 +1861,7 @@
             <span class="mj-tile-name">${escapeHtml(tile.name)}</span>
             <span class="mj-tile-footer">
               <span class="stamp ${stampClass(tile.type)}">${stampChar(tile.type)}</span>
-              <span>${escapeHtml(tile.region)}</span>
+              <span>${escapeHtml(tile.prefecture || tile.region)}</span>
             </span>
           </div>
         `).join("");
@@ -1882,7 +1922,7 @@
       }
 
       const name = document.getElementById("onlinePlayerName").value.trim() || "対局者";
-      const role = document.getElementById("").value === "spectator" ? "spectator" : "player";
+      const role = document.getElementById("onlineRoleSelect").value === "spectator" ? "spectator" : "player";
       const maxPlayers = Number(document.getElementById("onlineMaxPlayers").value);
       const allowEarlyStop = document.getElementById("onlineAllowEarlyStop").value === "true";
       const roomCode = generateRoomCode();
