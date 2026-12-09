@@ -314,7 +314,6 @@
       color: var(--gold-soft);
     }
 
-    /* 収録大学一覧：セクション＆牌並べスタイル */
     .univ-section {
       background: rgba(5, 19, 14, 0.65);
       border: 1px solid rgba(212, 175, 55, 0.3);
@@ -1006,7 +1005,7 @@
     const SUPABASE_URL = "https://nsozoztmoapjtwxkaqjj.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_T0he9QlpXCvrRrjbmbzj1g_7TVFugwW";
 
-    const MAX_ROOM_MEMBERS = 6; // プレイヤー（2〜4人）＋観戦者を含めた1部屋の合計上限
+    const MAX_ROOM_MEMBERS = 6;
 
     const REGION_ORDER = [
       "北海道・東北",
@@ -1178,13 +1177,13 @@
     let selectedHandIndex = null;
     let selectedRiverDiscardId = null;
     let handRevealed = false;
-    let lastShownTurnActorKey = null;
+    let lastTurnOwnerKey = null;
 
     let onlineState = {
       clientId: getOrCreateClientId(),
       roomId: null,
       roomCode: null,
-      role: "player", // "player" | "spectator"
+      role: "player",
       isHost: false,
       members: [],
       gameState: null,
@@ -1322,7 +1321,7 @@
         deck,
         discards: [],
         turnIndex: 0,
-        phase: "draw", // "draw" | "discard" | "finished"
+        phase: "draw",
         allowEarlyStop,
         discardSeq: 0,
         statusMessage: `${players[0].name}（${players[0].wind}）の番です。「ツモ」または直近1巡の他家牌を「河から拾う」を選んでください。`
@@ -1379,7 +1378,7 @@
       selectedHandIndex = null;
       selectedRiverDiscardId = null;
       handRevealed = false;
-      lastShownTurnActorKey = null;
+      lastTurnOwnerKey = `${localState.turnIndex}_0`;
 
       showGameView();
       renderAll();
@@ -1414,7 +1413,7 @@
       selectedHandIndex = null;
       selectedRiverDiscardId = null;
       handRevealed = false;
-      lastShownTurnActorKey = null;
+      lastTurnOwnerKey = null;
       document.getElementById("lobbyBox").classList.add("hidden");
       showSetupView();
     }
@@ -1480,6 +1479,7 @@
       selectedHandIndex = player.hand.length - 1;
       selectedRiverDiscardId = null;
       handRevealed = true;
+      lastTurnOwnerKey = `${state.turnIndex}_${player.turnsTaken}`;
       state.statusMessage = `${player.name}が「${drawnTile.name}」をツモしました。捨てる牌を1枚選んで「打牌」を押してください。`;
 
       commitStateChange(state);
@@ -1511,6 +1511,7 @@
       selectedHandIndex = player.hand.length - 1;
       selectedRiverDiscardId = null;
       handRevealed = true;
+      lastTurnOwnerKey = `${state.turnIndex}_${player.turnsTaken}`;
       state.statusMessage = `${player.name}が河から「${pickedTile.name}」を拾いました。1枚選んで「打牌」してください。`;
 
       commitStateChange(state);
@@ -1560,6 +1561,7 @@
 
       if (currentMode === "local") {
         handRevealed = false;
+        lastTurnOwnerKey = `${state.turnIndex}_${state.players[state.turnIndex] ? state.players[state.turnIndex].turnsTaken : 0}`;
       }
 
       commitStateChange(state);
@@ -1603,6 +1605,7 @@
 
       if (currentMode === "local") {
         handRevealed = false;
+        lastTurnOwnerKey = `${state.turnIndex}_${state.players[state.turnIndex] ? state.players[state.turnIndex].turnsTaken : 0}`;
       }
 
       commitStateChange(state);
@@ -1658,7 +1661,6 @@
 
     function renderOpponentsBar(state) {
       const bar = document.getElementById("opponentsBar");
-      const spectator = isCurrentUserSpectator();
 
       const playerCards = state.players.map((p, idx) => {
         const isTurn = idx === state.turnIndex;
@@ -1693,7 +1695,7 @@
                 </div>
                 <div class="seat-badges">
                   <span class="badge-spectator">観戦者</span>
-                  ${(spectator && m.clientId === onlineState.clientId) ? `<span class="badge-stopped">あなた</span>` : ""}
+                  ${(isCurrentUserSpectator() && m.clientId === onlineState.clientId) ? `<span class="badge-stopped">あなた</span>` : ""}
                 </div>
                 <div style="font-size:0.68rem;color:#b8cfc5;">対局進行には関与しません</div>
               </div>
@@ -1756,10 +1758,10 @@
       const perspectiveIdx = getPerspectivePlayerIndex(state);
       const viewPlayer = state.players[perspectiveIdx];
 
-      const turnActorKey = `${state.turnIndex}_${currentPlayer ? currentPlayer.turnsTaken : 0}_${state.phase}`;
-      if (currentMode === "local" && turnActorKey !== lastShownTurnActorKey) {
+      const turnOwnerKey = `${state.turnIndex}_${currentPlayer ? currentPlayer.turnsTaken : 0}`;
+      if (currentMode === "local" && turnOwnerKey !== lastTurnOwnerKey) {
         handRevealed = false;
-        lastShownTurnActorKey = turnActorKey;
+        lastTurnOwnerKey = turnOwnerKey;
       }
 
       document.getElementById("phaseText").textContent = spectator
