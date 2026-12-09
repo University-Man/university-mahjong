@@ -97,6 +97,17 @@
       padding: 14px;
     }
 
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
     .row {
       display: flex;
       gap: 8px;
@@ -143,7 +154,7 @@
       border: 1px solid var(--gold);
       border-radius: 10px;
       padding: 10px 14px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
       background: linear-gradient(180deg, #277553 0%, #164c35 100%);
@@ -177,6 +188,20 @@
       color: #fff;
       border-color: #f2a2a2;
       box-shadow: 0 3px 0 #470c0c;
+    }
+
+    button.mj-btn.reach {
+      background: linear-gradient(180deg, #c05621 0%, #82271b 100%);
+      color: #fefcbf;
+      border-color: #f6e05e;
+      box-shadow: 0 3px 0 #4a150e;
+    }
+
+    button.mj-btn.stop {
+      background: linear-gradient(180deg, #4a5568 0%, #2d3748 100%);
+      color: #edf2f7;
+      border-color: #cbd5e0;
+      box-shadow: 0 3px 0 #1a202c;
     }
 
     button.mj-btn.ghost {
@@ -245,7 +270,7 @@
     /* 他家の裏向き牌エリア */
     .opponents-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 6px;
       margin-bottom: 10px;
     }
@@ -267,8 +292,36 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       margin-bottom: 5px;
+      gap: 4px;
+    }
+
+    .seat-badges {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .badge-reach {
+      background: #c05621;
+      color: #fefcbf;
+      border: 1px solid #f6e05e;
+      font-size: 0.62rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .badge-stopped {
+      background: #4a5568;
+      color: #edf2f7;
+      border: 1px solid #cbd5e0;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
     }
 
     .mini-backs {
@@ -286,7 +339,7 @@
       box-shadow: 0 1px 0 var(--ivory-shade);
     }
 
-    /* 中央コンパス（雀卓センター表示） */
+    /* 中央コンパス */
     .center-compass {
       background: #0c231a;
       border: 2px solid var(--gold);
@@ -309,7 +362,7 @@
     }
 
     .round-title {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: var(--gold-soft);
       letter-spacing: 0.08em;
@@ -379,18 +432,12 @@
       transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
     }
 
-    /* 今巡拾える他家の捨て牌 */
     .river-tile.pickable {
       cursor: pointer;
       border-color: var(--gold);
       box-shadow: 0 2px 0 #b89428, 0 0 8px rgba(212, 175, 55, 0.45);
     }
 
-    .river-tile.pickable:active {
-      transform: translateY(1px);
-    }
-
-    /* 河から拾う牌として選択中 */
     .river-tile.river-selected {
       transform: translateY(-5px);
       border-color: #63b3ed;
@@ -398,7 +445,6 @@
       box-shadow: 0 5px 0 #2b6cb0, 0 8px 12px rgba(0, 0, 0, 0.5);
     }
 
-    /* 自分が捨てた牌（永久ロック）または2巡目以降で拾えない牌 */
     .river-tile.locked-discard {
       opacity: 0.52;
       background: linear-gradient(180deg, #e5e2d9 0%, #d4cfc2 100%);
@@ -415,20 +461,9 @@
       border-radius: 3px;
     }
 
-    .tag-own {
-      background: #991b1b;
-      color: #fff;
-    }
-
-    .tag-expired {
-      background: #4b5563;
-      color: #f3f4f6;
-    }
-
-    .tag-new {
-      background: #d97706;
-      color: #fff;
-    }
+    .tag-own { background: #991b1b; color: #fff; }
+    .tag-expired { background: #4b5563; color: #f3f4f6; }
+    .tag-new { background: #d97706; color: #fff; }
 
     .river-tile-name {
       writing-mode: vertical-rl;
@@ -478,7 +513,6 @@
       }
     }
 
-    /* 本物の麻雀牌デザイン（縦書き・立体厚み・緑背エッジ） */
     .mj-tile {
       position: relative;
       background: linear-gradient(180deg, #ffffff 0%, #f7f3e6 78%, #ebe3ce 100%);
@@ -499,11 +533,8 @@
       transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
 
-    .mj-tile:disabled {
-      cursor: default;
-    }
+    .mj-tile:disabled { cursor: default; }
 
-    /* ツモ牌・拾得牌（11枚目）の強調 */
     .mj-tile.tsumo-tile {
       border-color: var(--gold);
       box-shadow:
@@ -529,7 +560,6 @@
       color: #fff;
     }
 
-    /* 打牌選択時（牌がスッとせり上がる） */
     .mj-tile.selected {
       transform: translateY(-10px);
       border-color: var(--crimson);
@@ -565,7 +595,6 @@
       font-size: 0.62rem;
     }
 
-    /* 設置区分のハンコ風丸印（能力差なし・識別用） */
     .stamp {
       display: inline-flex;
       align-items: center;
@@ -582,7 +611,6 @@
     .stamp.public { color: var(--emerald); }
     .stamp.private { color: var(--navy); }
 
-    /* 裏向き伏せ牌（他プレイヤーに手牌を見せない状態） */
     .hidden-hand-deck {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -607,13 +635,11 @@
       letter-spacing: 0.1em;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <!-- ルール説明モーダル（対局開始時に自動表示＆いつでも再確認可） -->
+  <!-- ルール説明モーダル -->
   <div id="rulesModal" class="modal-backdrop hidden">
     <div class="modal-card sans">
       <div class="modal-title">大 学 麻 雀   対 局 ル ー ル</div>
@@ -622,7 +648,8 @@
         <li><strong>配牌と進行：</strong>最初に各自<strong>10枚</strong>が配られます。順番に「1枚獲得 → 1枚捨てる」を<strong>各8巡</strong>行い、常に手牌10枚を保ちます。</li>
         <li><strong>ツモと拾得の制限：</strong>自分の番では「山札から1枚引く（ツモ）」か「直近1巡の間に<strong>他家が捨てた牌</strong>を河から1枚拾う」かを選べます。</li>
         <li><strong>拾得禁止ルール：</strong>①<strong>自分が捨てた牌（自捨）は永久に拾えません</strong>。②他家が捨てた牌も、<strong>次の自分の番を過ぎると（2巡目以降は「流」）拾えなくなります</strong>。</li>
-        <li><strong>勝敗の決め方：</strong>8巡終了後、手元の<strong>10枚すべて</strong>を使って自由なテーマの「オリジナル役」と物語を作り、プレゼンと芸術点で競います。</li>
+        <li><strong>リーチと打ち止め：</strong>自分の番で<strong>「リーチ宣言」</strong>ができます。また「途中打ち止め：あり」の設定では、任意のタイミングで<strong>「この手で打ち止め」</strong>を宣言して以降をスキップできます。</li>
+        <li><strong>勝敗の決め方：</strong>終了後、手元の<strong>10枚すべて</strong>を使って自由なテーマの「オリジナル役」と物語を作り、プレゼンと芸術点で競います。</li>
       </ul>
       <div class="row" style="margin-top: 16px;">
         <button class="mj-btn accent" style="width: 100%;" onclick="closeRulesModal()">理解して対局へ進む</button>
@@ -635,11 +662,11 @@
     <div id="setupView" class="table-board">
       <div class="title-emblem">
         <h1>大 学 麻 雀</h1>
-        <div class="title-sub sans">全国実在136大学牌 ・ 1巡限定拾得ルール</div>
+        <div class="title-sub sans">全国実在136大学牌 ・ リーチ＆途中打ち止め対応</div>
       </div>
 
       <div class="setup-box sans">
-        <div class="row" style="margin-bottom: 12px; justify-content: space-between;">
+        <div class="setting-row">
           <div class="row">
             <label for="playerCount"><strong>対局人数：</strong></label>
             <select id="playerCount" onchange="renderPlayerInputs()">
@@ -648,6 +675,15 @@
               <option value="4" selected>4人打ち</option>
             </select>
           </div>
+
+          <div class="row">
+            <label for="allowEarlyStop"><strong>途中打ち止め：</strong></label>
+            <select id="allowEarlyStop">
+              <option value="true" selected>あり（任意で打ち止め可）</option>
+              <option value="false">なし（全員8巡まで進行）</option>
+            </select>
+          </div>
+
           <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openRulesModal()">ルール確認</button>
         </div>
 
@@ -661,17 +697,15 @@
 
     <!-- 対局画面 -->
     <div id="gameView" class="table-board hidden">
-      <!-- 卓上の各家ステータス -->
       <div id="opponentsBar" class="opponents-bar sans"></div>
 
-      <!-- 雀卓中央コンパス -->
       <div class="center-compass sans">
         <div class="compass-side">
           <div>手番：<strong id="currentPlayerLabel" style="color: var(--gold-soft);">-</strong></div>
           <div>巡目：<strong id="turnProgress">-</strong></div>
         </div>
         <div class="compass-center-box">
-          <div class="round-title">大学一局</div>
+          <div class="round-title" id="stopRuleLabel">大学一局</div>
           <div class="remain-tiles">山札 残 <strong id="deckCount" style="color: #fff;">0</strong> 枚</div>
         </div>
         <div class="compass-side" style="text-align: right;">
@@ -680,7 +714,6 @@
         </div>
       </div>
 
-      <!-- 河（捨て牌エリア） -->
       <div class="river-area">
         <div class="area-label sans">
           <span>河（捨て牌）<span style="color:#b8cfc5; font-size:0.7rem;">※直近1巡の他家牌のみ拾得可・自捨/2巡目以降は不可</span></span>
@@ -689,7 +722,6 @@
         <div id="discardArea" class="river-grid"></div>
       </div>
 
-      <!-- 自分の手牌ラック -->
       <div class="hand-rack">
         <div class="action-guide sans">
           <div id="phaseText" style="font-weight: 700; color: var(--gold-soft); font-size: 0.92rem;">-</div>
@@ -701,6 +733,8 @@
           <button id="drawBtn" class="mj-btn accent" onclick="drawTile()" disabled>ツモ（山から1枚）</button>
           <button id="pickRiverBtn" class="mj-btn pick" onclick="pickSelectedRiverTile()" disabled>河から拾う</button>
           <button id="discardBtn" class="mj-btn danger" onclick="discardSelectedTile()" disabled>打牌（捨てる）</button>
+          <button id="reachBtn" class="mj-btn reach" onclick="declareReach()" disabled>リーチ宣言</button>
+          <button id="stopBtn" class="mj-btn stop" onclick="declareStop()" disabled>この手で打ち止め</button>
         </div>
 
         <div id="handArea"></div>
@@ -712,11 +746,11 @@
       </div>
     </div>
 
-    <!-- 8ターン終了・最終手牌画面 -->
+    <!-- 終了・最終手牌画面 -->
     <div id="finishedView" class="table-board hidden">
       <div class="title-emblem">
-        <h1>流 局 ・ 手 牌 確 定</h1>
-        <div class="title-sub sans">全8巡終了 — 各家10枚の大学牌で役を創造してください</div>
+        <h1>終 局 ・ 手 牌 確 定</h1>
+        <div class="title-sub sans">各家10枚の大学牌でオリジナル役と物語を作成してください</div>
       </div>
       <div id="finalHandsArea"></div>
       <div class="row sans" style="margin-top: 14px;">
@@ -728,7 +762,6 @@
   <script>
     // 全国136大学マスターデータ（国立30・公立25・私立81：関東30・関西20・その他31）
     const UNIVERSITIES = [
-      // 国立（30）
       { id: 1, name: "北海道大学", type: "国立", region: "北海道", tags: [] },
       { id: 2, name: "小樽商科大学", type: "国立", region: "北海道", tags: [] },
       { id: 3, name: "弘前大学", type: "国立", region: "東北", tags: [] },
@@ -760,7 +793,6 @@
       { id: 29, name: "熊本大学", type: "国立", region: "九州", tags: [] },
       { id: 30, name: "琉球大学", type: "国立", region: "沖縄", tags: [] },
 
-      // 公立（25）
       { id: 31, name: "札幌医科大学", type: "公立", region: "北海道", tags: [] },
       { id: 32, name: "公立はこだて未来大学", type: "公立", region: "北海道", tags: [] },
       { id: 33, name: "国際教養大学", type: "公立", region: "東北", tags: [] },
@@ -787,7 +819,6 @@
       { id: 54, name: "北九州市立大学", type: "公立", region: "九州", tags: [] },
       { id: 55, name: "沖縄県立芸術大学", type: "公立", region: "沖縄", tags: [] },
 
-      // 私立・関東（30）
       { id: 56, name: "流通経済大学", type: "私立", region: "関東", tags: [] },
       { id: 57, name: "自治医科大学", type: "私立", region: "関東", tags: [] },
       { id: 58, name: "獨協大学", type: "私立", region: "関東", tags: [] },
@@ -819,7 +850,6 @@
       { id: 84, name: "明治大学", type: "私立", region: "関東", tags: [] },
       { id: 85, name: "早稲田大学", type: "私立", region: "関東", tags: [] },
 
-      // 私立・関西（20）
       { id: 86, name: "びわこ成蹊スポーツ大学", type: "私立", region: "関西", tags: [] },
       { id: 87, name: "大谷大学", type: "私立", region: "関西", tags: [] },
       { id: 88, name: "京都産業大学", type: "私立", region: "関西", tags: [] },
@@ -841,7 +871,6 @@
       { id: 104, name: "武庫川女子大学", type: "私立", region: "関西", tags: [] },
       { id: 105, name: "天理大学", type: "私立", region: "関西", tags: [] },
 
-      // 私立・その他地方（31）
       { id: 106, name: "北海学園大学", type: "私立", region: "北海道", tags: [] },
       { id: 107, name: "藤女子大学", type: "私立", region: "北海道", tags: [] },
       { id: 108, name: "酪農学園大学", type: "私立", region: "北海道", tags: [] },
@@ -879,17 +908,18 @@
     const MAX_TURNS = 8;
 
     let state = {
+      allowEarlyStop: true,
       players: [],
       deck: [],
-      discards: [], // { ...tile, by, byPlayerId, wind, discardTurnIndex }
-      globalTurnCount: 0, // 全体の打牌通算回数（1巡経過判定に使用）
+      discards: [],
+      globalTurnCount: 0,
       currentPlayerIndex: 0,
       step: "draw", // "draw" | "discard"
       handVisible: false,
       selectedTileId: null,
       selectedRiverTileId: null,
       justDrawnTileId: null,
-      justAcquiredMode: null // "tsumo" | "picked"
+      justAcquiredMode: null
     };
 
     function shuffle(array) {
@@ -930,26 +960,56 @@
       }
     }
 
+    function isPlayerDone(player) {
+      return Boolean(player.stopped) || player.turnsCompleted >= MAX_TURNS;
+    }
+
+    function allPlayersFinished() {
+      return state.players.every(p => isPlayerDone(p));
+    }
+
+    function advanceToNextActivePlayer() {
+      if (allPlayersFinished()) {
+        showFinishedView();
+        return;
+      }
+
+      const len = state.players.length;
+      let nextIdx = (state.currentPlayerIndex + 1) % len;
+      let guard = 0;
+      while (isPlayerDone(state.players[nextIdx]) && guard < len) {
+        nextIdx = (nextIdx + 1) % len;
+        guard += 1;
+      }
+
+      state.currentPlayerIndex = nextIdx;
+      state.step = "draw";
+      renderGame();
+    }
+
     function startGame() {
       const count = Number(document.getElementById("playerCount").value);
+      const allowEarlyStop = document.getElementById("allowEarlyStop").value === "true";
       const shuffledDeck = shuffle(UNIVERSITIES);
 
       const players = [];
       for (let i = 0; i < count; i++) {
         const input = document.getElementById(`playerName_${i}`);
         const name = (input && input.value.trim()) || `プレイヤー${i + 1}`;
-        const initialHand = shuffledDeck.splice(0, 10);
         players.push({
           id: i,
           wind: WINDS[i],
           name,
-          hand: initialHand,
+          hand: shuffledDeck.splice(0, 10),
           turnsCompleted: 0,
-          ownedDiscardIds: [] // 自分がこれまでに捨てた牌のID履歴（永久拾得禁止用）
+          ownedDiscardIds: [],
+          reached: false,
+          stopped: false
         });
       }
 
       state = {
+        allowEarlyStop,
         players,
         deck: shuffledDeck,
         discards: [],
@@ -974,18 +1034,15 @@
       return state.players[state.currentPlayerIndex];
     }
 
-    // 河にある牌の拾得可否判定
-    // 条件1: 自分がこれまでに捨てた牌（ownedDiscardIdsに含まれる、またはbyPlayerIdが自分）は絶対に拾えない
-    // 条件2: 他家が捨てた牌であっても、捨てられてからプレイヤー人数分以上の打牌が進んだ（＝自分の次の番を過ぎて2巡目に入った）場合は拾えない
     function getDiscardPickStatus(discardItem, player) {
       if (discardItem.byPlayerId === player.id || player.ownedDiscardIds.includes(discardItem.id)) {
-        return { canPick: false, reason: "own" }; // 自捨（永久不可）
+        return { canPick: false, reason: "own" };
       }
       const turnsElapsedSinceDiscard = state.globalTurnCount - discardItem.discardTurnIndex;
       if (turnsElapsedSinceDiscard >= state.players.length) {
-        return { canPick: false, reason: "expired" }; // 2巡目以降（期限切れ）
+        return { canPick: false, reason: "expired" };
       }
-      return { canPick: true, reason: "fresh" }; // 今巡拾得可能
+      return { canPick: true, reason: "fresh" };
     }
 
     function toggleHandVisibility() {
@@ -994,10 +1051,9 @@
       renderGame();
     }
 
-    // 山札からツモ
     function drawTile() {
       const player = getCurrentPlayer();
-      if (state.step !== "draw" || state.deck.length === 0) return;
+      if (state.step !== "draw" || state.deck.length === 0 || isPlayerDone(player)) return;
 
       const drawn = state.deck.shift();
       player.hand.push(drawn);
@@ -1010,10 +1066,9 @@
       renderGame();
     }
 
-    // 河（捨て牌）にある拾得可能な牌を選択
     function selectRiverTile(tileId) {
       const player = getCurrentPlayer();
-      if (state.step !== "draw") return;
+      if (state.step !== "draw" || isPlayerDone(player)) return;
 
       const target = state.discards.find(d => d.id === tileId);
       if (!target) return;
@@ -1025,10 +1080,9 @@
       renderGame();
     }
 
-    // 選択した河の牌を拾う
     function pickSelectedRiverTile() {
       const player = getCurrentPlayer();
-      if (state.step !== "draw" || state.selectedRiverTileId === null) return;
+      if (state.step !== "draw" || state.selectedRiverTileId === null || isPlayerDone(player)) return;
 
       const idx = state.discards.findIndex(d => d.id === state.selectedRiverTileId);
       if (idx === -1) return;
@@ -1056,14 +1110,12 @@
       renderGame();
     }
 
-    // 手牌から捨てる牌を選択
     function selectTile(tileId) {
       if (state.step !== "discard" || !state.handVisible) return;
       state.selectedTileId = state.selectedTileId === tileId ? null : tileId;
       renderGame();
     }
 
-    // 打牌（捨てる）
     function discardSelectedTile() {
       const player = getCurrentPlayer();
       if (state.step !== "discard" || state.selectedTileId === null) return;
@@ -1090,14 +1142,46 @@
       state.justAcquiredMode = null;
       state.handVisible = false;
 
-      if (state.players.every(p => p.turnsCompleted >= MAX_TURNS)) {
-        showFinishedView();
-        return;
+      advanceToNextActivePlayer();
+    }
+
+    // リーチ宣言
+    function declareReach() {
+      const player = getCurrentPlayer();
+      if (isPlayerDone(player) || player.reached) return;
+      player.reached = true;
+      renderGame();
+    }
+
+    // 任意の途中打ち止め宣言（自分だけ行動停止し、現在の10枚を確定）
+    function declareStop() {
+      const player = getCurrentPlayer();
+      if (!state.allowEarlyStop || isPlayerDone(player)) return;
+
+      // もし11枚持っている途中で打ち止めを押した場合は、直近獲得牌（または末尾1枚）を河へ戻して10枚にする
+      if (player.hand.length > 10) {
+        const extraTile = player.hand.pop();
+        if (extraTile) {
+          player.ownedDiscardIds.push(extraTile.id);
+          state.discards.push({
+            ...extraTile,
+            by: player.name,
+            byPlayerId: player.id,
+            wind: player.wind,
+            discardTurnIndex: state.globalTurnCount
+          });
+          state.globalTurnCount += 1;
+        }
       }
 
-      state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
-      state.step = "draw";
-      renderGame();
+      player.stopped = true;
+      state.selectedTileId = null;
+      state.selectedRiverTileId = null;
+      state.justDrawnTileId = null;
+      state.justAcquiredMode = null;
+      state.handVisible = false;
+
+      advanceToNextActivePlayer();
     }
 
     function renderGame() {
@@ -1105,13 +1189,14 @@
       const totalHeld = state.players.reduce((sum, p) => sum + p.hand.length, 0);
       const usedCount = totalHeld + state.discards.length;
 
+      document.getElementById("stopRuleLabel").textContent =
+        state.allowEarlyStop ? "大学一局（途中打ち止め可）" : "大学一局（8巡固定）";
       document.getElementById("deckCount").textContent = state.deck.length;
       document.getElementById("usedCount").textContent = usedCount;
       document.getElementById("handCount").textContent = player.hand.length;
       document.getElementById("currentPlayerLabel").textContent = `${player.wind}家・${player.name}`;
       document.getElementById("turnProgress").textContent = `${Math.min(player.turnsCompleted + 1, MAX_TURNS)} / ${MAX_TURNS} 巡目`;
 
-      // 他家バーの描画
       const opponentsBar = document.getElementById("opponentsBar");
       opponentsBar.innerHTML = state.players
         .map((p, idx) => {
@@ -1125,39 +1210,41 @@
                 <span><strong>${p.wind}</strong> ${p.name}</span>
                 <span>${p.turnsCompleted}/${MAX_TURNS}巡</span>
               </div>
+              <div class="seat-badges sans">
+                ${p.reached ? `<span class="badge-reach">リーチ</span>` : ""}
+                ${p.stopped ? `<span class="badge-stopped">打ち止め</span>` : ""}
+              </div>
               <div class="mini-backs">${miniTiles}</div>
             </div>
           `;
         })
         .join("");
 
-      // 拾える他家牌（今巡のみ）があるか判定
       const pickableDiscards = state.discards.filter(d => getDiscardPickStatus(d, player).canPick);
       const selectedRiverTile = pickableDiscards.find(d => d.id === state.selectedRiverTileId);
 
-      // 操作ボタンとガイド
       const revealBtn = document.getElementById("revealBtn");
       const drawBtn = document.getElementById("drawBtn");
       const pickRiverBtn = document.getElementById("pickRiverBtn");
       const discardBtn = document.getElementById("discardBtn");
+      const reachBtn = document.getElementById("reachBtn");
+      const stopBtn = document.getElementById("stopBtn");
       const phaseText = document.getElementById("phaseText");
       const guideText = document.getElementById("guideText");
 
       revealBtn.textContent = state.handVisible ? "牌を伏せる" : "牌を起こす";
 
       if (state.step === "draw") {
-        phaseText.textContent = `【${player.wind}家】${player.name} のツモ番です`;
-        if (pickableDiscards.length > 0) {
-          guideText.textContent = "「ツモ（山から1枚）」を引くか、今巡捨てられた他家の牌（「拾可」）をタップして拾えます（自捨と2巡目以降は不可）。";
-        } else {
-          guideText.textContent = "現在拾える他家の捨て牌がないため、「ツモ（山から1枚）」を押してください。";
-        }
+        phaseText.textContent = `【${player.wind}家】${player.name} のツモ番です${player.reached ? "（リーチ中）" : ""}`;
+        guideText.textContent = pickableDiscards.length > 0
+          ? "「ツモ」か「河から拾う」を選ぶか、リーチ宣言・打ち止め宣言を行えます。"
+          : "「ツモ（山から1枚）」を押すか、リーチ宣言・打ち止め宣言を行えます。";
         drawBtn.disabled = state.deck.length === 0;
         pickRiverBtn.disabled = !selectedRiverTile;
         pickRiverBtn.textContent = selectedRiverTile ? `「${selectedRiverTile.name}」を拾う` : "河から拾う";
         discardBtn.disabled = true;
       } else {
-        phaseText.textContent = `【${player.wind}家】${player.name} の打牌（捨てる牌を選択）`;
+        phaseText.textContent = `【${player.wind}家】${player.name} の打牌（捨てる牌を選択）${player.reached ? "（リーチ中）" : ""}`;
         guideText.textContent = "捨てる牌をタップしてせり上げ、「打牌（捨てる）」を押すと10枚に戻り次家へ移ります。";
         drawBtn.disabled = true;
         pickRiverBtn.disabled = true;
@@ -1165,7 +1252,12 @@
         discardBtn.disabled = state.selectedTileId === null;
       }
 
-      // 河（捨て牌）の描画
+      reachBtn.disabled = player.reached;
+      reachBtn.textContent = player.reached ? "リーチ済" : "リーチ宣言";
+
+      stopBtn.classList.toggle("hidden", !state.allowEarlyStop);
+      stopBtn.disabled = !state.allowEarlyStop || player.stopped;
+
       document.getElementById("discardCountLabel").textContent = `${state.discards.length}枚`;
       const discardArea = document.getElementById("discardArea");
       if (state.discards.length === 0) {
@@ -1208,7 +1300,6 @@
         });
       }
 
-      // 手牌ラックの描画
       const handArea = document.getElementById("handArea");
       if (!state.handVisible) {
         handArea.className = "hidden-hand-deck";
@@ -1268,8 +1359,12 @@
           return `
             <div class="hand-rack" style="margin-bottom: 12px;">
               <div class="area-label sans">
-                <span><strong>【${p.wind}家】${p.name}</strong> の最終手牌</span>
-                <span>10枚</span>
+                <span>
+                  <strong>【${p.wind}家】${p.name}</strong> の最終手牌
+                  ${p.reached ? `<span class="badge-reach" style="margin-left:6px;">リーチ</span>` : ""}
+                  ${p.stopped ? `<span class="badge-stopped" style="margin-left:4px;">打ち止め</span>` : ""}
+                </span>
+                <span>${p.hand.length}枚</span>
               </div>
               <div class="hand-tiles-wrap">${tilesHtml}</div>
             </div>
