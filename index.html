@@ -656,11 +656,24 @@
     .river-tile-name {
       writing-mode: vertical-rl;
       text-orientation: upright;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      line-height: 1.05;
-      max-height: 52px;
+      line-height: 1.08;
+      max-height: 54px;
       overflow: hidden;
+      word-break: normal;
+      overflow-wrap: normal;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 559px) {
+      .river-tile {
+        min-height: 82px;
+      }
+      .river-tile-name {
+        font-size: 0.64rem;
+        max-height: 58px;
+      }
     }
 
     .river-tile-by {
@@ -724,7 +737,7 @@
         0 4px 0 #bfb49b,
         0 6px 10px rgba(0, 0, 0, 0.45);
       padding: 6px 3px 5px;
-      min-height: 118px;
+      height: 124px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -773,16 +786,32 @@
     .mj-tile-name {
       writing-mode: vertical-rl;
       text-orientation: upright;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 900;
-      line-height: 1.1;
-      letter-spacing: 0.03em;
+      line-height: 1.08;
+      letter-spacing: 0.02em;
       color: #141a17;
-      max-height: 82px;
+      max-height: 88px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
+      word-break: normal;
+      overflow-wrap: normal;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    @media (max-width: 559px) {
+      .mj-tile {
+        height: 118px;
+        padding: 5px 2px 4px;
+      }
+      .mj-tile-name {
+        font-size: 0.74rem;
+        max-height: 84px;
+        letter-spacing: 0.01em;
+      }
     }
 
     .mj-tile-footer {
@@ -1493,7 +1522,6 @@
       return idx === -1 ? REGION_ORDER.length : idx;
     }
 
-    // 方法A：北→南の並び順に合わせて表示用連番（#1〜）を付与する
     function getSortedUniversitiesWithDisplayNumbers() {
       const types = ["国立", "公立", "私立"];
       let displaySeq = 1;
@@ -1620,7 +1648,7 @@
         deck,
         discards: [],
         turnIndex: 0,
-        phase: "draw", // "draw" | "discard" | "arrange" | "showdown"
+        phase: "draw",
         showdownRevealed: false,
         maxTurns: normalizedTurns,
         allowEarlyStop,
