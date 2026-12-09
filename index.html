@@ -805,7 +805,7 @@
       <div class="modal-title">大 学 麻 雀   対 局 ル ー ル</div>
       <ul class="rule-list">
         <li><strong>基本構成：</strong>日本全国の実在する<strong>136大学</strong>（国立30・公立25・私立81）を各1枚ずつ使用します。大学ごとの強さや優劣はありません。</li>
-        <li><strong>配牌と進行：</strong>最初に各自<strong>10枚</strong>が配られます。順番に「1枚獲得 → 1枚捨てる」を<strong>各8巡</strong>行い、常に手牌10枚を保ちます。</li>
+        <li><strong>配牌と進行：</strong>最初に各自<strong>10枚</strong>が配られます。順番に「1枚獲得 → 1枚捨てる」を<strong>設定した巡数（5〜12巡・既定8巡）</strong>行い、常に手牌10枚を保ちます。</li>
         <li><strong>ツモと拾得の制限：</strong>自分の番では「山札から1枚引く（ツモ）」か「直近1巡の間に<strong>他家が捨てた牌</strong>を河から1枚拾う」かを選べます。</li>
         <li><strong>拾得禁止ルール：</strong>①<strong>自分が捨てた牌（自捨）は永久に拾えません</strong>。②他家が捨てた牌も、<strong>次の自分の番を過ぎると（2巡目以降は「流」）拾えなくなります</strong>。</li>
         <li><strong>リーチと打ち止め：</strong>自分の番で<strong>「リーチ宣言」</strong>ができます。また「途中打ち止め：あり」の設定では、任意のタイミングで<strong>「この手で打ち止め」</strong>を宣言して以降をスキップできます。</li>
@@ -918,6 +918,18 @@
                 <option value="4" selected>4人</option>
               </select>
 
+              <label for="onlineMaxTurns" style="font-size: 0.85rem; margin-left: 6px;">巡数：</label>
+              <select id="onlineMaxTurns">
+                <option value="5">5巡</option>
+                <option value="6">6巡</option>
+                <option value="7">7巡</option>
+                <option value="8" selected>8巡</option>
+                <option value="9">9巡</option>
+                <option value="10">10巡</option>
+                <option value="11">11巡</option>
+                <option value="12">12巡</option>
+              </select>
+
               <label for="onlineAllowEarlyStop" style="font-size: 0.85rem; margin-left: 6px;">途中打ち止め：</label>
               <select id="onlineAllowEarlyStop">
                 <option value="true" selected>あり</option>
@@ -925,7 +937,7 @@
               </select>
             </div>
             <div style="font-size: 0.74rem; color: #b8cfc5; margin-bottom: 8px;">
-              ※ プレイヤー（2〜4人）＋観戦者で1部屋あたり合計最大6名まで入室できます。
+              ※ プレイヤー（2〜4人）＋観戦者で1部屋あたり合計最大6名まで入室できます。巡数は5〜12巡（既定8巡）から選べます。
             </div>
             <div class="row">
               <button class="mj-btn accent" style="width: 100%;" onclick="createOnlineRoom()">部屋を作成する</button>
@@ -971,10 +983,24 @@
             </div>
 
             <div class="row">
+              <label for="localMaxTurns"><strong>巡数：</strong></label>
+              <select id="localMaxTurns" onchange="updateLocalEarlyStopLabel()">
+                <option value="5">5巡</option>
+                <option value="6">6巡</option>
+                <option value="7">7巡</option>
+                <option value="8" selected>8巡</option>
+                <option value="9">9巡</option>
+                <option value="10">10巡</option>
+                <option value="11">11巡</option>
+                <option value="12">12巡</option>
+              </select>
+            </div>
+
+            <div class="row">
               <label for="allowEarlyStop"><strong>途中打ち止め：</strong></label>
               <select id="allowEarlyStop">
                 <option value="true" selected>あり（任意で打ち止め可）</option>
-                <option value="false">なし（全員8巡まで進行）</option>
+                <option value="false" id="earlyStopNoneOption">なし（全員8巡まで進行）</option>
               </select>
             </div>
 
@@ -1065,6 +1091,9 @@
     const SUPABASE_ANON_KEY = "sb_publishable_T0he9QlpXCvrRrjbmbzj1g_7TVFugwW";
 
     const MAX_ROOM_MEMBERS = 6;
+    const MIN_TURNS = 5;
+    const DEFAULT_MAX_TURNS = 8;
+    const MAX_TURNS_LIMIT = 12;
 
     const REGION_ORDER = [
       "北海道・東北",
@@ -1228,7 +1257,6 @@
     ];
 
     const WINDS = ["東", "南", "西", "北"];
-    const MAX_TURNS = 8;
     const INITIAL_HAND_SIZE = 10;
 
     let currentMode = "online";
@@ -1244,6 +1272,7 @@
       roomCode: null,
       role: "player",
       isHost: false,
+      maxTurns: DEFAULT_MAX_TURNS,
       members: [],
       gameState: null,
       pollTimer: null
@@ -1257,6 +1286,31 @@
         localStorage.setItem(key, id);
       }
       return id;
+    }
+
+    function normalizeTurns(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return DEFAULT_MAX_TURNS;
+      return Math.min(MAX_TURNS_LIMIT, Math.max(MIN_TURNS, Math.round(num)));
+    }
+
+    function getStateMaxTurns(state) {
+      if (!state) return DEFAULT_MAX_TURNS;
+      if (typeof state.maxTurns === "number") {
+        return normalizeTurns(state.maxTurns);
+      }
+      if (currentMode === "online" && typeof onlineState.maxTurns === "number") {
+        return normalizeTurns(onlineState.maxTurns);
+      }
+      return DEFAULT_MAX_TURNS;
+    }
+
+    function updateLocalEarlyStopLabel() {
+      const turns = normalizeTurns(document.getElementById("localMaxTurns").value);
+      const opt = document.getElementById("earlyStopNoneOption");
+      if (opt) {
+        opt.textContent = `なし（全員${turns}巡まで進行）`;
+      }
     }
 
     function openRulesModal() {
@@ -1369,7 +1423,8 @@
       return "私";
     }
 
-    function createInitialGameState(playersMeta, allowEarlyStop) {
+    function createInitialGameState(playersMeta, allowEarlyStop, maxTurns = DEFAULT_MAX_TURNS) {
+      const normalizedTurns = normalizeTurns(maxTurns);
       const deck = shuffleArray(UNIVERSITIES);
       const players = playersMeta.map((p, idx) => ({
         id: p.id,
@@ -1389,25 +1444,28 @@
         discards: [],
         turnIndex: 0,
         phase: "draw",
+        maxTurns: normalizedTurns,
         allowEarlyStop,
         discardSeq: 0,
-        statusMessage: `${players[0].name}（${players[0].wind}）の番です。「ツモ」または直近1巡の他家牌を「河から拾う」を選んでください。`
+        statusMessage: `${players[0].name}（${players[0].wind}）の番です（全${normalizedTurns}巡）。「ツモ」または直近1巡の他家牌を「河から拾う」を選んでください。`
       };
     }
 
-    function isPlayerFinishedTurnCycle(player) {
-      return player.hasStopped || player.turnsTaken >= MAX_TURNS;
+    function isPlayerFinishedTurnCycle(player, maxTurns = DEFAULT_MAX_TURNS) {
+      return player.hasStopped || player.turnsTaken >= normalizeTurns(maxTurns);
     }
 
     function areAllPlayersDone(state) {
-      return state.players.every(isPlayerFinishedTurnCycle);
+      const maxTurns = getStateMaxTurns(state);
+      return state.players.every((p) => isPlayerFinishedTurnCycle(p, maxTurns));
     }
 
     function findNextActivePlayerIndex(state, fromIndex) {
+      const maxTurns = getStateMaxTurns(state);
       const count = state.players.length;
       for (let offset = 1; offset <= count; offset++) {
         const idx = (fromIndex + offset) % count;
-        if (!isPlayerFinishedTurnCycle(state.players[idx])) {
+        if (!isPlayerFinishedTurnCycle(state.players[idx], maxTurns)) {
           return idx;
         }
       }
@@ -1430,6 +1488,7 @@
 
     function startLocalGame() {
       const count = Number(document.getElementById("playerCount").value);
+      const maxTurns = normalizeTurns(document.getElementById("localMaxTurns").value);
       const allowEarlyStop = document.getElementById("allowEarlyStop").value === "true";
       const playersMeta = [];
 
@@ -1441,7 +1500,7 @@
         });
       }
 
-      localState = createInitialGameState(playersMeta, allowEarlyStop);
+      localState = createInitialGameState(playersMeta, allowEarlyStop, maxTurns);
       selectedHandIndex = null;
       selectedRiverDiscardId = null;
       handRevealed = false;
@@ -1475,6 +1534,7 @@
       onlineState.roomId = null;
       onlineState.roomCode = null;
       onlineState.isHost = false;
+      onlineState.maxTurns = DEFAULT_MAX_TURNS;
       onlineState.members = [];
       onlineState.gameState = null;
       selectedHandIndex = null;
@@ -1516,6 +1576,7 @@
     }
 
     function toggleHandVisibility() {
+      if (currentMode === "online") return;
       if (isCurrentUserSpectator()) {
         handRevealed = true;
         renderAll();
@@ -1545,7 +1606,9 @@
       state.phase = "discard";
       selectedHandIndex = player.hand.length - 1;
       selectedRiverDiscardId = null;
-      handRevealed = true;
+      if (currentMode === "local") {
+        handRevealed = true;
+      }
       lastTurnOwnerKey = `${state.turnIndex}_${player.turnsTaken}`;
       state.statusMessage = `${player.name}が「${drawnTile.name}」をツモしました。捨てる牌を1枚選んで「打牌」を押すか、「この手で打ち止め」を選べます。`;
 
@@ -1577,7 +1640,9 @@
       state.phase = "discard";
       selectedHandIndex = player.hand.length - 1;
       selectedRiverDiscardId = null;
-      handRevealed = true;
+      if (currentMode === "local") {
+        handRevealed = true;
+      }
       lastTurnOwnerKey = `${state.turnIndex}_${player.turnsTaken}`;
       state.statusMessage = `${player.name}が河から「${pickedTile.name}」を拾いました。1枚選んで「打牌」を押すか、「この手で打ち止め」を選べます。`;
 
@@ -1704,22 +1769,23 @@
     }
 
     function renderTopCompass(state) {
+      const maxTurns = getStateMaxTurns(state);
       const currentPlayer = state.players[state.turnIndex];
       const maxTurnsTaken = Math.max(0, ...state.players.map((p) => p.turnsTaken));
-      const displayRound = Math.min(MAX_TURNS, maxTurnsTaken + 1);
+      const displayRound = Math.min(maxTurns, maxTurnsTaken + 1);
       const usedTilesCount = UNIVERSITIES.length - state.deck.length;
 
       document.getElementById("currentPlayerLabel").textContent =
         currentPlayer ? `${currentPlayer.name}（${currentPlayer.wind}）` : "-";
-      document.getElementById("turnProgress").textContent = `${displayRound} / ${MAX_TURNS} 巡目`;
+      document.getElementById("turnProgress").textContent = `${displayRound} / ${maxTurns} 巡目`;
       document.getElementById("deckCount").textContent = String(state.deck.length);
       document.getElementById("usedCount").textContent = String(usedTilesCount);
 
       const spectator = isCurrentUserSpectator();
       document.getElementById("roomBadgeTitle").textContent =
         currentMode === "online"
-          ? (spectator ? `部屋 ${onlineState.roomCode || ""}（観戦中）` : `部屋 ${onlineState.roomCode || ""}`)
-          : "大学一局（回し打ち）";
+          ? (spectator ? `部屋 ${onlineState.roomCode || ""}（観戦中・${maxTurns}巡）` : `部屋 ${onlineState.roomCode || ""}（${maxTurns}巡）`)
+          : `大学一局（回し打ち・${maxTurns}巡）`;
 
       const perspectiveIdx = getPerspectivePlayerIndex(state);
       const pPlayer = state.players[perspectiveIdx];
@@ -1727,6 +1793,7 @@
     }
 
     function renderOpponentsBar(state) {
+      const maxTurns = getStateMaxTurns(state);
       const bar = document.getElementById("opponentsBar");
 
       const playerCards = state.players.map((p, idx) => {
@@ -1739,7 +1806,7 @@
           <div class="opponent-seat ${isTurn ? "active-seat" : ""}">
             <div class="seat-header">
               <span><strong>${p.wind}</strong> ${escapeHtml(p.name)}</span>
-              <span>${p.turnsTaken}/${MAX_TURNS}巡</span>
+              <span>${p.turnsTaken}/${maxTurns}巡</span>
             </div>
             <div class="seat-badges">
               ${p.isReach ? `<span class="badge-reach">リーチ</span>` : ""}
@@ -1819,6 +1886,7 @@
     }
 
     function renderHandAndControls(state) {
+      const isOnline = currentMode === "online";
       const spectator = isCurrentUserSpectator();
       const canAct = canCurrentUserAct(state);
       const currentPlayer = state.players[state.turnIndex];
@@ -1826,7 +1894,7 @@
       const viewPlayer = state.players[perspectiveIdx];
 
       const turnOwnerKey = `${state.turnIndex}_${currentPlayer ? currentPlayer.turnsTaken : 0}`;
-      if (currentMode === "local" && turnOwnerKey !== lastTurnOwnerKey) {
+      if (!isOnline && turnOwnerKey !== lastTurnOwnerKey) {
         handRevealed = false;
         lastTurnOwnerKey = turnOwnerKey;
       }
@@ -1850,10 +1918,13 @@
       const reachBtn = document.getElementById("reachBtn");
       const stopBtn = document.getElementById("stopBtn");
 
-      revealBtn.disabled = spectator;
-      revealBtn.textContent = spectator
-        ? "観戦中（閲覧専用）"
-        : (handRevealed ? "牌を伏せる" : "牌を起こす");
+      if (isOnline) {
+        revealBtn.classList.add("hidden");
+      } else {
+        revealBtn.classList.remove("hidden");
+        revealBtn.disabled = false;
+        revealBtn.textContent = handRevealed ? "牌を伏せる" : "牌を起こす";
+      }
 
       drawBtn.disabled = !canAct || state.phase !== "draw";
       pickRiverBtn.disabled = !canAct || state.phase !== "draw" || selectedRiverDiscardId === null;
@@ -1868,7 +1939,7 @@
       stopBtn.onclick = handleEarlyStop;
 
       const handArea = document.getElementById("handArea");
-      const shouldShowTiles = spectator ? true : (currentMode === "online" ? true : handRevealed);
+      const shouldShowTiles = spectator ? true : (isOnline ? true : handRevealed);
 
       if (!viewPlayer || !shouldShowTiles) {
         const backs = Array.from({ length: viewPlayer ? viewPlayer.hand.length : 10 })
@@ -1993,6 +2064,7 @@
       const name = document.getElementById("onlinePlayerName").value.trim() || "対局者";
       const role = document.getElementById("onlineRoleSelect").value === "spectator" ? "spectator" : "player";
       const maxPlayers = Number(document.getElementById("onlineMaxPlayers").value);
+      const maxTurns = normalizeTurns(document.getElementById("onlineMaxTurns").value);
       const allowEarlyStop = document.getElementById("onlineAllowEarlyStop").value === "true";
       const roomCode = generateRoomCode();
 
@@ -2003,6 +2075,11 @@
         isHost: true
       };
 
+      const initialGameState = {
+        maxTurns,
+        allowEarlyStop
+      };
+
       const { data, error } = await sbClient
         .from("rooms")
         .insert({
@@ -2011,7 +2088,7 @@
           allow_early_stop: allowEarlyStop,
           status: "waiting",
           members: [initialMember],
-          game_state: null
+          game_state: initialGameState
         })
         .select()
         .single();
@@ -2025,6 +2102,7 @@
       onlineState.roomCode = data.room_code;
       onlineState.role = role;
       onlineState.isHost = true;
+      onlineState.maxTurns = maxTurns;
       setOnlineStatus("");
       applyRoomRow(data);
       startOnlinePolling();
@@ -2136,9 +2214,16 @@
         .single();
 
       const allowEarlyStop = room ? Boolean(room.allow_early_stop) : true;
+      const roomMaxTurns = normalizeTurns(
+        (room && room.game_state && room.game_state.maxTurns) ||
+        onlineState.maxTurns ||
+        DEFAULT_MAX_TURNS
+      );
+
       const gameState = createInitialGameState(
         players.map((p) => ({ id: p.clientId, name: p.name })),
-        allowEarlyStop
+        allowEarlyStop,
+        roomMaxTurns
       );
 
       const { data: updated, error } = await sbClient
@@ -2182,6 +2267,13 @@
       onlineState.members = Array.isArray(room.members) ? room.members : [];
       onlineState.gameState = room.game_state || null;
 
+      const resolvedMaxTurns = normalizeTurns(
+        (room.game_state && room.game_state.maxTurns) ||
+        onlineState.maxTurns ||
+        DEFAULT_MAX_TURNS
+      );
+      onlineState.maxTurns = resolvedMaxTurns;
+
       const me = onlineState.members.find((m) => m.clientId === onlineState.clientId);
       if (me) {
         onlineState.role = me.role || "player";
@@ -2197,7 +2289,7 @@
       const stopLabel = room.allow_early_stop ? "あり" : "なし";
 
       document.getElementById("lobbyRuleSummary").textContent =
-        `対局定員：${maxPlayers}人（現在${players.length}人）／ 観戦者：${spectators.length}人（全体最大${MAX_ROOM_MEMBERS}名）／ 途中打ち止め：${stopLabel}`;
+        `対局定員：${maxPlayers}人（現在${players.length}人）／ 観戦者：${spectators.length}人（全体最大${MAX_ROOM_MEMBERS}名）／ 巡数：${resolvedMaxTurns}巡 ／ 途中打ち止め：${stopLabel}`;
 
       const memberLines = onlineState.members.map((m, idx) => {
         const tag = m.role === "spectator" ? "【観戦者】" : `【${WINDS[idx] || "対局"}】`;
@@ -2254,6 +2346,7 @@
 
     (function init() {
       renderPlayerInputs();
+      updateLocalEarlyStopLabel();
       renderUnivListModalContent();
       const params = new URLSearchParams(window.location.search);
       const roomParam = params.get("room");
