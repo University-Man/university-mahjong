@@ -7,20 +7,23 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --felt-dark: #0a291e;
-      --felt-main: #114232;
-      --felt-light: #185742;
-      --wood-frame: #3b2314;
+      --felt-dark: #061c14;
+      --felt-main: #0d3527;
+      --felt-light: #154c39;
+      --wood-frame: #361f11;
       --gold: #d4af37;
-      --gold-soft: #f3e5ab;
-      --ivory: #fcfaf2;
-      --ivory-shade: #e5dec9;
-      --tile-back: #1b6b43;
-      --tile-back-dark: #0f4228;
-      --ink: #161c19;
-      --crimson: #b22222;
-      --navy: #1d4e89;
-      --emerald: #1e6f50;
+      --gold-soft: #f5e6b3;
+      --ivory-top: #fffdf7;
+      --ivory-mid: #f6efe0;
+      --ivory-bot: #e3d7be;
+      --ivory-edge: #c7b898;
+      --bamboo-top: #268255;
+      --bamboo-mid: #165938;
+      --bamboo-bot: #0b331f;
+      --ink: #141916;
+      --crimson: #a81c1c;
+      --navy: #174378;
+      --emerald: #176144;
     }
 
     * {
@@ -33,7 +36,7 @@
       margin: 0;
       font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
       background:
-        radial-gradient(circle at 50% 35%, var(--felt-light) 0%, var(--felt-main) 55%, var(--felt-dark) 100%);
+        radial-gradient(circle at 50% 30%, var(--felt-light) 0%, var(--felt-main) 55%, var(--felt-dark) 100%);
       color: #f5f2e9;
       min-height: 100vh;
       display: flex;
@@ -54,17 +57,19 @@
       gap: 10px;
     }
 
+    /* 雀卓のラシャと木枠 */
     .table-board {
-      border: 6px solid var(--wood-frame);
+      border: 7px solid var(--wood-frame);
       outline: 2px solid var(--gold);
       border-radius: 18px;
       padding: 12px;
       background:
-        repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 6px),
-        radial-gradient(circle at center, rgba(24,87,66,0.9), rgba(10,41,30,0.98));
+        radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0) 0 0 / 6px 6px,
+        radial-gradient(circle at 50% 40%, rgba(23, 82, 61, 0.92), rgba(7, 29, 21, 0.99));
       box-shadow:
-        inset 0 0 28px rgba(0, 0, 0, 0.65),
-        0 10px 25px rgba(0, 0, 0, 0.5);
+        inset 0 0 36px rgba(0, 0, 0, 0.78),
+        inset 0 0 0 1px rgba(212, 175, 55, 0.25),
+        0 12px 28px rgba(0, 0, 0, 0.6);
     }
 
     .title-emblem {
@@ -76,10 +81,10 @@
 
     .title-emblem h1 {
       margin: 0;
-      font-size: 1.9rem;
-      letter-spacing: 0.18em;
+      font-size: 1.95rem;
+      letter-spacing: 0.2em;
       color: var(--gold-soft);
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
     }
 
     .title-sub {
@@ -123,7 +128,7 @@
     }
 
     .sub-card {
-      background: rgba(5, 19, 14, 0.65);
+      background: rgba(5, 19, 14, 0.68);
       border: 1px solid rgba(212, 175, 55, 0.28);
       border-radius: 10px;
       padding: 12px;
@@ -178,12 +183,12 @@
       width: 28px;
       height: 28px;
       border-radius: 6px;
-      background: var(--ivory);
+      background: linear-gradient(180deg, #fffdf7 0%, #e5dcc6 100%);
       color: var(--ink);
       font-weight: 900;
       font-size: 0.95rem;
       border: 1px solid var(--gold);
-      box-shadow: 0 2px 0 #b8ae96;
+      box-shadow: 0 2px 0 #165938;
       flex-shrink: 0;
     }
 
@@ -192,7 +197,7 @@
       border-radius: 8px;
       padding: 8px 10px;
       font-size: 0.95rem;
-      background: var(--ivory);
+      background: var(--ivory-top);
       color: var(--ink);
       min-height: 40px;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
@@ -267,7 +272,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 12, 9, 0.82);
+      background: rgba(3, 12, 9, 0.84);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -288,9 +293,7 @@
       color: #f5f2e9;
     }
 
-    .confirm-modal-card {
-      max-width: 420px;
-    }
+    .confirm-modal-card { max-width: 420px; }
 
     .confirm-message {
       font-size: 0.92rem;
@@ -328,9 +331,7 @@
       color: #e6efe9;
     }
 
-    .rule-list strong {
-      color: var(--gold-soft);
-    }
+    .rule-list strong { color: var(--gold-soft); }
 
     .yaku-example-card {
       background: rgba(5, 19, 14, 0.72);
@@ -395,12 +396,12 @@
     }
 
     .univ-mini-tile {
-      background: linear-gradient(180deg, #ffffff 0%, #f6f0df 78%, #e6dec8 100%);
+      background: linear-gradient(180deg, var(--ivory-top) 0%, var(--ivory-mid) 78%, var(--ivory-bot) 100%);
       color: var(--ink);
-      border: 1px solid #cbbfa5;
-      border-top: 4px solid var(--tile-back);
+      border: 1px solid var(--ivory-edge);
+      border-top: 4px solid var(--bamboo-mid);
       border-radius: 6px;
-      box-shadow: 0 3px 0 #b7ac92, 0 4px 8px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 2px 0 var(--ivory-edge), 0 4px 0 var(--bamboo-mid), 0 5px 8px rgba(0, 0, 0, 0.45);
       padding: 6px 4px 5px;
       min-height: 68px;
       display: flex;
@@ -428,6 +429,7 @@
       line-height: 1.25;
     }
 
+    /* 対局者バー */
     .opponents-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -436,7 +438,7 @@
     }
 
     .opponent-seat {
-      background: rgba(6, 22, 16, 0.6);
+      background: rgba(5, 19, 14, 0.72);
       border: 1px solid rgba(212, 175, 55, 0.25);
       border-radius: 10px;
       padding: 6px 8px;
@@ -444,8 +446,8 @@
 
     .opponent-seat.active-seat {
       border-color: var(--gold);
-      box-shadow: 0 0 10px rgba(212, 175, 55, 0.35);
-      background: rgba(24, 72, 52, 0.7);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.35);
+      background: rgba(21, 68, 49, 0.78);
     }
 
     .seat-header {
@@ -522,15 +524,16 @@
 
     .mini-tile-back {
       width: 11px;
-      height: 16px;
+      height: 17px;
       border-radius: 2px;
-      background: linear-gradient(180deg, #278a58 0%, var(--tile-back) 100%);
-      border: 1px solid #0b331f;
-      box-shadow: 0 1px 0 var(--ivory-shade);
+      background: linear-gradient(180deg, var(--bamboo-top) 0%, var(--bamboo-mid) 75%, var(--bamboo-bot) 100%);
+      border: 1px solid #092b1a;
+      box-shadow: 0 2px 0 #dfd6bf;
     }
 
+    /* 中央コンパス（全自動雀卓風デジタル表示） */
     .center-compass {
-      background: #0c231a;
+      background: linear-gradient(180deg, #0b241b 0%, #071812 100%);
       border: 2px solid var(--gold);
       border-radius: 14px;
       padding: 10px 12px;
@@ -539,13 +542,15 @@
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 8px;
-      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.8);
+      box-shadow:
+        inset 0 0 14px rgba(0, 0, 0, 0.85),
+        0 4px 10px rgba(0, 0, 0, 0.45);
     }
 
     .compass-center-box {
       text-align: center;
-      background: #133326;
-      border: 1px solid rgba(212, 175, 55, 0.5);
+      background: radial-gradient(circle at center, #163d2e 0%, #0d261d 100%);
+      border: 1px solid rgba(212, 175, 55, 0.55);
       border-radius: 10px;
       padding: 6px 12px;
     }
@@ -569,19 +574,21 @@
       line-height: 1.45;
     }
 
+    /* 河（捨て牌エリア：6枚切りレイアウト） */
     .river-area {
-      background: rgba(5, 19, 14, 0.55);
-      border: 1px solid rgba(212, 175, 55, 0.25);
+      background: rgba(4, 17, 12, 0.62);
+      border: 1px solid rgba(212, 175, 55, 0.28);
       border-radius: 12px;
-      padding: 8px 10px;
+      padding: 9px 10px 12px;
       margin-bottom: 10px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
     }
 
     .area-label {
       font-size: 0.76rem;
       color: var(--gold-soft);
       letter-spacing: 0.06em;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -592,25 +599,29 @@
     .river-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
+      gap: 7px 5px;
     }
 
     @media (min-width: 560px) {
       .river-grid {
-        grid-template-columns: repeat(9, 1fr);
+        grid-template-columns: repeat(8, 1fr);
       }
     }
 
+    /* 河の麻雀牌（竹背＋象牙の二層立体） */
     .river-tile {
       position: relative;
-      background: linear-gradient(180deg, #fffef9 0%, #f0ead8 100%);
+      background: linear-gradient(180deg, var(--ivory-top) 0%, var(--ivory-mid) 75%, var(--ivory-bot) 100%);
       color: var(--ink);
-      border: 1px solid #c9bfa6;
+      border: 1px solid var(--ivory-edge);
       border-radius: 5px;
-      border-top: 3px solid var(--tile-back);
-      box-shadow: 0 2px 0 #b3aa94;
-      padding: 5px 2px 4px;
-      min-height: 76px;
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 2px 0 var(--ivory-edge),
+        0 4px 0 var(--bamboo-mid),
+        0 6px 8px rgba(0, 0, 0, 0.55);
+      padding: 4px 2px 3px;
+      height: 78px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -623,20 +634,26 @@
     .river-tile.pickable {
       cursor: pointer;
       border-color: var(--gold);
-      box-shadow: 0 2px 0 #b89428, 0 0 8px rgba(212, 175, 55, 0.45);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 2px 0 #c9a227,
+        0 4px 0 var(--bamboo-mid),
+        0 0 10px rgba(243, 229, 171, 0.55);
     }
 
     .river-tile.river-selected {
-      transform: translateY(-5px);
+      transform: translateY(-6px);
       border-color: #63b3ed;
-      background: linear-gradient(180deg, #f0f9ff 0%, #dbeafe 100%);
-      box-shadow: 0 5px 0 #2b6cb0, 0 8px 12px rgba(0, 0, 0, 0.5);
+      background: linear-gradient(180deg, #f5fbff 0%, #dbeafe 100%);
+      box-shadow:
+        0 2px 0 #93c5fd,
+        0 5px 0 #1e40af,
+        0 10px 14px rgba(0, 0, 0, 0.65);
     }
 
     .river-tile.locked-discard {
-      opacity: 0.52;
-      background: linear-gradient(180deg, #e5e2d9 0%, #d4cfc2 100%);
-      border-top-color: #6b7280;
+      opacity: 0.62;
+      background: linear-gradient(180deg, #ece8dd 0%, #dad3c2 100%);
     }
 
     .river-status-tag {
@@ -644,9 +661,10 @@
       top: -6px;
       right: 2px;
       font-size: 0.54rem;
-      font-weight: 700;
+      font-weight: 900;
       padding: 1px 4px;
       border-radius: 3px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
     }
 
     .tag-own { background: #991b1b; color: #fff; }
@@ -654,46 +672,54 @@
     .tag-new { background: #d97706; color: #fff; }
 
     .river-tile-name {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
       writing-mode: vertical-rl;
       text-orientation: upright;
-      font-size: 0.7rem;
-      font-weight: 700;
-      line-height: 1.08;
-      max-height: 54px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      line-height: 1.06;
+      max-height: 56px;
       overflow: hidden;
       word-break: normal;
       overflow-wrap: normal;
       white-space: nowrap;
+      color: #141916;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.85);
     }
 
     @media (max-width: 559px) {
       .river-tile {
-        min-height: 82px;
+        height: 82px;
       }
       .river-tile-name {
-        font-size: 0.64rem;
-        max-height: 58px;
+        font-size: 0.63rem;
+        max-height: 60px;
       }
     }
 
     .river-tile-by {
-      font-size: 0.6rem;
+      font-size: 0.56rem;
       color: #5c5649;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      border-top: 1px dotted #cfc6b0;
+      width: 100%;
+      padding-top: 1px;
     }
 
+    /* 手牌ラック（理牌台） */
     .hand-rack {
-      background: linear-gradient(180deg, rgba(16, 52, 39, 0.9) 0%, rgba(8, 28, 21, 0.95) 100%);
+      background: linear-gradient(180deg, rgba(13, 46, 34, 0.94) 0%, rgba(6, 24, 18, 0.98) 100%);
       border: 1.5px solid var(--gold);
       border-radius: 14px;
-      padding: 10px;
+      padding: 10px 10px 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .action-guide {
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.38);
       border-left: 3px solid var(--gold);
       padding: 7px 10px;
       border-radius: 6px;
@@ -706,38 +732,60 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      background: rgba(5, 19, 14, 0.65);
+      background: rgba(4, 17, 12, 0.72);
       border: 1px solid rgba(212, 175, 55, 0.25);
       border-radius: 10px;
       padding: 7px 10px;
       margin-top: 8px;
     }
 
+    /* 手牌並び：2段構成（スマホでも指で押しやすく・本物の牌比率を維持） */
     .hand-tiles-wrap {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 7px;
-      margin-top: 8px;
+      gap: 10px 6px;
+      margin-top: 10px;
     }
 
     @media (min-width: 560px) {
       .hand-tiles-wrap {
         grid-template-columns: repeat(6, 1fr);
+        gap: 12px 8px;
       }
     }
 
+    /* ツモ牌（最新の獲得牌）に少し隙間を空けて本物のツモ感を演出 */
+    .mj-tile-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .mj-tile-slot.tsumo-gap {
+      padding-left: 5px;
+      border-left: 1px dashed rgba(212, 175, 55, 0.45);
+    }
+
+    /* 本格立体麻雀牌（象牙面＋竹背層） */
     .mj-tile {
       position: relative;
-      background: linear-gradient(180deg, #ffffff 0%, #f7f3e6 78%, #ebe3ce 100%);
+      width: 100%;
+      background:
+        radial-gradient(circle at 30% 15%, rgba(255,255,255,0.95) 0%, transparent 55%),
+        linear-gradient(180deg, var(--ivory-top) 0%, var(--ivory-mid) 76%, var(--ivory-bot) 100%);
       color: var(--ink);
-      border: 1px solid #cfc5ad;
-      border-top: 5px solid var(--tile-back);
+      border: 1px solid var(--ivory-edge);
       border-radius: 7px;
       box-shadow:
-        0 4px 0 #bfb49b,
-        0 6px 10px rgba(0, 0, 0, 0.45);
-      padding: 6px 3px 5px;
-      height: 124px;
+        inset 0 1px 0 #ffffff,
+        inset 0 -1px 2px rgba(155, 140, 108, 0.35),
+        0 3px 0 var(--ivory-edge),
+        0 7px 0 var(--bamboo-mid),
+        0 8px 0 var(--bamboo-bot),
+        0 10px 14px rgba(0, 0, 0, 0.65);
+      padding: 7px 3px 6px;
+      height: 126px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -749,48 +797,67 @@
 
     .mj-tile:disabled { cursor: default; }
 
+    /* ツモ牌・拾牌の金色ハイライト */
     .mj-tile.tsumo-tile {
       border-color: var(--gold);
       box-shadow:
-        0 4px 0 #c9a227,
-        0 0 12px rgba(243, 229, 171, 0.45);
+        inset 0 1px 0 #ffffff,
+        0 3px 0 #d4af37,
+        0 7px 0 var(--bamboo-mid),
+        0 8px 0 var(--bamboo-bot),
+        0 0 14px rgba(245, 230, 179, 0.55);
     }
 
     .tsumo-tag {
       position: absolute;
       top: -9px;
       right: 3px;
-      background: var(--gold);
-      color: #1b1404;
-      font-size: 0.62rem;
+      background: linear-gradient(180deg, #f6e05e 0%, #d69e2e 100%);
+      color: #1a1202;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      font-size: 0.6rem;
       font-weight: 900;
       padding: 1px 5px;
       border-radius: 4px;
+      border: 1px solid #fefcbf;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.45);
       letter-spacing: 0.04em;
     }
 
     .tsumo-tag.picked-tag {
-      background: #3182ce;
+      background: linear-gradient(180deg, #4299e1 0%, #2b6cb0 100%);
       color: #fff;
+      border-color: #bee3f8;
     }
 
+    /* 選択中（打牌・並べ替え候補として少し浮き上がった状態） */
     .mj-tile.selected {
-      transform: translateY(-10px);
-      border-color: var(--crimson);
-      background: linear-gradient(180deg, #fffafa 0%, #ffeaea 100%);
+      transform: translateY(-11px);
+      border-color: #e53e3e;
+      background:
+        radial-gradient(circle at 30% 15%, #ffffff 0%, transparent 55%),
+        linear-gradient(180deg, #fffafa 0%, #ffe8e8 100%);
       box-shadow:
-        0 8px 0 #a83232,
-        0 12px 16px rgba(0, 0, 0, 0.6);
+        inset 0 1px 0 #ffffff,
+        0 3px 0 #feb2b2,
+        0 8px 0 #9b2c2c,
+        0 9px 0 #63171b,
+        0 15px 20px rgba(0, 0, 0, 0.72);
     }
 
+    /* 牌面の彫り込み縦書き大学名 */
     .mj-tile-name {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
       writing-mode: vertical-rl;
       text-orientation: upright;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       font-weight: 900;
       line-height: 1.08;
       letter-spacing: 0.02em;
-      color: #141a17;
+      color: #121714;
+      text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.95),
+        0 -0.5px 0 rgba(0, 0, 0, 0.25);
       max-height: 88px;
       display: flex;
       align-items: center;
@@ -804,8 +871,8 @@
 
     @media (max-width: 559px) {
       .mj-tile {
-        height: 118px;
-        padding: 5px 2px 4px;
+        height: 120px;
+        padding: 6px 2px 5px;
       }
       .mj-tile-name {
         font-size: 0.74rem;
@@ -814,15 +881,19 @@
       }
     }
 
+    /* 下部の設立区分印鑑＆都道府県 */
     .mj-tile-footer {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 3px;
-      border-top: 1px dashed #d6ccb6;
+      border-top: 1px solid rgba(186, 174, 146, 0.55);
       padding-top: 3px;
-      font-size: 0.6rem;
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: #4a4438;
     }
 
     .stamp {
@@ -831,10 +902,12 @@
       justify-content: center;
       width: 15px;
       height: 15px;
-      border-radius: 50%;
+      border-radius: 3px;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
       font-weight: 900;
-      font-size: 0.6rem;
-      border: 1px solid currentColor;
+      font-size: 0.62rem;
+      border: 1.2px solid currentColor;
+      background: rgba(255, 255, 255, 0.55);
       flex-shrink: 0;
     }
 
@@ -842,28 +915,35 @@
     .stamp.public { color: var(--emerald); }
     .stamp.private { color: var(--navy); }
 
+    /* 伏せ牌（竹背・グリーンバック立体） */
     .hidden-hand-deck {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 7px;
-      margin-top: 8px;
+      gap: 10px 6px;
+      margin-top: 10px;
     }
 
     .mj-tile-back-large {
-      height: 92px;
+      height: 102px;
       border-radius: 7px;
       background:
-        radial-gradient(circle at 50% 45%, #278a58 0%, var(--tile-back) 65%, var(--tile-back-dark) 100%);
-      border: 1.5px solid #0c3621;
+        radial-gradient(circle at 35% 25%, rgba(255,255,255,0.16) 0%, transparent 50%),
+        linear-gradient(180deg, var(--bamboo-top) 0%, var(--bamboo-mid) 72%, var(--bamboo-bot) 100%);
+      border: 1.5px solid #0b331f;
       box-shadow:
-        0 4px 0 #dfd7c2,
-        0 6px 10px rgba(0, 0, 0, 0.45);
+        inset 0 1px 0 rgba(255,255,255,0.28),
+        inset 0 0 0 2px rgba(212, 175, 55, 0.22),
+        0 4px 0 #e6dec8,
+        0 7px 0 #bfb395,
+        0 9px 14px rgba(0, 0, 0, 0.6);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: rgba(243, 229, 171, 0.45);
+      color: rgba(245, 230, 179, 0.55);
       font-size: 0.85rem;
-      letter-spacing: 0.1em;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
     }
 
     .status-banner {
@@ -1156,7 +1236,7 @@
         </div>
 
         <div class="sort-bar sans">
-          <span style="font-size: 0.76rem; color: #d6e4de;">手牌並べ替え（いつでも可能）：</span>
+          <span style="font-size: 0.76rem; color: #d6e4de;">理牌・並べ替え（いつでも可能）：</span>
           <div class="row" style="gap: 6px;">
             <button id="moveLeftBtn" class="mj-btn ghost" style="min-height: 34px; padding: 4px 10px; font-size: 0.78rem;" onclick="moveSelectedHandTile(-1)" disabled>← 左へ</button>
             <button id="moveRightBtn" class="mj-btn ghost" style="min-height: 34px; padding: 4px 10px; font-size: 0.78rem;" onclick="moveSelectedHandTile(1)" disabled>→ 右へ</button>
@@ -2375,23 +2455,26 @@
       const tilesHtml = viewPlayer.hand.map((tile, idx) => {
         const isSelected = (canSelectForDiscard || canSelectForSort) && selectedHandIndex === idx;
         const isLastDrawn = viewPlayer.lastDrawnTileId === tile.id;
+        const isTsumoGap = isLastDrawn && idx === viewPlayer.hand.length - 1 && viewPlayer.hand.length === 11;
         const tagClass = viewPlayer.lastActionSource === "river" ? "tsumo-tag picked-tag" : "tsumo-tag";
         const tagLabel = viewPlayer.lastActionSource === "river" ? "拾牌" : "ツモ";
 
         return `
-          <button
-            type="button"
-            class="mj-tile ${isSelected ? "selected" : ""} ${isLastDrawn ? "tsumo-tile" : ""}"
-            ${(!canSelectForDiscard && !canSelectForSort) ? "disabled" : ""}
-            onclick="onSelectHandTile(${idx})"
-          >
-            ${isLastDrawn ? `<span class="${tagClass}">${tagLabel}</span>` : ""}
-            <span class="mj-tile-name">${escapeHtml(tile.name)}</span>
-            <span class="mj-tile-footer">
-              <span class="stamp ${stampClass(tile.type)}">${stampChar(tile.type)}</span>
-              <span>${escapeHtml(tile.prefecture || tile.region)}</span>
-            </span>
-          </button>
+          <div class="mj-tile-slot ${isTsumoGap ? "tsumo-gap" : ""}">
+            <button
+              type="button"
+              class="mj-tile ${isSelected ? "selected" : ""} ${isLastDrawn ? "tsumo-tile" : ""}"
+              ${(!canSelectForDiscard && !canSelectForSort) ? "disabled" : ""}
+              onclick="onSelectHandTile(${idx})"
+            >
+              ${isLastDrawn ? `<span class="${tagClass}">${tagLabel}</span>` : ""}
+              <span class="mj-tile-name">${escapeHtml(tile.name)}</span>
+              <span class="mj-tile-footer">
+                <span class="stamp ${stampClass(tile.type)}">${stampChar(tile.type)}</span>
+                <span>${escapeHtml(tile.prefecture || tile.region)}</span>
+              </span>
+            </button>
+          </div>
         `;
       }).join("");
 
@@ -2433,7 +2516,7 @@
       const cards = p.hand.map((tile, tIdx) => {
         if (!revealTiles) {
           return `
-            <div class="mj-tile-back-large" style="height:118px;display:flex;flex-direction:column;gap:6px;">
+            <div class="mj-tile-back-large" style="height:120px;display:flex;flex-direction:column;gap:6px;">
               <span>大學牌</span>
               <span style="font-size:0.65rem;">${escapeHtml(hiddenPromptText || "確定後に公開")}</span>
             </div>
@@ -2441,7 +2524,7 @@
         }
 
         const moveButtonsHtml = canControl ? `
-          <div class="row" style="gap:3px;width:100%;justify-content:center;margin-top:4px;">
+          <div class="row" style="gap:3px;width:100%;justify-content:center;margin-top:8px;">
             <button
               type="button"
               class="mj-btn ghost"
