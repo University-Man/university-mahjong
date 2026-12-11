@@ -1297,7 +1297,7 @@
     </div>
 
     <div id="gameView" class="table-board hidden">
-      <!-- B案：4方向円卓アリーナ -->
+      <!-- 4方向円卓アリーナ -->
       <div id="tableArena" class="table-arena sans"></div>
 
       <!-- 河（捨て牌一覧） -->
@@ -1328,8 +1328,8 @@
           <div class="sort-bar">
             <span style="font-size: 0.74rem; color: #d6e4de;">並べ替え：</span>
             <div class="row" style="gap: 6px;">
-              <button id="moveLeftBtn" class="mj-btn ghost" style="min-height: 34px; padding: 4px 12px; font-size: 0.78rem;" onclick="moveSelectedHandTile(-1)" disabled>← 左へ</button>
-              <button id="moveRightBtn" class="mj-btn ghost" style="min-height: 34px; padding: 4px 12px; font-size: 0.78rem;" onclick="moveSelectedHandTile(1)" disabled>→ 右へ</button>
+              <button id="moveLeftBtn" class="mj-btn ghost" style="min-height: 36px; padding: 4px 14px; font-size: 0.8rem;" onclick="moveSelectedHandTile(-1)" disabled>← 左へ</button>
+              <button id="moveRightBtn" class="mj-btn ghost" style="min-height: 36px; padding: 4px 14px; font-size: 0.8rem;" onclick="moveSelectedHandTile(1)" disabled>→ 右へ</button>
             </div>
           </div>
 
@@ -1354,9 +1354,21 @@
     <div id="finishedView" class="table-board hidden">
       <div class="title-emblem">
         <h1 id="finishedTitle">終 局 ・ 並 び 順 整 理</h1>
-        <div id="finishedSubTitle" class="title-sub sans">手元の大学牌を整えて「並び順を確定」してください。全員完了で手牌オープン！</div>
+        <div id="finishedSubTitle" class="title-sub sans">牌をタップして選び、下の「← 左へ」「→ 右へ」で並び順を整えてください。</div>
       </div>
       <div id="finalHandsArea"></div>
+
+      <!-- 終局時も対戦中と同じ下部固定並べ替えバー -->
+      <div id="finishedSortBar" class="bottom-controls-stack sans" style="margin-top: 8px;">
+        <div class="sort-bar">
+          <span style="font-size: 0.74rem; color: #d6e4de;">並べ替え（牌をタップして選択）：</span>
+          <div class="row" style="gap: 6px;">
+            <button id="finishedMoveLeftBtn" class="mj-btn ghost" style="min-height: 36px; padding: 4px 14px; font-size: 0.8rem;" onclick="moveSelectedHandTile(-1)" disabled>← 左へ</button>
+            <button id="finishedMoveRightBtn" class="mj-btn ghost" style="min-height: 36px; padding: 4px 14px; font-size: 0.8rem;" onclick="moveSelectedHandTile(1)" disabled>→ 右へ</button>
+          </div>
+        </div>
+      </div>
+
       <div class="row sans" style="margin-top: 14px;">
         <button class="mj-btn accent" style="width: 100%;" onclick="requestStartNewMatch()">新しい対局を始める</button>
       </div>
@@ -1371,7 +1383,7 @@
     const MIN_TURNS = 5;
     const DEFAULT_MAX_TURNS = 8;
     const MAX_TURNS_LIMIT = 12;
-    const MOVE_COOLDOWN_MS = 130;
+    const MOVE_COOLDOWN_MS = 110;
 
     const REGION_ORDER = [
       "北海道・東北",
@@ -1876,6 +1888,7 @@
         state.phase = "showdown";
         state.showdownRevealed = true;
         selectedFinishedHandIndex = null;
+        selectedHandIndex = null;
         localArrangeHandRevealed = false;
         state.statusMessage = "全員が並び順を確定しました！手牌オープンです。各自の役と物語をプレゼンしましょう！";
       } else {
@@ -1886,16 +1899,17 @@
           const nextIdx = getNextUnconfirmedPlayerIndex(state);
           if (nextIdx >= 0 && (!Number.isInteger(selectedFinishedHandIndex) || state.players[selectedFinishedHandIndex]?.orderConfirmed)) {
             selectedFinishedHandIndex = nextIdx;
+            selectedHandIndex = null;
             localArrangeHandRevealed = false;
           }
           const activeLocalPlayer = state.players[selectedFinishedHandIndex];
           state.statusMessage = activeLocalPlayer
             ? (localArrangeHandRevealed
-                ? `${activeLocalPlayer.name}（${activeLocalPlayer.wind}）が並び順を整えています。「並び順を確定」を押してください（確定済み：${confirmedCount} / ${state.players.length}人）。`
+                ? `${activeLocalPlayer.name}（${activeLocalPlayer.wind}）が並び順を整えています。牌をタップして選び、下の「← 左へ」「→ 右へ」で移動できます（確定済み：${confirmedCount} / ${state.players.length}人）。`
                 : `次は${activeLocalPlayer.name}（${activeLocalPlayer.wind}）の番です。他の人に見られないよう端末を受け取り、「手牌を起こして整える」を押してください（確定済み：${confirmedCount} / ${state.players.length}人）。`)
             : `終局しました。手牌の並び順を整えて「並び順を確定」を押してください（確定済み：${confirmedCount} / ${state.players.length}人）。`;
         } else {
-          state.statusMessage = `終局しました。手牌の並び順を整えて「並び順を確定」を押してください（確定済み：${confirmedCount} / ${state.players.length}人）。`;
+          state.statusMessage = `終局しました。牌をタップして選び、下の「← 左へ」「→ 右へ」で並び順を整えて「並び順を確定」を押してください（確定済み：${confirmedCount} / ${state.players.length}人）。`;
         }
       }
     }
@@ -2079,16 +2093,19 @@
 
     function getSortablePlayer(state) {
       if (!state || isCurrentUserSpectator()) return null;
-      if (currentMode === "online") {
-        const found = state.players.find((p) => p.id === onlineState.clientId);
-        return found || null;
-      }
       if (isFinalPhase(state.phase)) {
+        if (state.phase === "showdown" || state.showdownRevealed) return null;
+        if (currentMode === "online") {
+          return state.players.find((p) => p.id === onlineState.clientId) || null;
+        }
         if (!localArrangeHandRevealed) return null;
         const idx = Number.isInteger(selectedFinishedHandIndex)
           ? selectedFinishedHandIndex
           : getNextUnconfirmedPlayerIndex(state);
         return state.players[idx] || null;
+      }
+      if (currentMode === "online") {
+        return state.players.find((p) => p.id === onlineState.clientId) || null;
       }
       if (!handRevealed) return null;
       return state.players[state.turnIndex] || null;
@@ -2118,15 +2135,16 @@
       if (nextIndex === null) return;
 
       selectedHandIndex = nextIndex;
-      if (currentMode === "online" && isFinalPhase(state.phase)) {
-        player.orderConfirmed = false;
+      if (isFinalPhase(state.phase)) {
+        if (currentMode === "online") {
+          player.orderConfirmed = false;
+        }
         syncShowdownTransition(state);
       }
       commitStateChange(state);
     }
 
-    function moveFinishedHandTile(playerIdx, tileIdx, delta) {
-      if (!canTriggerMoveNow()) return;
+    function onSelectFinishedHandTile(playerIdx, tileIdx) {
       const state = getActiveGameState();
       if (!state || isCurrentUserSpectator() || !isFinalPhase(state.phase)) return;
       if (state.phase === "showdown" || state.showdownRevealed) return;
@@ -2134,17 +2152,15 @@
       const player = state.players[playerIdx];
       if (!player) return;
 
-      if (currentMode === "online" && player.id !== onlineState.clientId) return;
-      if (currentMode === "local" && (player.orderConfirmed || !localArrangeHandRevealed)) return;
+      if (currentMode === "online") {
+        if (player.id !== onlineState.clientId) return;
+      } else {
+        if (player.orderConfirmed || !localArrangeHandRevealed) return;
+        selectedFinishedHandIndex = playerIdx;
+      }
 
-      const nextIndex = movePlayerHandTile(player, tileIdx, delta);
-      if (nextIndex === null) return;
-
-      selectedFinishedHandIndex = playerIdx;
-      selectedHandIndex = nextIndex;
-      player.orderConfirmed = false;
-      syncShowdownTransition(state);
-      commitStateChange(state);
+      selectedHandIndex = (selectedHandIndex === tileIdx) ? null : tileIdx;
+      renderAll();
     }
 
     function confirmPlayerOrder(playerIdx) {
@@ -2681,33 +2697,20 @@
           `;
         }
 
-        const moveButtonsHtml = canControl ? `
-          <div class="row" style="gap:3px;width:100%;justify-content:center;margin-top:8px;">
-            <button
-              type="button"
-              class="mj-btn ghost"
-              style="min-height:24px;padding:1px 6px;font-size:0.68rem;"
-              ${tIdx <= 0 ? "disabled" : ""}
-              onclick="moveFinishedHandTile(${pIdx}, ${tIdx}, -1)"
-            >←</button>
-            <button
-              type="button"
-              class="mj-btn ghost"
-              style="min-height:24px;padding:1px 6px;font-size:0.68rem;"
-              ${tIdx >= p.hand.length - 1 ? "disabled" : ""}
-              onclick="moveFinishedHandTile(${pIdx}, ${tIdx}, 1)"
-            >→</button>
-          </div>
-        ` : "";
+        const isSelected = canControl && selectedHandIndex === tIdx;
 
         return `
-          <div style="display:flex;flex-direction:column;align-items:center;">
-            <div class="mj-tile" style="cursor:default;width:100%;">
+          <div class="mj-tile-slot">
+            <button
+              type="button"
+              class="mj-tile ${isSelected ? "selected" : ""}"
+              ${!canControl ? "disabled" : ""}
+              onclick="onSelectFinishedHandTile(${pIdx}, ${tIdx})"
+            >
               <span class="crest-badge-wrap">${renderCrestSvg(tile.type, 20)}</span>
               <span class="mj-tile-name ${inkClass(tile.type)}">${escapeHtml(tile.name)}</span>
               <span class="mj-tile-footer">${escapeHtml(tile.prefecture || tile.region)}</span>
-            </div>
-            ${moveButtonsHtml}
+            </button>
           </div>
         `;
       }).join("");
@@ -2739,6 +2742,30 @@
       `;
     }
 
+    function updateFinishedSortButtons(state) {
+      const sortBarEl = document.getElementById("finishedSortBar");
+      const leftBtn = document.getElementById("finishedMoveLeftBtn");
+      const rightBtn = document.getElementById("finishedMoveRightBtn");
+
+      if (!state || state.phase === "showdown" || state.showdownRevealed || isCurrentUserSpectator()) {
+        sortBarEl.classList.add("hidden");
+        leftBtn.disabled = true;
+        rightBtn.disabled = true;
+        return;
+      }
+
+      sortBarEl.classList.remove("hidden");
+      const sortablePlayer = getSortablePlayer(state);
+      const canMove = Boolean(
+        sortablePlayer &&
+        selectedHandIndex !== null &&
+        selectedHandIndex >= 0 &&
+        selectedHandIndex < sortablePlayer.hand.length
+      );
+      leftBtn.disabled = !canMove || selectedHandIndex <= 0;
+      rightBtn.disabled = !canMove || selectedHandIndex >= sortablePlayer.hand.length - 1;
+    }
+
     function renderFinalHands(state) {
       const area = document.getElementById("finalHandsArea");
       const titleEl = document.getElementById("finishedTitle");
@@ -2759,6 +2786,7 @@
           confirmLabel: "並び順を確定",
           unconfirmLabel: "確定を解除"
         })).join("");
+        updateFinishedSortButtons(state);
         return;
       }
 
@@ -2810,11 +2838,12 @@
           </div>
           ${activeCardHtml}
         `;
+        updateFinishedSortButtons(state);
         return;
       }
 
       titleEl.textContent = "終 局 ・ 並 び 順 整 理";
-      subEl.textContent = `各自「←」「→」で手牌を整え、「並び順を確定」を押してください（確定済み：${confirmedCount} / ${state.players.length}人）。全員完了で手牌オープン！`;
+      subEl.textContent = `牌をタップして選び、下の「← 左へ」「→ 右へ」で並び順を整えて「並び順を確定」を押してください（確定済み：${confirmedCount} / ${state.players.length}人）。全員完了で手牌オープン！`;
 
       area.innerHTML = state.players.map((p, pIdx) => {
         const isConfirmed = Boolean(p.orderConfirmed);
@@ -2830,6 +2859,7 @@
           unconfirmLabel: "確定を解除して並び直す"
         });
       }).join("");
+      updateFinishedSortButtons(state);
     }
 
     function setOnlineStatus(msg) {
