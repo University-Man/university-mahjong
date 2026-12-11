@@ -800,7 +800,6 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    /* 見出しのみ（補足説明文削除） */
     .turn-heading-bar {
       background: rgba(0, 0, 0, 0.36);
       border-left: 3px solid var(--gold);
@@ -866,7 +865,6 @@
       transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
 
-    /* 牌面の和風飾り内枠 */
     .mj-tile::before {
       content: "";
       position: absolute;
@@ -924,7 +922,6 @@
         3px 14px 18px rgba(0, 0, 0, 0.72);
     }
 
-    /* A案：家紋・印章クレストボックス */
     .crest-badge-wrap {
       width: 22px;
       height: 22px;
@@ -990,7 +987,6 @@
       z-index: 1;
     }
 
-    /* 手牌下部のアクションバー（並べ替え ➡ リーチ・打ち止め） */
     .bottom-controls-stack {
       display: flex;
       flex-direction: column;
@@ -1017,7 +1013,6 @@
       gap: 8px;
     }
 
-    /* 伏せ牌（竹背・グリーンバック立体） */
     .hidden-hand-deck {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -1082,7 +1077,7 @@
         <li><strong>基本構成：</strong>日本全国の実在する<strong>136大学</strong>（国立30・公立25・私立81）を各1枚ずつ使用します。大学ごとの強さや優劣はありません。</li>
         <li><strong>配牌と進行：</strong>最初に各自<strong>10枚</strong>が配られます。順番に「1枚獲得 → 1枚捨てる」を<strong>設定した巡数（5〜12巡・既定8巡）</strong>行い、常に手牌10枚を保ちます。</li>
         <li><strong>ツモと拾得の制限：</strong>自分の番では「山札から1枚引く（ツモ）」か「直近1巡の間に<strong>他家が捨てた牌</strong>を河から1枚拾う」かを選べます。</li>
-        <li><strong>拾得禁止ルール：</strong>①<strong>自分が捨てた牌（自捨）は永久に拾えません</strong>。②他家が捨てた牌も、<strong>次の自分の番を過ぎると（2巡目以降は「流」）拾えなくなります</strong>。</li>
+        <li><strong>拾得禁止ルール：</strong>①<strong>自分が捨てた牌（自捨）は永久に拾えません</strong>。②他家が捨てた牌も、<strong>次の自分の番を過ぎると（自分の次の番が1回巡った後は「流」）拾えなくなります</strong>。</li>
         <li><strong>リーチと打ち止め：</strong>自分の番で<strong>「リーチ宣言」</strong>ができます。また「途中打ち止め：あり」の設定では、任意のタイミングで<strong>「この手で打ち止め」</strong>を宣言して以降をスキップできます。</li>
         <li><strong>並べ替えと手牌オープン：</strong>手牌はいつでも「← 左へ」「→ 右へ」で並べ替え可能です。全プレイヤーの巡目・打ち止め終了後は各自が並び順を整えて<strong>「並び順を確定」</strong>し、<strong>全員が完了したら手牌オープン</strong>で一斉公開します！</li>
         <li><strong>勝敗の決め方：</strong>手牌オープン後、手元の牌を使って「オリジナル役」と物語を作ります。<strong>3・3・4のような組み合わせでも、手牌ぜんぶで一つの役にしてもOK。役の数や組み合わせも完全自由</strong>です。勝敗を分けるのは、<strong>発想・知識・そしてプレゼン</strong>（芸術点）です！</li>
@@ -1297,10 +1292,8 @@
     </div>
 
     <div id="gameView" class="table-board hidden">
-      <!-- 4方向円卓アリーナ -->
       <div id="tableArena" class="table-arena sans"></div>
 
-      <!-- 河（捨て牌一覧） -->
       <div class="river-area">
         <div class="area-label sans">
           <span>河（捨て牌）<span style="color:#b8cfc5; font-size:0.68rem;">※直近1巡の他家牌のみ拾得可</span></span>
@@ -1309,7 +1302,6 @@
         <div id="discardArea" class="river-grid"></div>
       </div>
 
-      <!-- 手牌ラック（見出しのみ・説明文削除・河と手牌を近接配置） -->
       <div class="hand-rack">
         <div id="phaseText" class="turn-heading-bar sans">-</div>
 
@@ -1320,10 +1312,8 @@
           <button id="discardBtn" class="mj-btn danger" disabled>打牌（捨てる）</button>
         </div>
 
-        <!-- 自分の手牌（A案：家紋・印章クレストSVG付き） -->
         <div id="handArea"></div>
 
-        <!-- 下部エリア：並べ替え ➡ リーチ・打ち止め -->
         <div class="bottom-controls-stack sans">
           <div class="sort-bar">
             <span style="font-size: 0.74rem; color: #d6e4de;">並べ替え：</span>
@@ -1340,7 +1330,6 @@
         </div>
       </div>
 
-      <!-- 最下部ナビゲーション：ルール説明など -->
       <div class="row sans" style="justify-content: space-between; margin-top: 8px;">
         <div class="row" style="gap: 6px;">
           <button class="mj-btn ghost" style="min-height: 34px; padding: 5px 10px; font-size: 0.78rem;" onclick="openRulesModal()">ルール説明</button>
@@ -1358,7 +1347,6 @@
       </div>
       <div id="finalHandsArea"></div>
 
-      <!-- 終局時も対戦中と同じ下部固定並べ替えバー -->
       <div id="finishedSortBar" class="bottom-controls-stack sans" style="margin-top: 8px;">
         <div class="sort-bar">
           <span style="font-size: 0.74rem; color: #d6e4de;">並べ替え（牌をタップして選択）：</span>
@@ -1573,7 +1561,6 @@
       isSyncing: false
     };
 
-    /* A案：家紋・印章クレストSVG生成（国＝八稜鏡紋・公＝亀甲紋・私＝花菱紋） */
     function renderCrestSvg(type, size = 21) {
       if (type === "国立") {
         return `
@@ -1983,6 +1970,13 @@
       return -1;
     }
 
+    /**
+     * 河の牌を現在の手番プレイヤーが拾えるか判定する。
+     * 人数（2〜4人）にかかわらず、
+     * 1) 自分が捨てた牌（自捨）は拾えない
+     * 2) 自分が前回打牌を終えた時点（currentPlayer.turnsTaken）より後に他家が捨てた牌のみ拾える
+     *    （自分の次の番が1回巡って自分が1回打牌を終えた後は「流」として拾えなくなる）
+     */
     function getDiscardAvailability(state, discardItem, currentPlayer) {
       if (!currentPlayer || state.phase !== "draw") {
         return { pickable: false, tagText: "", tagClass: "" };
@@ -1990,8 +1984,10 @@
       if (discardItem.discardedById === currentPlayer.id) {
         return { pickable: false, tagText: "自捨", tagClass: "tag-own" };
       }
-      const turnsSinceDiscard = currentPlayer.turnsTaken - discardItem.actorTurnAtDiscard;
-      if (turnsSinceDiscard >= 1) {
+      const actorTurn = typeof discardItem.actorTurnAtDiscard === "number"
+        ? discardItem.actorTurnAtDiscard
+        : 0;
+      if (currentPlayer.turnsTaken > actorTurn) {
         return { pickable: false, tagText: "流", tagClass: "tag-expired" };
       }
       return { pickable: true, tagText: "拾可", tagClass: "tag-new" };
@@ -2574,7 +2570,6 @@
         lastTurnOwnerKey = turnOwnerKey;
       }
 
-      /* 見出しのみ（補足説明文は削除） */
       document.getElementById("phaseText").textContent = spectator
         ? `【観戦中】${currentPlayer ? currentPlayer.name : "-"}（${currentPlayer ? currentPlayer.wind : "-"}）の番`
         : (canAct
@@ -2658,7 +2653,6 @@
         `;
       }).join("");
 
-      /* 手牌上のラベル行を削除し、手牌タイルのみを直結配置 */
       handArea.innerHTML = `<div class="hand-tiles-wrap">${tilesHtml}</div>`;
     }
 
