@@ -25,9 +25,6 @@
       --ink-national: #131c2e;
       --ink-public: #115238;
       --ink-private: #9e1b1b;
-      --crimson: #a81c1c;
-      --navy: #174378;
-      --emerald: #176144;
     }
 
     * {
@@ -46,7 +43,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 8px;
+      padding: 6px;
     }
 
     .sans {
@@ -58,15 +55,15 @@
       max-width: 720px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     /* 雀卓のラシャと木枠 */
     .table-board {
-      border: 7px solid var(--wood-frame);
+      border: 6px solid var(--wood-frame);
       outline: 2px solid var(--gold);
-      border-radius: 18px;
-      padding: 12px;
+      border-radius: 16px;
+      padding: 10px;
       background:
         radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0) 0 0 / 6px 6px,
         radial-gradient(circle at 50% 40%, rgba(23, 82, 61, 0.92), rgba(7, 29, 21, 0.99));
@@ -78,14 +75,14 @@
 
     .title-emblem {
       text-align: center;
-      padding: 14px 8px 18px;
+      padding: 12px 8px 16px;
       border-bottom: 1px solid rgba(212, 175, 55, 0.35);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .title-emblem h1 {
       margin: 0;
-      font-size: 1.95rem;
+      font-size: 1.9rem;
       letter-spacing: 0.2em;
       color: var(--gold-soft);
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
@@ -209,14 +206,14 @@
 
     button.mj-btn {
       border: 1px solid var(--gold);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.86rem;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       background: linear-gradient(180deg, #277553 0%, #164c35 100%);
       color: var(--gold-soft);
-      min-height: 44px;
+      min-height: 40px;
       box-shadow: 0 3px 0 #0b291c;
       transition: transform 0.08s ease;
     }
@@ -314,7 +311,7 @@
     }
 
     .modal-title {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 900;
       color: var(--gold-soft);
       text-align: center;
@@ -406,8 +403,8 @@
       border-top: 4px solid var(--bamboo-mid);
       border-radius: 6px;
       box-shadow: 0 2px 0 var(--ivory-edge), 0 4px 0 var(--bamboo-mid), 0 5px 8px rgba(0, 0, 0, 0.45);
-      padding: 6px 4px 5px;
-      min-height: 68px;
+      padding: 5px 4px 4px;
+      min-height: 76px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -416,9 +413,9 @@
     }
 
     .univ-mini-name {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 900;
-      line-height: 1.2;
+      line-height: 1.18;
       word-break: break-all;
     }
 
@@ -427,42 +424,35 @@
     .univ-mini-name.ink-private { color: var(--ink-private); }
 
     .univ-mini-region {
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       color: #565043;
       border-top: 1px dashed #d6ccb6;
       width: 100%;
       padding-top: 2px;
-      margin-top: 3px;
-      line-height: 1.25;
+      margin-top: 2px;
+      line-height: 1.2;
     }
 
-    /* ========== 4人円卓アリーナ（B案：上・左・右・下＋中央デジタルコンパス） ========== */
+    /* ========== 4人円卓アリーナ（コンパクト設計） ========== */
     .table-arena {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 8px;
     }
 
     .arena-middle-row {
       display: grid;
       grid-template-columns: 1fr 1.35fr 1fr;
-      gap: 6px;
+      gap: 5px;
       align-items: stretch;
-    }
-
-    @media (max-width: 420px) {
-      .arena-middle-row {
-        grid-template-columns: 1fr 1.25fr 1fr;
-        gap: 5px;
-      }
     }
 
     .seat-box {
       background: rgba(5, 19, 14, 0.75);
       border: 1px solid rgba(212, 175, 55, 0.25);
-      border-radius: 11px;
-      padding: 6px 8px;
+      border-radius: 10px;
+      padding: 5px 7px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -471,17 +461,17 @@
 
     .seat-box.active-seat {
       border-color: var(--gold);
-      box-shadow: 0 0 14px rgba(212, 175, 55, 0.42), inset 0 0 10px rgba(212, 175, 55, 0.14);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.42), inset 0 0 8px rgba(212, 175, 55, 0.14);
       background: rgba(21, 70, 50, 0.85);
     }
 
     .seat-box.empty-seat {
-      opacity: 0.42;
+      opacity: 0.4;
       border-style: dashed;
       align-items: center;
       justify-content: center;
-      min-height: 54px;
-      font-size: 0.7rem;
+      min-height: 44px;
+      font-size: 0.68rem;
       color: #8fb3a3;
     }
 
@@ -489,33 +479,33 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      font-size: 0.74rem;
+      gap: 3px;
+      font-size: 0.72rem;
       flex-wrap: wrap;
     }
 
     .seat-pos-tag {
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       color: #a3c2b4;
       background: rgba(0, 0, 0, 0.35);
-      padding: 1px 5px;
+      padding: 1px 4px;
       border-radius: 4px;
     }
 
     .seat-badges {
       display: flex;
-      gap: 4px;
+      gap: 3px;
       flex-wrap: wrap;
-      margin: 4px 0;
+      margin: 2px 0;
     }
 
     .badge-reach {
       background: #c05621;
       color: #fefcbf;
       border: 1px solid #f6e05e;
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       font-weight: 900;
-      padding: 1px 6px;
+      padding: 0 5px;
       border-radius: 999px;
     }
 
@@ -523,9 +513,9 @@
       background: #4a5568;
       color: #edf2f7;
       border: 1px solid #cbd5e0;
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       font-weight: 700;
-      padding: 1px 6px;
+      padding: 0 5px;
       border-radius: 999px;
     }
 
@@ -533,9 +523,9 @@
       background: #2b6cb0;
       color: #ebf8ff;
       border: 1px solid #90cdf4;
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       font-weight: 700;
-      padding: 1px 6px;
+      padding: 0 5px;
       border-radius: 999px;
     }
 
@@ -564,63 +554,58 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 64px;
-      height: 11px;
+      width: 58px;
+      height: 9px;
       border-radius: 999px;
       background: linear-gradient(180deg, #ffffff 0%, #e5e0d3 100%);
       border: 1px solid #a89f8c;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
-      position: relative;
-      margin-top: 3px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+      margin-top: 2px;
     }
 
     .tenbou-1000::after {
       content: "";
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: #c53030;
-      box-shadow: 0 0 2px rgba(197, 48, 48, 0.7);
     }
 
     .mini-backs {
       display: flex;
       gap: 2px;
       flex-wrap: wrap;
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .mini-tile-back {
-      width: 10px;
-      height: 15px;
+      width: 9px;
+      height: 13px;
       border-radius: 2px;
       background: linear-gradient(180deg, var(--bamboo-top) 0%, var(--bamboo-mid) 75%, var(--bamboo-bot) 100%);
       border: 1px solid #092b1a;
-      box-shadow: 0 1.5px 0 #dfd6bf;
+      box-shadow: 0 1px 0 #dfd6bf;
     }
 
     /* 中央デジタル方向コンパス */
     .center-compass {
       background: linear-gradient(180deg, #0b241b 0%, #071812 100%);
-      border: 2px solid var(--gold);
-      border-radius: 14px;
-      padding: 8px;
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      box-shadow:
-        inset 0 0 14px rgba(0, 0, 0, 0.85),
-        0 4px 10px rgba(0, 0, 0, 0.5);
+      gap: 3px;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.85);
     }
 
     .compass-arrow {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 900;
       color: rgba(212, 175, 55, 0.22);
       line-height: 1;
-      transition: color 0.15s ease, text-shadow 0.15s ease;
     }
 
     .compass-arrow.lit {
@@ -633,7 +618,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 3px;
     }
 
     .compass-center-box {
@@ -641,56 +626,55 @@
       text-align: center;
       background: radial-gradient(circle at center, #163d2e 0%, #0d261d 100%);
       border: 1px solid rgba(212, 175, 55, 0.55);
-      border-radius: 9px;
-      padding: 5px 6px;
+      border-radius: 8px;
+      padding: 4px;
     }
 
     .round-title {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--gold-soft);
-      letter-spacing: 0.05em;
     }
 
     .remain-tiles {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: #e2eee8;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .compass-sub-stats {
-      font-size: 0.66rem;
+      font-size: 0.62rem;
       color: #b8cfc5;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .spectator-strip {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: #cfe0d8;
       background: rgba(5, 19, 14, 0.6);
       border: 1px solid rgba(144, 205, 244, 0.3);
       border-radius: 8px;
-      padding: 5px 8px;
+      padding: 4px 8px;
     }
 
-    /* 河（捨て牌エリア：B案の中央見やすいレイアウト） */
+    /* 河（捨て牌エリア：一覧見やすい設計） */
     .river-area {
       background: rgba(4, 17, 12, 0.62);
       border: 1px solid rgba(212, 175, 55, 0.28);
-      border-radius: 12px;
-      padding: 9px 10px 12px;
-      margin-bottom: 10px;
+      border-radius: 10px;
+      padding: 7px 8px 9px;
+      margin-bottom: 7px;
       box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
     }
 
     .area-label {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--gold-soft);
-      letter-spacing: 0.06em;
-      margin-bottom: 7px;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -701,7 +685,7 @@
     .river-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
-      gap: 7px 5px;
+      gap: 6px 4px;
     }
 
     @media (min-width: 560px) {
@@ -710,7 +694,7 @@
       }
     }
 
-    /* 河の麻雀牌（斜め立体ベベル＋竹背二層構造） */
+    /* 河の麻雀牌 */
     .river-tile {
       position: relative;
       background:
@@ -722,10 +706,10 @@
       box-shadow:
         inset 0 1px 0 #ffffff,
         1px 2px 0 var(--ivory-side),
-        2px 4px 0 var(--bamboo-mid),
-        2px 6px 8px rgba(0, 0, 0, 0.55);
-      padding: 4px 2px 3px;
-      height: 78px;
+        2px 3px 0 var(--bamboo-mid),
+        2px 5px 7px rgba(0, 0, 0, 0.52);
+      padding: 3px 2px 2px;
+      height: 76px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -741,32 +725,32 @@
       box-shadow:
         inset 0 1px 0 #ffffff,
         1px 2px 0 #c9a227,
-        2px 4px 0 var(--bamboo-mid),
-        0 0 10px rgba(243, 229, 171, 0.55);
+        2px 3px 0 var(--bamboo-mid),
+        0 0 9px rgba(243, 229, 171, 0.55);
     }
 
     .river-tile.river-selected {
-      transform: translateY(-6px);
+      transform: translateY(-5px);
       border-color: #63b3ed;
       background: linear-gradient(180deg, #f5fbff 0%, #dbeafe 100%);
       box-shadow:
         1px 2px 0 #93c5fd,
-        2px 5px 0 #1e40af,
-        2px 10px 14px rgba(0, 0, 0, 0.65);
+        2px 4px 0 #1e40af,
+        2px 8px 12px rgba(0, 0, 0, 0.65);
     }
 
     .river-tile.locked-discard {
-      opacity: 0.64;
+      opacity: 0.65;
       background: linear-gradient(180deg, #ece8dd 0%, #dad3c2 100%);
     }
 
     .river-status-tag {
       position: absolute;
-      top: -6px;
+      top: -5px;
       right: 2px;
-      font-size: 0.54rem;
+      font-size: 0.52rem;
       font-weight: 900;
-      padding: 1px 4px;
+      padding: 0 4px;
       border-radius: 3px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.4);
       z-index: 2;
@@ -780,9 +764,9 @@
       font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
       writing-mode: vertical-rl;
       text-orientation: upright;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 900;
-      line-height: 1.06;
+      line-height: 1.05;
       max-height: 56px;
       overflow: hidden;
       word-break: normal;
@@ -795,18 +779,8 @@
     .river-tile-name.ink-public { color: var(--ink-public); }
     .river-tile-name.ink-private { color: var(--ink-private); }
 
-    @media (max-width: 559px) {
-      .river-tile {
-        height: 82px;
-      }
-      .river-tile-name {
-        font-size: 0.63rem;
-        max-height: 60px;
-      }
-    }
-
     .river-tile-by {
-      font-size: 0.56rem;
+      font-size: 0.54rem;
       color: #5c5649;
       max-width: 100%;
       overflow: hidden;
@@ -817,47 +791,38 @@
       padding-top: 1px;
     }
 
-    /* 手牌ラック（理牌台） */
+    /* 手牌ラック（理牌台：河に近づけたすっきり設計） */
     .hand-rack {
       background: linear-gradient(180deg, rgba(13, 46, 34, 0.94) 0%, rgba(6, 24, 18, 0.98) 100%);
       border: 1.5px solid var(--gold);
-      border-radius: 14px;
-      padding: 10px 10px 14px;
+      border-radius: 12px;
+      padding: 8px 8px 10px;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    .action-guide {
-      background: rgba(0, 0, 0, 0.38);
+    /* 見出しのみ（補足説明文削除） */
+    .turn-heading-bar {
+      background: rgba(0, 0, 0, 0.36);
       border-left: 3px solid var(--gold);
-      padding: 7px 10px;
-      border-radius: 6px;
-      margin-bottom: 10px;
-    }
-
-    .sort-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      background: rgba(4, 17, 12, 0.72);
-      border: 1px solid rgba(212, 175, 55, 0.25);
-      border-radius: 10px;
-      padding: 7px 10px;
-      margin-top: 8px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      margin-bottom: 7px;
+      font-weight: 700;
+      color: var(--gold-soft);
+      font-size: 0.86rem;
     }
 
     .hand-tiles-wrap {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 10px 6px;
-      margin-top: 10px;
+      gap: 9px 5px;
+      margin-top: 8px;
     }
 
     @media (min-width: 560px) {
       .hand-tiles-wrap {
         grid-template-columns: repeat(6, 1fr);
-        gap: 12px 8px;
+        gap: 10px 7px;
       }
     }
 
@@ -869,11 +834,11 @@
     }
 
     .mj-tile-slot.tsumo-gap {
-      padding-left: 5px;
+      padding-left: 4px;
       border-left: 1px dashed rgba(212, 175, 55, 0.45);
     }
 
-    /* 本格立体麻雀牌（デザイン1：斜めベベル＋竹背二層＋象牙艶 / デザイン2：角飾り枠＋設置区分彫り色） */
+    /* 本格立体麻雀牌（A案：家紋・印章クレストSVG＋斜めベベル＋竹背二層） */
     .mj-tile {
       position: relative;
       width: 100%;
@@ -887,11 +852,11 @@
         inset 0 1px 0 #ffffff,
         inset 0 -1px 2px rgba(155, 140, 108, 0.35),
         1px 3px 0 var(--ivory-side),
-        2px 7px 0 var(--bamboo-mid),
-        2px 8px 0 var(--bamboo-bot),
-        3px 11px 14px rgba(0, 0, 0, 0.65);
-      padding: 7px 3px 6px;
-      height: 126px;
+        2px 6px 0 var(--bamboo-mid),
+        2px 7px 0 var(--bamboo-bot),
+        3px 10px 13px rgba(0, 0, 0, 0.65);
+      padding: 5px 2px 4px;
+      height: 132px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -901,7 +866,7 @@
       transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
 
-    /* 牌面の和風飾り内枠（デザイン2） */
+    /* 牌面の和風飾り内枠 */
     .mj-tile::before {
       content: "";
       position: absolute;
@@ -918,25 +883,24 @@
       box-shadow:
         inset 0 1px 0 #ffffff,
         1px 3px 0 #d4af37,
-        2px 7px 0 var(--bamboo-mid),
-        2px 8px 0 var(--bamboo-bot),
-        0 0 14px rgba(245, 230, 179, 0.55);
+        2px 6px 0 var(--bamboo-mid),
+        2px 7px 0 var(--bamboo-bot),
+        0 0 13px rgba(245, 230, 179, 0.55);
     }
 
     .tsumo-tag {
       position: absolute;
-      top: -9px;
-      right: 3px;
+      top: -8px;
+      right: 2px;
       background: linear-gradient(180deg, #f6e05e 0%, #d69e2e 100%);
       color: #1a1202;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       font-weight: 900;
-      padding: 1px 5px;
+      padding: 1px 4px;
       border-radius: 4px;
       border: 1px solid #fefcbf;
       box-shadow: 0 2px 4px rgba(0,0,0,0.45);
-      letter-spacing: 0.04em;
       z-index: 2;
     }
 
@@ -947,7 +911,7 @@
     }
 
     .mj-tile.selected {
-      transform: translateY(-10px);
+      transform: translateY(-9px);
       border-color: #e53e3e;
       background:
         radial-gradient(circle at 30% 15%, #ffffff 0%, transparent 55%),
@@ -955,24 +919,34 @@
       box-shadow:
         inset 0 1px 0 #ffffff,
         1px 3px 0 #feb2b2,
-        2px 8px 0 #9b2c2c,
-        2px 9px 0 #63171b,
-        3px 15px 20px rgba(0, 0, 0, 0.72);
+        2px 7px 0 #9b2c2c,
+        2px 8px 0 #63171b,
+        3px 14px 18px rgba(0, 0, 0, 0.72);
     }
 
-    /* 牌面の彫り込み縦書き大学名（国立=濃紺黒・公立=深緑・私立=朱赤） */
+    /* A案：家紋・印章クレストボックス */
+    .crest-badge-wrap {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      z-index: 1;
+    }
+
     .mj-tile-name {
       font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
       writing-mode: vertical-rl;
       text-orientation: upright;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 900;
-      line-height: 1.08;
+      line-height: 1.06;
       letter-spacing: 0.02em;
       text-shadow:
         0 1px 0 rgba(255, 255, 255, 0.95),
         0 -0.5px 0 rgba(0, 0, 0, 0.22);
-      max-height: 88px;
+      max-height: 76px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -990,57 +964,65 @@
 
     @media (max-width: 559px) {
       .mj-tile {
-        height: 120px;
-        padding: 6px 2px 5px;
+        height: 126px;
+        padding: 4px 2px 3px;
+      }
+      .crest-badge-wrap {
+        width: 20px;
+        height: 20px;
       }
       .mj-tile-name {
-        font-size: 0.74rem;
-        max-height: 84px;
+        font-size: 0.72rem;
+        max-height: 74px;
         letter-spacing: 0.01em;
       }
     }
 
-    /* 下部の設立区分印鑑＆都道府県 */
     .mj-tile-footer {
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
       width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
+      text-align: center;
       border-top: 1px solid rgba(186, 174, 146, 0.55);
-      padding-top: 3px;
-      font-size: 0.58rem;
+      padding-top: 2px;
+      font-size: 0.56rem;
       font-weight: 700;
       color: #4a4438;
       z-index: 1;
     }
 
-    .stamp {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 15px;
-      height: 15px;
-      border-radius: 3px;
-      font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
-      font-weight: 900;
-      font-size: 0.62rem;
-      border: 1.2px solid currentColor;
-      background: rgba(255, 255, 255, 0.65);
-      flex-shrink: 0;
+    /* 手牌下部のアクションバー（並べ替え ➡ リーチ・打ち止め） */
+    .bottom-controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(212, 175, 55, 0.25);
     }
 
-    .stamp.national { color: var(--ink-national); }
-    .stamp.public { color: var(--ink-public); }
-    .stamp.private { color: var(--ink-private); }
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(4, 17, 12, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 9px;
+      padding: 6px 10px;
+    }
+
+    .reach-stop-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
 
     /* 伏せ牌（竹背・グリーンバック立体） */
     .hidden-hand-deck {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 10px 6px;
-      margin-top: 10px;
+      gap: 9px 5px;
+      margin-top: 8px;
     }
 
     .mj-tile-back-large {
@@ -1315,50 +1297,57 @@
     </div>
 
     <div id="gameView" class="table-board hidden">
-      <!-- B案：4方向円卓アリーナ（上：対面 / 左：上家 / 中央：デジタル方向コンパス / 右：下家 / 下：自分） -->
+      <!-- B案：4方向円卓アリーナ -->
       <div id="tableArena" class="table-arena sans"></div>
 
+      <!-- 河（捨て牌一覧） -->
       <div class="river-area">
         <div class="area-label sans">
-          <span>河（捨て牌）<span style="color:#b8cfc5; font-size:0.7rem;">※直近1巡の他家牌のみ拾得可・自捨/2巡目以降は不可</span></span>
+          <span>河（捨て牌）<span style="color:#b8cfc5; font-size:0.68rem;">※直近1巡の他家牌のみ拾得可</span></span>
           <span id="discardCountLabel">0枚</span>
         </div>
         <div id="discardArea" class="river-grid"></div>
       </div>
 
+      <!-- 手牌ラック（見出しのみ・説明文削除・河と手牌を近接配置） -->
       <div class="hand-rack">
-        <div class="action-guide sans">
-          <div id="phaseText" style="font-weight: 700; color: var(--gold-soft); font-size: 0.92rem;">-</div>
-          <div id="guideText" style="font-size: 0.78rem; color: #cfe0d8; margin-top: 3px;">-</div>
-        </div>
+        <div id="phaseText" class="turn-heading-bar sans">-</div>
 
         <div class="row sans">
           <button id="revealBtn" class="mj-btn ghost" onclick="toggleHandVisibility()">牌を起こす</button>
           <button id="drawBtn" class="mj-btn accent" disabled>ツモ（山から1枚）</button>
           <button id="pickRiverBtn" class="mj-btn pick" disabled>河から拾う</button>
           <button id="discardBtn" class="mj-btn danger" disabled>打牌（捨てる）</button>
-          <button id="reachBtn" class="mj-btn reach" disabled>リーチ宣言</button>
-          <button id="stopBtn" class="mj-btn stop" disabled>この手で打ち止め</button>
         </div>
 
-        <div class="sort-bar sans">
-          <span style="font-size: 0.76rem; color: #d6e4de;">理牌・並べ替え（いつでも可能）：</span>
-          <div class="row" style="gap: 6px;">
-            <button id="moveLeftBtn" class="mj-btn ghost" style="min-height: 34px; padding: 4px 10px; font-size: 0.78rem;" onclick="moveSelectedHandTile(-1)" disabled>← 左へ</button>
-            <button id="moveRightBtn" class="mj-btn ghost" style="min-height: 34px; padding: 4px 10px; font-size: 0.78rem;" onclick="moveSelectedHandTile(1)" disabled>→ 右へ</button>
+        <!-- 自分の手牌（A案：家紋・印章クレストSVG付き） -->
+        <div id="handArea"></div>
+
+        <!-- 下部エリア：並べ替え ➡ リーチ・打ち止め -->
+        <div class="bottom-controls-stack sans">
+          <div class="sort-bar">
+            <span style="font-size: 0.74rem; color: #d6e4de;">並べ替え：</span>
+            <div class="row" style="gap: 6px;">
+              <button id="moveLeftBtn" class="mj-btn ghost" style="min-height: 34px; padding: 4px 12px; font-size: 0.78rem;" onclick="moveSelectedHandTile(-1)" disabled>← 左へ</button>
+              <button id="moveRightBtn" class="mj-btn ghost" style="min-height: 34px; padding: 4px 12px; font-size: 0.78rem;" onclick="moveSelectedHandTile(1)" disabled>→ 右へ</button>
+            </div>
+          </div>
+
+          <div class="reach-stop-bar">
+            <button id="reachBtn" class="mj-btn reach" disabled>リーチ宣言</button>
+            <button id="stopBtn" class="mj-btn stop" disabled>この手で打ち止め</button>
           </div>
         </div>
-
-        <div id="handArea"></div>
       </div>
 
+      <!-- 最下部ナビゲーション：ルール説明など -->
       <div class="row sans" style="justify-content: space-between; margin-top: 8px;">
         <div class="row" style="gap: 6px;">
-          <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="openRulesModal()">ルール説明を見る</button>
-          <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="openYakuExamplesModal()">役の例</button>
-          <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="openUnivListModal()">収録大学一覧</button>
+          <button class="mj-btn ghost" style="min-height: 34px; padding: 5px 10px; font-size: 0.78rem;" onclick="openRulesModal()">ルール説明</button>
+          <button class="mj-btn ghost" style="min-height: 34px; padding: 5px 10px; font-size: 0.78rem;" onclick="openYakuExamplesModal()">役の例</button>
+          <button class="mj-btn ghost" style="min-height: 34px; padding: 5px 10px; font-size: 0.78rem;" onclick="openUnivListModal()">収録大学一覧</button>
         </div>
-        <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnToSetup()">ロビー・設定へ戻る</button>
+        <button class="mj-btn ghost" style="min-height: 34px; padding: 5px 10px; font-size: 0.78rem;" onclick="requestReturnToSetup()">ロビー・設定へ戻る</button>
       </div>
     </div>
 
@@ -1572,6 +1561,35 @@
       isSyncing: false
     };
 
+    /* A案：家紋・印章クレストSVG生成（国＝八稜鏡紋・公＝亀甲紋・私＝花菱紋） */
+    function renderCrestSvg(type, size = 21) {
+      if (type === "国立") {
+        return `
+          <svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-label="国立">
+            <polygon points="12,1 15,4 20,4 20,9 23,12 20,15 20,20 15,20 12,23 9,20 4,20 4,15 1,12 4,9 4,4 9,4" fill="none" stroke="#131c2e" stroke-width="1.6"/>
+            <circle cx="12" cy="12" r="6.6" fill="#131c2e"/>
+            <text x="12" y="15.2" text-anchor="middle" font-size="8.6" font-weight="900" fill="#fffdf7" font-family="serif">国</text>
+          </svg>
+        `;
+      }
+      if (type === "公立") {
+        return `
+          <svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-label="公立">
+            <polygon points="12,1.5 21,6.5 21,17.5 12,22.5 3,17.5 3,6.5" fill="none" stroke="#115238" stroke-width="1.6"/>
+            <polygon points="12,4 18.8,7.8 18.8,16.2 12,20 5.2,16.2 5.2,7.8" fill="#115238"/>
+            <text x="12" y="15.2" text-anchor="middle" font-size="8.6" font-weight="900" fill="#fffdf7" font-family="serif">公</text>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-label="私立">
+          <polygon points="12,1 23,12 12,23 1,12" fill="none" stroke="#9e1b1b" stroke-width="1.6"/>
+          <polygon points="12,4 20,12 12,20 4,12" fill="#9e1b1b"/>
+          <text x="12" y="15.2" text-anchor="middle" font-size="8.6" font-weight="900" fill="#fffdf7" font-family="serif">私</text>
+        </svg>
+      `;
+    }
+
     function getOrCreateClientId() {
       const key = "univ_mj_client_id";
       let id = localStorage.getItem(key);
@@ -1740,6 +1758,7 @@
       container.innerHTML = sections.map(({ typeName, list }) => {
         const tilesHtml = list.map((u) => `
           <div class="univ-mini-tile">
+            <div>${renderCrestSvg(u.type, 17)}</div>
             <div class="univ-mini-name ${inkClass(u.type)}">${escapeHtml(u.name)}</div>
             <div class="univ-mini-region">#${u.displayNumber} ${escapeHtml(u.prefecture)}</div>
           </div>
@@ -1801,22 +1820,10 @@
       return copy;
     }
 
-    function stampClass(type) {
-      if (type === "国立") return "national";
-      if (type === "公立") return "public";
-      return "private";
-    }
-
     function inkClass(type) {
       if (type === "国立") return "ink-national";
       if (type === "公立") return "ink-public";
       return "ink-private";
-    }
-
-    function stampChar(type) {
-      if (type === "国立") return "国";
-      if (type === "公立") return "公";
-      return "私";
     }
 
     function createInitialGameState(playersMeta, allowEarlyStop, maxTurns = DEFAULT_MAX_TURNS) {
@@ -1845,7 +1852,7 @@
         maxTurns: normalizedTurns,
         allowEarlyStop,
         discardSeq: 0,
-        statusMessage: `${players[0].name}（${players[0].wind}）の番です（全${normalizedTurns}巡）。「ツモ」または直近1巡の他家牌を「河から拾う」を選んでください。`
+        statusMessage: `${players[0].name}（${players[0].wind}）の番です`
       };
     }
 
@@ -2211,7 +2218,7 @@
         handRevealed = true;
       }
       lastTurnOwnerKey = `${state.turnIndex}_${player.turnsTaken}`;
-      state.statusMessage = `${player.name}が「${drawnTile.name}」をツモしました。捨てる牌を1枚選んで「打牌」を押すか、「この手で打ち止め」を選べます。`;
+      state.statusMessage = `${player.name}が「${drawnTile.name}」をツモしました`;
 
       commitStateChange(state);
     }
@@ -2228,7 +2235,6 @@
       const targetDiscard = state.discards[discardIdx];
       const availability = getDiscardAvailability(state, targetDiscard, player);
       if (!availability.pickable) {
-        state.statusMessage = "その牌は拾得条件を満たしていません。";
         renderAll();
         return;
       }
@@ -2245,7 +2251,7 @@
         handRevealed = true;
       }
       lastTurnOwnerKey = `${state.turnIndex}_${player.turnsTaken}`;
-      state.statusMessage = `${player.name}が河から「${pickedTile.name}」を拾いました。1枚選んで「打牌」を押すか、「この手で打ち止め」を選べます。`;
+      state.statusMessage = `${player.name}が「${pickedTile.name}」を拾いました`;
 
       commitStateChange(state);
     }
@@ -2287,7 +2293,7 @@
         state.turnIndex = nextIdx;
         state.phase = "draw";
         const nextPlayer = state.players[nextIdx];
-        state.statusMessage = `${player.name}が「${discardedTile.name}」を捨てました。次は${nextPlayer.name}（${nextPlayer.wind}）の番です。`;
+        state.statusMessage = `次は${nextPlayer.name}（${nextPlayer.wind}）の番です`;
       }
 
       if (currentMode === "local") {
@@ -2304,40 +2310,55 @@
       const player = state.players[state.turnIndex];
       if (player.isReach) return;
       player.isReach = true;
-      state.statusMessage = `${player.name}（${player.wind}）がリーチ宣言をしました！`;
+      state.statusMessage = `${player.name}（${player.wind}）がリーチ宣言！`;
       commitStateChange(state);
     }
 
-    function handleEarlyStop() {
+    async function handleEarlyStop() {
       const state = getActiveGameState();
       if (!canCurrentUserAct(state) || !state.allowEarlyStop) return;
       const player = state.players[state.turnIndex];
-      player.hasStopped = true;
+      if (!player || player.hasStopped) return;
+
+      const ok = await openConfirmModal({
+        title: "打ち止めの確認",
+        message: `${player.name}（${player.wind}）：本当にこの手で打ち止めを宣言しますか？宣言後は終局まで手牌を変更できません。`,
+        okLabel: "打ち止めする",
+        cancelLabel: "キャンセル"
+      });
+      if (!ok) return;
+
+      const latestState = getActiveGameState();
+      if (!canCurrentUserAct(latestState) || !latestState.allowEarlyStop) return;
+      const latestPlayer = latestState.players[latestState.turnIndex];
+      if (!latestPlayer || latestPlayer.hasStopped) return;
+
+      latestPlayer.hasStopped = true;
       selectedHandIndex = null;
       selectedRiverDiscardId = null;
 
-      if (areAllPlayersDone(state)) {
-        enterArrangePhase(state, `${player.name}の打ち止め宣言により全員終了しました！`);
-        commitStateChange(state);
+      if (areAllPlayersDone(latestState)) {
+        enterArrangePhase(latestState, `${latestPlayer.name}の打ち止め宣言により全員終了しました！`);
+        commitStateChange(latestState);
         return;
       }
 
-      const nextIdx = findNextActivePlayerIndex(state, state.turnIndex);
+      const nextIdx = findNextActivePlayerIndex(latestState, latestState.turnIndex);
       if (nextIdx === -1) {
-        enterArrangePhase(state, "対局が終了しました！");
+        enterArrangePhase(latestState, "対局が終了しました！");
       } else {
-        state.turnIndex = nextIdx;
-        state.phase = "draw";
-        const nextPlayer = state.players[nextIdx];
-        state.statusMessage = `${player.name}がこの手で打ち止め宣言をしました。次は${nextPlayer.name}（${nextPlayer.wind}）の番です。`;
+        latestState.turnIndex = nextIdx;
+        latestState.phase = "draw";
+        const nextPlayer = latestState.players[nextIdx];
+        latestState.statusMessage = `次は${nextPlayer.name}（${nextPlayer.wind}）の番です`;
       }
 
       if (currentMode === "local") {
         handRevealed = false;
-        lastTurnOwnerKey = `${state.turnIndex}_${state.players[state.turnIndex] ? state.players[state.turnIndex].turnsTaken : 0}`;
+        lastTurnOwnerKey = `${latestState.turnIndex}_${latestState.players[latestState.turnIndex] ? latestState.players[latestState.turnIndex].turnsTaken : 0}`;
       }
 
-      commitStateChange(state);
+      commitStateChange(latestState);
     }
 
     function commitStateChange(state) {
@@ -2444,7 +2465,7 @@
       const topSeatHtml = renderSeatCardHtml(state, toimenIdx, "対面", "対面（空席）");
       const leftSeatHtml = renderSeatCardHtml(state, kamichaIdx, "上家", "上家（空席）");
       const rightSeatHtml = renderSeatCardHtml(state, shimochaIdx, "下家", "下家（空席）");
-      const bottomSeatHtml = renderSeatCardHtml(state, selfIdx, spectator ? "注目席" : "自分（手前）", "自分");
+      const bottomSeatHtml = renderSeatCardHtml(state, selfIdx, spectator ? "注目席" : "自分", "自分");
 
       const spectators = currentMode === "online"
         ? onlineState.members.filter((m) => m.role === "spectator")
@@ -2483,7 +2504,7 @@
       countLabel.textContent = `${state.discards.length}枚`;
 
       if (state.discards.length === 0) {
-        area.innerHTML = `<div style="grid-column: 1 / -1; font-size:0.78rem; color:#9ab5a9; padding:8px 0;">まだ捨て牌はありません。</div>`;
+        area.innerHTML = `<div style="grid-column: 1 / -1; font-size:0.76rem; color:#9ab5a9; padding:6px 0;">まだ捨て牌はありません。</div>`;
         return;
       }
 
@@ -2537,17 +2558,14 @@
         lastTurnOwnerKey = turnOwnerKey;
       }
 
+      /* 見出しのみ（補足説明文は削除） */
       document.getElementById("phaseText").textContent = spectator
-        ? `【観戦モード】現在は ${currentPlayer ? currentPlayer.name : "-"}（${currentPlayer ? currentPlayer.wind : "-"}）の番です`
+        ? `【観戦中】${currentPlayer ? currentPlayer.name : "-"}（${currentPlayer ? currentPlayer.wind : "-"}）の番`
         : (canAct
             ? (state.phase === "draw"
-                ? `あなたの番（${currentPlayer.wind}）：山からツモるか、河から拾ってください`
-                : `あなたの番（${currentPlayer.wind}）：1枚選んで「打牌」するか、「この手で打ち止め」を選べます`)
-            : `待機中：現在は ${currentPlayer ? currentPlayer.name : "-"}（${currentPlayer ? currentPlayer.wind : "-"}）の番です`);
-
-      document.getElementById("guideText").textContent = spectator
-        ? "観戦者は対局画面のみ閲覧できます（操作ボタンは無効化されています）。"
-        : (state.statusMessage || "");
+                ? `あなたの番（${currentPlayer.wind}）：ツモ または 河から拾う`
+                : `あなたの番（${currentPlayer.wind}）：1枚選んで打牌`)
+            : `待機中：${currentPlayer ? currentPlayer.name : "-"}（${currentPlayer ? currentPlayer.wind : "-"}）の番`);
 
       const revealBtn = document.getElementById("revealBtn");
       const drawBtn = document.getElementById("drawBtn");
@@ -2593,12 +2611,7 @@
         const backs = Array.from({ length: viewPlayer ? viewPlayer.hand.length : 10 })
           .map(() => `<div class="mj-tile-back-large">大學牌</div>`)
           .join("");
-        handArea.innerHTML = `
-          <div style="font-size:0.78rem; color:#c5d6ce; margin-top:8px;">
-            手牌は伏せられています。「牌を起こす」を押すと手牌が表示されます。
-          </div>
-          <div class="hidden-hand-deck">${backs}</div>
-        `;
+        handArea.innerHTML = `<div class="hidden-hand-deck">${backs}</div>`;
         return;
       }
 
@@ -2621,24 +2634,16 @@
               onclick="onSelectHandTile(${idx})"
             >
               ${isLastDrawn ? `<span class="${tagClass}">${tagLabel}</span>` : ""}
+              <span class="crest-badge-wrap">${renderCrestSvg(tile.type, 20)}</span>
               <span class="mj-tile-name ${inkClass(tile.type)}">${escapeHtml(tile.name)}</span>
-              <span class="mj-tile-footer">
-                <span class="stamp ${stampClass(tile.type)}">${stampChar(tile.type)}</span>
-                <span>${escapeHtml(tile.prefecture || tile.region)}</span>
-              </span>
+              <span class="mj-tile-footer">${escapeHtml(tile.prefecture || tile.region)}</span>
             </button>
           </div>
         `;
       }).join("");
 
-      const headingLabel = spectator
-        ? `${viewPlayer.name}（${viewPlayer.wind}）の手牌（観戦閲覧）`
-        : `${viewPlayer.name}（${viewPlayer.wind}）の手牌（${viewPlayer.hand.length}枚・黒=国立／緑=公立／赤=私立）`;
-
-      handArea.innerHTML = `
-        <div style="font-size:0.78rem; color:#fde68a; margin-top:8px;">${escapeHtml(headingLabel)}</div>
-        <div class="hand-tiles-wrap">${tilesHtml}</div>
-      `;
+      /* 手牌上のラベル行を削除し、手牌タイルのみを直結配置 */
+      handArea.innerHTML = `<div class="hand-tiles-wrap">${tilesHtml}</div>`;
     }
 
     function onSelectHandTile(index) {
@@ -2669,7 +2674,7 @@
       const cards = p.hand.map((tile, tIdx) => {
         if (!revealTiles) {
           return `
-            <div class="mj-tile-back-large" style="height:120px;display:flex;flex-direction:column;gap:6px;">
+            <div class="mj-tile-back-large" style="height:126px;display:flex;flex-direction:column;gap:6px;">
               <span>大學牌</span>
               <span style="font-size:0.65rem;">${escapeHtml(hiddenPromptText || "確定後に公開")}</span>
             </div>
@@ -2698,11 +2703,9 @@
         return `
           <div style="display:flex;flex-direction:column;align-items:center;">
             <div class="mj-tile" style="cursor:default;width:100%;">
+              <span class="crest-badge-wrap">${renderCrestSvg(tile.type, 20)}</span>
               <span class="mj-tile-name ${inkClass(tile.type)}">${escapeHtml(tile.name)}</span>
-              <span class="mj-tile-footer">
-                <span class="stamp ${stampClass(tile.type)}">${stampChar(tile.type)}</span>
-                <span>${escapeHtml(tile.prefecture || tile.region)}</span>
-              </span>
+              <span class="mj-tile-footer">${escapeHtml(tile.prefecture || tile.region)}</span>
             </div>
             ${moveButtonsHtml}
           </div>
