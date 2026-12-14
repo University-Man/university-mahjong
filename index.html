@@ -1613,6 +1613,22 @@
     function splitLongUniversityName(name) {
       if (typeof UNIV_DATA.splitLongUniversityName === "function") {
         const res = UNIV_DATA.splitLongUniversityName(name);
+        if (res && typeof res === "object") {
+          if (res.isTwoCol) {
+            return {
+              isSplit: true,
+              mainText: String(res.rightText || ""),
+              bottomText: String(res.leftText || "")
+            };
+          }
+          if ("isSplit" in res) {
+            return {
+              isSplit: Boolean(res.isSplit),
+              mainText: String(res.mainText || ""),
+              bottomText: String(res.bottomText || "")
+            };
+          }
+        }
         if (Array.isArray(res) && res.length >= 2) {
           return {
             isSplit: true,
@@ -1620,18 +1636,11 @@
             bottomText: String(res[1] || "")
           };
         }
-        if (res && typeof res === "object" && "isSplit" in res) {
-          return {
-            isSplit: Boolean(res.isSplit),
-            mainText: String(res.mainText || ""),
-            bottomText: String(res.bottomText || "")
-          };
-        }
       }
 
       const str = String(name || "");
       const threshold = typeof UNIV_DATA.LONG_NAME_THRESHOLD === "number" ? UNIV_DATA.LONG_NAME_THRESHOLD : 7;
-      if (str.length < threshold) {
+      if ([...str].length < threshold) {
         return { isSplit: false, mainText: str, bottomText: "" };
       }
       if (str.endsWith("大学") && str.length > 2) {
@@ -1641,11 +1650,12 @@
           bottomText: "大学"
         };
       }
-      const mid = Math.ceil(str.length / 2);
+      const chars = [...str];
+      const mid = Math.ceil(chars.length / 2);
       return {
         isSplit: true,
-        mainText: str.slice(0, mid),
-        bottomText: str.slice(mid)
+        mainText: chars.slice(0, mid).join(""),
+        bottomText: chars.slice(mid).join("")
       };
     }
 
@@ -1843,6 +1853,17 @@
 
       if (typeof UNIV_DATA.getSortedUniversitiesByType === "function") {
         const grouped = UNIV_DATA.getSortedUniversitiesByType(normEdition);
+        if (Array.isArray(grouped)) {
+          return types.map((typeName) => {
+            const matched = grouped.find((item) => item && item.typeName === typeName);
+            const rawList = matched && Array.isArray(matched.list) ? matched.list : [];
+            const list = rawList.map((u) => ({
+              ...u,
+              displayNumber: typeof u.displayNumber === "number" ? u.displayNumber : displaySeq++
+            }));
+            return { typeName, list };
+          });
+        }
         if (grouped && typeof grouped === "object") {
           return types.map((typeName) => {
             const rawList = Array.isArray(grouped[typeName]) ? grouped[typeName] : [];
@@ -3417,3 +3438,4 @@
   </script>
 </body>
 </html>
+```[cite: 2]
