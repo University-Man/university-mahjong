@@ -902,14 +902,14 @@
 
       const Data = window.UniversityMahjongData;
 
-      // Supabase設定（ご自身のプロジェクトURL・Anon Keyに差し替えてください）
-      const SUPABASE_URL = "YOUR_SUPABASE_URL";
-      const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+     // Supabase設定
+      const SUPABASE_URL = "https://nsozoztmoapjtwxkaqjj.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_T0he9QlpXCvrRrjbmbzj1g_7TVFugwW";
       let supabaseClient = null;
       if (
         window.supabase &&
-        SUPABASE_URL.startsWith("https://nsozoztmoapjtwxkaqjj.supabase.co") &&
-        SUPABASE_ANON_KEY !== "sb_publishable_T0he9QlpXCvrRrjbmbzj1g_7TVFugwW"
+        SUPABASE_URL.startsWith("http") &&
+        SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY"
       ) {
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
