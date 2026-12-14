@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>大学麻雀</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="universities.js"></script>
   <style>
     :root {
       --felt-dark: #061c14;
@@ -760,7 +761,7 @@
     .tag-expired { background: #4b5563; color: #f3f4f6; }
     .tag-new { background: #d97706; color: #fff; }
 
-    /* 河の縦書き大学名（級数維持＋8文字以上は「大学」を下揃え二列） */
+    /* 河の縦書き大学名（級数維持＋2列縦書き対応） */
     .river-tile-name {
       font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
       writing-mode: vertical-rl;
@@ -971,7 +972,7 @@
       z-index: 1;
     }
 
-    /* 手牌の縦書き大学名（級数維持＋8文字以上は「大学」を下揃え二列） */
+    /* 手牌の縦書き大学名（級数維持＋2列縦書き対応） */
     .mj-tile-name {
       font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
       writing-mode: vertical-rl;
@@ -1159,7 +1160,7 @@
     <div class="modal-card sans">
       <div class="modal-title">大 学 麻 雀   対 局 ル ー ル</div>
       <ul class="rule-list">
-        <li><strong>基本構成：</strong>日本全国の実在する<strong>136大学</strong>（国立30・公立25・私立81）を各1枚ずつ使用します。大学ごとの強さや優劣はありません。</li>
+        <li><strong>基本構成：</strong>選択した版（全国版・西日本版・東日本版）の実在する<strong><span id="ruleDeckCountText">136</span>大学</strong>（国立30・公立25・私立81）を各1枚ずつ使用します。大学ごとの強さや優劣はありません。</li>
         <li><strong>配牌と進行：</strong>最初に各自<strong>10枚</strong>が配られます。順番に「1枚獲得 → 1枚捨てる」を<strong>設定した巡数（5〜12巡・既定8巡）</strong>行い、常に手牌10枚を保ちます。</li>
         <li><strong>ツモと拾得の制限：</strong>自分の番では「山札から1枚引く（ツモ）」か「直近1巡の間に<strong>他家が捨てた牌</strong>を河から1枚拾う」かを選べます。</li>
         <li><strong>拾得禁止ルール：</strong>①<strong>自分が捨てた牌（自捨）は永久に拾えません</strong>。②他家が捨てた牌も、<strong>次の自分の番を過ぎると（自分の次の番が1回巡った後は「流」）拾えなくなります</strong>。</li>
@@ -1211,9 +1212,9 @@
   <!-- 収録大学一覧モーダル -->
   <div id="univListModal" class="modal-backdrop hidden">
     <div class="modal-card sans">
-      <div class="modal-title">収 録 大 学 一 覧（全136校・北 → 南）</div>
+      <div id="univListModalTitle" class="modal-title">収 録 大 学 一 覧（全国版・全136校・北 → 南）</div>
       <div style="font-size: 0.78rem; color: #c5d6ce; margin-bottom: 10px; text-align: center;">
-        国立・公立・私立の3区分ごとに、北の地方から南の地方へ並べ、表示順に#1から連番を振っています。
+        国立・公立・私立の3区分ごとに、都道府県コード順（北→南）に並べ、表示順に#1から連番を振っています。
       </div>
       <div id="univListContent"></div>
       <div class="row" style="margin-top: 14px;">
@@ -1226,7 +1227,7 @@
     <div id="setupView" class="table-board">
       <div class="title-emblem">
         <h1>大 学 麻 雀</h1>
-        <div class="title-sub sans">全国実在136大学牌 ・ 1台ローカル＆複数端末オンライン対応</div>
+        <div id="titleSubText" class="title-sub sans">全国版（実在136大学牌） ・ 1台ローカル＆複数端末オンライン対応</div>
       </div>
 
       <div class="setup-box sans">
@@ -1267,7 +1268,14 @@
           <div class="sub-card">
             <div style="font-weight: 700; color: var(--gold-soft); margin-bottom: 8px; font-size: 0.9rem;">新しく部屋を作る</div>
             <div class="row" style="margin-bottom: 8px;">
-              <label for="onlineMaxPlayers" style="font-size: 0.85rem;">対局定員：</label>
+              <label for="onlineEdition" style="font-size: 0.85rem;">版：</label>
+              <select id="onlineEdition" onchange="onSetupEditionChange('online')">
+                <option value="national" selected>全国版</option>
+                <option value="west">西日本版</option>
+                <option value="east">東日本版</option>
+              </select>
+
+              <label for="onlineMaxPlayers" style="font-size: 0.85rem; margin-left: 6px;">対局定員：</label>
               <select id="onlineMaxPlayers">
                 <option value="2">2人</option>
                 <option value="3">3人</option>
@@ -1293,7 +1301,7 @@
               </select>
             </div>
             <div style="font-size: 0.74rem; color: #b8cfc5; margin-bottom: 8px;">
-              ※ プレイヤー（2〜4人）＋観戦者で1部屋あたり合計最大6名まで入室できます。巡数は5〜12巡（既定8巡）から選べます。
+              ※ プレイヤー（2〜4人）＋観戦者で1部屋あたり合計最大6名まで入室できます。版と巡数（5〜12巡・既定8巡）は部屋作成者（ホスト）が選択します。
             </div>
             <div class="row">
               <button class="mj-btn accent" style="width: 100%;" onclick="createOnlineRoom()">部屋を作成する</button>
@@ -1314,6 +1322,14 @@
               <div style="font-size: 0.75rem; color: #b8cfc5;">部屋コード</div>
               <div id="lobbyRoomCode" class="room-code-text">------</div>
               <div id="lobbyRuleSummary" style="font-size: 0.76rem; color: #fde68a; margin-top: 4px;"></div>
+              <div id="lobbyHostEditionRow" class="row hidden" style="justify-content: center; margin-top: 8px; gap: 6px;">
+                <label for="lobbyHostEditionSelect" style="font-size: 0.78rem; color: #e2eee8;">版変更（ホスト）：</label>
+                <select id="lobbyHostEditionSelect" style="min-height: 34px; padding: 4px 8px; font-size: 0.82rem;" onchange="changeLobbyEditionByHost()">
+                  <option value="national">全国版</option>
+                  <option value="west">西日本版</option>
+                  <option value="east">東日本版</option>
+                </select>
+              </div>
               <div class="row" style="justify-content: center; margin-top: 8px;">
                 <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="copyInviteUrl()">招待URLをコピー</button>
               </div>
@@ -1329,6 +1345,15 @@
 
         <div id="localPanel" class="hidden">
           <div class="setting-row">
+            <div class="row">
+              <label for="localEdition"><strong>版：</strong></label>
+              <select id="localEdition" onchange="onSetupEditionChange('local')">
+                <option value="national" selected>全国版</option>
+                <option value="west">西日本版</option>
+                <option value="east">東日本版</option>
+              </select>
+            </div>
+
             <div class="row">
               <label for="playerCount"><strong>対局人数：</strong></label>
               <select id="playerCount" onchange="renderPlayerInputs()">
@@ -1457,17 +1482,15 @@
     const DEFAULT_MAX_TURNS = 8;
     const MAX_TURNS_LIMIT = 12;
     const MOVE_COOLDOWN_MS = 110;
-    const LONG_NAME_THRESHOLD = 8;
+    const DEFAULT_EDITION = "national";
 
-    const REGION_ORDER = [
-      "北海道・東北",
-      "関東",
-      "甲信越・北陸",
-      "東海",
-      "関西",
-      "中国・四国",
-      "九州・沖縄"
-    ];
+    const UNIV_DATA = window.UniversityMahjongData || {};
+
+    const EDITION_LABELS = {
+      national: "全国版",
+      west: "西日本版",
+      east: "東日本版"
+    };
 
     const hasSupabaseConfig =
       SUPABASE_URL.startsWith("https://") &&
@@ -1479,146 +1502,85 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const UNIVERSITIES = [
-      { id: 1, name: "北海道大学", type: "国立", region: "北海道・東北", prefecture: "北海道", note: "" },
-      { id: 2, name: "東北大学", type: "国立", region: "北海道・東北", prefecture: "宮城県", note: "" },
-      { id: 3, name: "弘前大学", type: "国立", region: "北海道・東北", prefecture: "青森県", note: "" },
-      { id: 4, name: "岩手大学", type: "国立", region: "北海道・東北", prefecture: "岩手県", note: "" },
-      { id: 5, name: "秋田大学", type: "国立", region: "北海道・東北", prefecture: "秋田県", note: "" },
-      { id: 6, name: "山形大学", type: "国立", region: "北海道・東北", prefecture: "山形県", note: "" },
-      { id: 7, name: "福島大学", type: "国立", region: "北海道・東北", prefecture: "福島県", note: "" },
-      { id: 8, name: "筑波大学", type: "国立", region: "関東", prefecture: "茨城県", note: "" },
-      { id: 9, name: "千葉大学", type: "国立", region: "関東", prefecture: "千葉県", note: "" },
-      { id: 10, name: "東京大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 11, name: "東京科学大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 12, name: "東京外国語大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 13, name: "東京学芸大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 14, name: "一橋大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 15, name: "横浜国立大学", type: "国立", region: "関東", prefecture: "神奈川県", note: "" },
-      { id: 16, name: "新潟大学", type: "国立", region: "甲信越・北陸", prefecture: "新潟県", note: "" },
-      { id: 17, name: "金沢大学", type: "国立", region: "甲信越・北陸", prefecture: "石川県", note: "" },
-      { id: 18, name: "信州大学", type: "国立", region: "甲信越・北陸", prefecture: "長野県", note: "" },
-      { id: 19, name: "静岡大学", type: "国立", region: "東海", prefecture: "静岡県", note: "" },
-      { id: 20, name: "名古屋大学", type: "国立", region: "東海", prefecture: "愛知県", note: "" },
-      { id: 21, name: "名古屋工業大学", type: "国立", region: "東海", prefecture: "愛知県", note: "" },
-      { id: 22, name: "京都大学", type: "国立", region: "関西", prefecture: "京都府", note: "" },
-      { id: 23, name: "大阪大学", type: "国立", region: "関西", prefecture: "大阪府", note: "" },
-      { id: 24, name: "神戸大学", type: "国立", region: "関西", prefecture: "兵庫県", note: "" },
-      { id: 25, name: "岡山大学", type: "国立", region: "中国・四国", prefecture: "岡山県", note: "" },
-      { id: 26, name: "広島大学", type: "国立", region: "中国・四国", prefecture: "広島県", note: "" },
-      { id: 27, name: "徳島大学", type: "国立", region: "中国・四国", prefecture: "徳島県", note: "" },
-      { id: 28, name: "九州大学", type: "国立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
-      { id: 29, name: "熊本大学", type: "国立", region: "九州・沖縄", prefecture: "熊本県", note: "" },
-      { id: 30, name: "鹿児島大学", type: "国立", region: "九州・沖縄", prefecture: "鹿児島県", note: "" },
+    function normalizeEdition(edition) {
+      if (typeof UNIV_DATA.normalizeEdition === "function") {
+        return UNIV_DATA.normalizeEdition(edition);
+      }
+      if (edition === "west" || edition === "east" || edition === "national") {
+        return edition;
+      }
+      return DEFAULT_EDITION;
+    }
 
-      { id: 31, name: "札幌市立大学", type: "公立", region: "北海道・東北", prefecture: "北海道", note: "" },
-      { id: 32, name: "釧路公立大学", type: "公立", region: "北海道・東北", prefecture: "北海道", note: "" },
-      { id: 33, name: "青森公立大学", type: "公立", region: "北海道・東北", prefecture: "青森県", note: "" },
-      { id: 34, name: "岩手県立大学", type: "公立", region: "北海道・東北", prefecture: "岩手県", note: "" },
-      { id: 35, name: "宮城大学", type: "公立", region: "北海道・東北", prefecture: "宮城県", note: "" },
-      { id: 36, name: "秋田県立大学", type: "公立", region: "北海道・東北", prefecture: "秋田県", note: "" },
-      { id: 37, name: "国際教養大学", type: "公立", region: "北海道・東北", prefecture: "秋田県", note: "" },
-      { id: 38, name: "会津大学", type: "公立", region: "北海道・東北", prefecture: "福島県", note: "" },
-      { id: 39, name: "前橋工科大学", type: "公立", region: "関東", prefecture: "群馬県", note: "" },
-      { id: 40, name: "東京都立大学", type: "公立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 41, name: "横浜市立大学", type: "公立", region: "関東", prefecture: "神奈川県", note: "" },
-      { id: 42, name: "長野大学", type: "公立", region: "甲信越・北陸", prefecture: "長野県", note: "" },
-      { id: 43, name: "金沢美術工芸大学", type: "公立", region: "甲信越・北陸", prefecture: "石川県", note: "" },
-      { id: 44, name: "福井県立大学", type: "公立", region: "甲信越・北陸", prefecture: "福井県", note: "" },
-      { id: 45, name: "静岡県立大学", type: "公立", region: "東海", prefecture: "静岡県", note: "" },
-      { id: 46, name: "名古屋市立大学", type: "公立", region: "東海", prefecture: "愛知県", note: "" },
-      { id: 47, name: "滋賀県立大学", type: "公立", region: "関西", prefecture: "滋賀県", note: "" },
-      { id: 48, name: "京都府立大学", type: "公立", region: "関西", prefecture: "京都府", note: "" },
-      { id: 49, name: "大阪公立大学", type: "公立", region: "関西", prefecture: "大阪府", note: "" },
-      { id: 50, name: "神戸市外国語大学", type: "公立", region: "関西", prefecture: "兵庫県", note: "" },
-      { id: 51, name: "兵庫県立大学", type: "公立", region: "関西", prefecture: "兵庫県", note: "" },
-      { id: 52, name: "奈良県立大学", type: "公立", region: "関西", prefecture: "奈良県", note: "" },
-      { id: 53, name: "岡山県立大学", type: "公立", region: "中国・四国", prefecture: "岡山県", note: "" },
-      { id: 54, name: "広島市立大学", type: "公立", region: "中国・四国", prefecture: "広島県", note: "" },
-      { id: 55, name: "北九州市立大学", type: "公立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
+    function getEditionLabel(edition) {
+      const norm = normalizeEdition(edition);
+      if (UNIV_DATA.EDITION_META && UNIV_DATA.EDITION_META[norm] && UNIV_DATA.EDITION_META[norm].label) {
+        return UNIV_DATA.EDITION_META[norm].label;
+      }
+      return EDITION_LABELS[norm] || "全国版";
+    }
 
-      { id: 56, name: "早稲田大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 57, name: "慶應義塾大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 58, name: "明治大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 59, name: "青山学院大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 60, name: "立教大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 61, name: "中央大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 62, name: "法政大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 63, name: "学習院大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 64, name: "上智大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 65, name: "国際基督教大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 66, name: "東京理科大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 67, name: "日本大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 68, name: "東洋大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 69, name: "駒澤大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 70, name: "専修大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 71, name: "成蹊大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 72, name: "成城大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 73, name: "明治学院大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 74, name: "武蔵大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 75, name: "國學院大學", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 76, name: "津田塾大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 77, name: "日本女子大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 78, name: "東京女子大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 79, name: "昭和女子大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 80, name: "芝浦工業大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 81, name: "東京都市大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 82, name: "東京電機大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 83, name: "工学院大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 84, name: "順天堂大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-      { id: 85, name: "千葉工業大学", type: "私立", region: "関東", prefecture: "千葉県", note: "" },
-      { id: 86, name: "同志社大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
-      { id: 87, name: "立命館大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
-      { id: 88, name: "関西大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
-      { id: 89, name: "関西学院大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
-      { id: 90, name: "京都産業大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
-      { id: 91, name: "近畿大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
-      { id: 92, name: "甲南大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
-      { id: 93, name: "龍谷大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
-      { id: 94, name: "京都女子大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
-      { id: 95, name: "同志社女子大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
-      { id: 96, name: "武庫川女子大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
-      { id: 97, name: "神戸女学院大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
-      { id: 98, name: "大阪工業大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
-      { id: 99, name: "大阪芸術大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
-      { id: 100, name: "京都芸術大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
-      { id: 101, name: "関西外国語大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
-      { id: 102, name: "大阪経済大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
-      { id: 103, name: "神戸学院大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
-      { id: 104, name: "摂南大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
-      { id: 105, name: "追手門学院大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
-      { id: 106, name: "北海学園大学", type: "私立", region: "北海道・東北", prefecture: "北海道", note: "" },
-      { id: 107, name: "北星学園大学", type: "私立", region: "北海道・東北", prefecture: "北海道", note: "" },
-      { id: 108, name: "酪農学園大学", type: "私立", region: "北海道・東北", prefecture: "北海道", note: "" },
-      { id: 109, name: "北海道科学大学", type: "私立", region: "北海道・東北", prefecture: "北海道", note: "" },
-      { id: 110, name: "東北学院大学", type: "私立", region: "北海道・東北", prefecture: "宮城県", note: "" },
-      { id: 111, name: "東北福祉大学", type: "私立", region: "北海道・東北", prefecture: "宮城県", note: "" },
-      { id: 112, name: "東北工業大学", type: "私立", region: "北海道・東北", prefecture: "宮城県", note: "" },
-      { id: 113, name: "宮城学院女子大学", type: "私立", region: "北海道・東北", prefecture: "宮城県", note: "" },
-      { id: 114, name: "新潟医療福祉大学", type: "私立", region: "甲信越・北陸", prefecture: "新潟県", note: "" },
-      { id: 115, name: "金沢工業大学", type: "私立", region: "甲信越・北陸", prefecture: "石川県", note: "" },
-      { id: 116, name: "金沢星稜大学", type: "私立", region: "甲信越・北陸", prefecture: "石川県", note: "" },
-      { id: 117, name: "北陸大学", type: "私立", region: "甲信越・北陸", prefecture: "石川県", note: "" },
-      { id: 118, name: "別府大学", type: "私立", region: "九州・沖縄", prefecture: "大分県", note: "" },
-      { id: 119, name: "南山大学", type: "私立", region: "東海", prefecture: "愛知県", note: "" },
-      { id: 120, name: "名城大学", type: "私立", region: "東海", prefecture: "愛知県", note: "" },
-      { id: 121, name: "中京大学", type: "私立", region: "東海", prefecture: "愛知県", note: "" },
-      { id: 122, name: "愛知大学", type: "私立", region: "東海", prefecture: "愛知県", note: "" },
-      { id: 123, name: "愛知学院大学", type: "私立", region: "東海", prefecture: "愛知県", note: "" },
-      { id: 124, name: "岡山理科大学", type: "私立", region: "中国・四国", prefecture: "岡山県", note: "" },
-      { id: 125, name: "広島修道大学", type: "私立", region: "中国・四国", prefecture: "広島県", note: "" },
-      { id: 126, name: "広島経済大学", type: "私立", region: "中国・四国", prefecture: "広島県", note: "" },
-      { id: 127, name: "松山大学", type: "私立", region: "中国・四国", prefecture: "愛媛県", note: "" },
-      { id: 128, name: "四国学院大学", type: "私立", region: "中国・四国", prefecture: "香川県", note: "" },
-      { id: 129, name: "西南学院大学", type: "私立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
-      { id: 130, name: "福岡大学", type: "私立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
-      { id: 131, name: "久留米大学", type: "私立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
-      { id: 132, name: "九州産業大学", type: "私立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
-      { id: 133, name: "福岡工業大学", type: "私立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
-      { id: 134, name: "崇城大学", type: "私立", region: "九州・沖縄", prefecture: "熊本県", note: "" },
-      { id: 135, name: "熊本学園大学", type: "私立", region: "九州・沖縄", prefecture: "熊本県", note: "" },
-      { id: 136, name: "沖縄国際大学", type: "私立", region: "九州・沖縄", prefecture: "沖縄県", note: "" }
-    ];
+    function getUniversitiesByEdition(edition) {
+      const norm = normalizeEdition(edition);
+      if (typeof UNIV_DATA.getUniversitiesByEdition === "function") {
+        return UNIV_DATA.getUniversitiesByEdition(norm);
+      }
+      if (norm === "west" && Array.isArray(UNIV_DATA.WEST_UNIVERSITIES)) {
+        return UNIV_DATA.WEST_UNIVERSITIES;
+      }
+      if (norm === "east" && Array.isArray(UNIV_DATA.EAST_UNIVERSITIES)) {
+        return UNIV_DATA.EAST_UNIVERSITIES;
+      }
+      if (Array.isArray(UNIV_DATA.NATIONAL_UNIVERSITIES)) {
+        return UNIV_DATA.NATIONAL_UNIVERSITIES;
+      }
+      return [];
+    }
+
+    function getCurrentViewingEdition() {
+      const activeState = getActiveGameState();
+      if (activeState && activeState.edition) {
+        return normalizeEdition(activeState.edition);
+      }
+      if (currentMode === "online") {
+        if (onlineState.roomId || onlineState.edition) {
+          return normalizeEdition(onlineState.edition);
+        }
+        const sel = document.getElementById("onlineEdition");
+        return normalizeEdition(sel ? sel.value : DEFAULT_EDITION);
+      }
+      const localSel = document.getElementById("localEdition");
+      return normalizeEdition(localSel ? localSel.value : DEFAULT_EDITION);
+    }
+
+    function refreshEditionTextSummary() {
+      const edition = getCurrentViewingEdition();
+      const label = getEditionLabel(edition);
+      const list = getUniversitiesByEdition(edition);
+      const count = list.length || 136;
+
+      const titleSub = document.getElementById("titleSubText");
+      if (titleSub) {
+        titleSub.textContent = `${label}（実在${count}大学牌） ・ 1台ローカル＆複数端末オンライン対応`;
+      }
+      const ruleCount = document.getElementById("ruleDeckCountText");
+      if (ruleCount) {
+        ruleCount.textContent = String(count);
+      }
+    }
+
+    function onSetupEditionChange(source) {
+      const targetId = source === "online" ? "onlineEdition" : "localEdition";
+      const el = document.getElementById(targetId);
+      const norm = normalizeEdition(el ? el.value : DEFAULT_EDITION);
+      if (el && el.value !== norm) {
+        el.value = norm;
+      }
+      if (source === "online" && !onlineState.roomId) {
+        onlineState.edition = norm;
+      }
+      refreshEditionTextSummary();
+    }
 
     const WINDS = ["東", "南", "西", "北"];
     const INITIAL_HAND_SIZE = 10;
@@ -1640,6 +1602,7 @@
       roomCode: null,
       role: "player",
       isHost: false,
+      edition: DEFAULT_EDITION,
       maxTurns: DEFAULT_MAX_TURNS,
       members: [],
       gameState: null,
@@ -1648,8 +1611,27 @@
     };
 
     function splitLongUniversityName(name) {
+      if (typeof UNIV_DATA.splitLongUniversityName === "function") {
+        const res = UNIV_DATA.splitLongUniversityName(name);
+        if (Array.isArray(res) && res.length >= 2) {
+          return {
+            isSplit: true,
+            mainText: String(res[0] || ""),
+            bottomText: String(res[1] || "")
+          };
+        }
+        if (res && typeof res === "object" && "isSplit" in res) {
+          return {
+            isSplit: Boolean(res.isSplit),
+            mainText: String(res.mainText || ""),
+            bottomText: String(res.bottomText || "")
+          };
+        }
+      }
+
       const str = String(name || "");
-      if (str.length < LONG_NAME_THRESHOLD) {
+      const threshold = typeof UNIV_DATA.LONG_NAME_THRESHOLD === "number" ? UNIV_DATA.LONG_NAME_THRESHOLD : 7;
+      if (str.length < threshold) {
         return { isSplit: false, mainText: str, bottomText: "" };
       }
       if (str.endsWith("大学") && str.length > 2) {
@@ -1831,6 +1813,7 @@
     }
 
     function openRulesModal() {
+      refreshEditionTextSummary();
       document.getElementById("rulesModal").classList.remove("hidden");
     }
 
@@ -1846,23 +1829,40 @@
       document.getElementById("yakuExamplesModal").classList.add("hidden");
     }
 
-    function getRegionSortRank(region) {
-      const idx = REGION_ORDER.indexOf(region);
-      return idx === -1 ? REGION_ORDER.length : idx;
+    function getPrefectureSortRank(prefecture) {
+      const order = Array.isArray(UNIV_DATA.PREFECTURE_ORDER) ? UNIV_DATA.PREFECTURE_ORDER : [];
+      const idx = order.indexOf(prefecture);
+      return idx === -1 ? order.length : idx;
     }
 
-    function getSortedUniversitiesWithDisplayNumbers() {
+    function getSortedUniversitiesWithDisplayNumbers(edition = DEFAULT_EDITION) {
+      const normEdition = normalizeEdition(edition);
+      const sourceList = getUniversitiesByEdition(normEdition);
       const types = ["国立", "公立", "私立"];
       let displaySeq = 1;
 
+      if (typeof UNIV_DATA.getSortedUniversitiesByType === "function") {
+        const grouped = UNIV_DATA.getSortedUniversitiesByType(normEdition);
+        if (grouped && typeof grouped === "object") {
+          return types.map((typeName) => {
+            const rawList = Array.isArray(grouped[typeName]) ? grouped[typeName] : [];
+            const list = rawList.map((u) => ({
+              ...u,
+              displayNumber: typeof u.displayNumber === "number" ? u.displayNumber : displaySeq++
+            }));
+            return { typeName, list };
+          });
+        }
+      }
+
       return types.map((typeName) => {
-        const sortedList = UNIVERSITIES
+        const sortedList = sourceList
           .filter((u) => u.type === typeName)
           .slice()
           .sort((a, b) => {
-            const rDiff = getRegionSortRank(a.region) - getRegionSortRank(b.region);
-            if (rDiff !== 0) return rDiff;
-            return a.id - b.id;
+            const pDiff = getPrefectureSortRank(a.prefecture) - getPrefectureSortRank(b.prefecture);
+            if (pDiff !== 0) return pDiff;
+            return (a.id || 0) - (b.id || 0);
           })
           .map((u) => ({
             ...u,
@@ -1877,8 +1877,17 @@
     }
 
     function renderUnivListModalContent() {
+      const edition = getCurrentViewingEdition();
+      const label = getEditionLabel(edition);
+      const totalCount = getUniversitiesByEdition(edition).length || 136;
+
+      const titleEl = document.getElementById("univListModalTitle");
+      if (titleEl) {
+        titleEl.textContent = `収 録 大 学 一 覧（${label}・全${totalCount}校・北 → 南）`;
+      }
+
       const container = document.getElementById("univListContent");
-      const sections = getSortedUniversitiesWithDisplayNumbers();
+      const sections = getSortedUniversitiesWithDisplayNumbers(edition);
 
       container.innerHTML = sections.map(({ typeName, list }) => {
         const tilesHtml = list.map((u) => `
@@ -1918,6 +1927,7 @@
       document.getElementById("tabLocal").classList.toggle("active", mode === "local");
       document.getElementById("onlinePanel").classList.toggle("hidden", mode !== "online");
       document.getElementById("localPanel").classList.toggle("hidden", mode !== "local");
+      refreshEditionTextSummary();
     }
 
     function renderPlayerInputs() {
@@ -1951,9 +1961,11 @@
       return "ink-private";
     }
 
-    function createInitialGameState(playersMeta, allowEarlyStop, maxTurns = DEFAULT_MAX_TURNS) {
+    function createInitialGameState(playersMeta, allowEarlyStop, maxTurns = DEFAULT_MAX_TURNS, edition = DEFAULT_EDITION) {
       const normalizedTurns = normalizeTurns(maxTurns);
-      const deck = shuffleArray(UNIVERSITIES);
+      const normEdition = normalizeEdition(edition);
+      const sourceUniversities = getUniversitiesByEdition(normEdition);
+      const deck = shuffleArray(sourceUniversities);
       const players = playersMeta.map((p, idx) => ({
         id: p.id,
         name: p.name,
@@ -1968,6 +1980,8 @@
       }));
 
       return {
+        edition: normEdition,
+        totalTilesCount: sourceUniversities.length,
         players,
         deck,
         discards: [],
@@ -2116,6 +2130,7 @@
       const count = Number(document.getElementById("playerCount").value);
       const maxTurns = normalizeTurns(document.getElementById("localMaxTurns").value);
       const allowEarlyStop = document.getElementById("allowEarlyStop").value === "true";
+      const edition = normalizeEdition(document.getElementById("localEdition").value);
       const playersMeta = [];
 
       for (let i = 0; i < count; i++) {
@@ -2126,7 +2141,7 @@
         });
       }
 
-      localState = createInitialGameState(playersMeta, allowEarlyStop, maxTurns);
+      localState = createInitialGameState(playersMeta, allowEarlyStop, maxTurns, edition);
       selectedHandIndex = null;
       selectedFinishedHandIndex = null;
       localArrangeHandRevealed = false;
@@ -2142,6 +2157,7 @@
       document.getElementById("setupView").classList.remove("hidden");
       document.getElementById("gameView").classList.add("hidden");
       document.getElementById("finishedView").classList.add("hidden");
+      refreshEditionTextSummary();
     }
 
     function showGameView() {
@@ -2162,6 +2178,7 @@
       onlineState.roomId = null;
       onlineState.roomCode = null;
       onlineState.isHost = false;
+      onlineState.edition = DEFAULT_EDITION;
       onlineState.maxTurns = DEFAULT_MAX_TURNS;
       onlineState.members = [];
       onlineState.gameState = null;
@@ -2504,6 +2521,8 @@
       const state = getActiveGameState();
       if (!state) return;
 
+      refreshEditionTextSummary();
+
       if (isFinalPhase(state.phase)) {
         showFinishedView();
         renderFinalHands(state);
@@ -2578,7 +2597,10 @@
       const maxTurns = getStateMaxTurns(state);
       const maxTurnsTaken = Math.max(0, ...state.players.map((p) => p.turnsTaken));
       const displayRound = Math.min(maxTurns, maxTurnsTaken + 1);
-      const usedTilesCount = UNIVERSITIES.length - state.deck.length;
+      const edition = normalizeEdition(state.edition);
+      const editionLabel = getEditionLabel(edition);
+      const totalTiles = Number(state.totalTilesCount) || getUniversitiesByEdition(edition).length || 136;
+      const usedTilesCount = Math.max(0, totalTiles - state.deck.length);
       const spectator = isCurrentUserSpectator();
 
       const { selfIdx, shimochaIdx, toimenIdx, kamichaIdx } = getRelativeSeatsMapping(state);
@@ -2591,7 +2613,7 @@
 
       const roomTitle = currentMode === "online"
         ? (spectator ? `部屋 ${onlineState.roomCode || ""}（観戦）` : `部屋 ${onlineState.roomCode || ""}`)
-        : "大学一局（回し打ち）";
+        : `大学一局（回し打ち）`;
 
       const topSeatHtml = renderSeatCardHtml(state, toimenIdx, "対面", "対面（空席）");
       const leftSeatHtml = renderSeatCardHtml(state, kamichaIdx, "上家", "上家（空席）");
@@ -2614,9 +2636,9 @@
             <div class="compass-mid-line">
               <div class="compass-arrow ${isKamichaTurn ? "lit" : ""}">◀</div>
               <div class="compass-center-box">
-                <div class="round-title">${escapeHtml(roomTitle)}</div>
+                <div class="round-title">${escapeHtml(roomTitle)}・${escapeHtml(editionLabel)}</div>
                 <div class="remain-tiles"><strong>${displayRound}/${maxTurns}巡</strong> ・ 残<strong>${state.deck.length}</strong>枚</div>
-                <div class="compass-sub-stats">登場 ${usedTilesCount} / 136</div>
+                <div class="compass-sub-stats">登場 ${usedTilesCount} / ${totalTiles}</div>
               </div>
               <div class="compass-arrow ${isShimochaTurn ? "lit" : ""}">▶</div>
             </div>
@@ -3019,6 +3041,7 @@
 
       const name = document.getElementById("onlinePlayerName").value.trim() || "対局者";
       const role = document.getElementById("onlineRoleSelect").value === "spectator" ? "spectator" : "player";
+      const edition = normalizeEdition(document.getElementById("onlineEdition").value);
       const maxPlayers = Number(document.getElementById("onlineMaxPlayers").value);
       const maxTurns = normalizeTurns(document.getElementById("onlineMaxTurns").value);
       const allowEarlyStop = document.getElementById("onlineAllowEarlyStop").value === "true";
@@ -3032,6 +3055,8 @@
       };
 
       const initialGameState = {
+        edition,
+        totalTilesCount: getUniversitiesByEdition(edition).length || 136,
         maxTurns,
         allowEarlyStop
       };
@@ -3058,10 +3083,57 @@
       onlineState.roomCode = data.room_code;
       onlineState.role = role;
       onlineState.isHost = true;
+      onlineState.edition = edition;
       onlineState.maxTurns = maxTurns;
       setOnlineStatus("");
       applyRoomRow(data);
       startOnlinePolling();
+    }
+
+    async function changeLobbyEditionByHost() {
+      if (!onlineState.roomId || !onlineState.isHost || !hasSupabaseConfig || !sbClient) return;
+      const selectEl = document.getElementById("lobbyHostEditionSelect");
+      const nextEdition = normalizeEdition(selectEl ? selectEl.value : DEFAULT_EDITION);
+
+      const { data: room, error: fetchErr } = await sbClient
+        .from("rooms")
+        .select("*")
+        .eq("id", onlineState.roomId)
+        .single();
+
+      if (fetchErr || !room) {
+        setOnlineStatus("部屋情報の取得に失敗しました。");
+        return;
+      }
+
+      if (room.status === "playing" || room.status === "finished") {
+        setOnlineStatus("対局開始後は版を変更できません。");
+        return;
+      }
+
+      const nextGameState = {
+        ...(room.game_state && typeof room.game_state === "object" ? room.game_state : {}),
+        edition: nextEdition,
+        totalTilesCount: getUniversitiesByEdition(nextEdition).length || 136,
+        maxTurns: normalizeTurns((room.game_state && room.game_state.maxTurns) || onlineState.maxTurns || DEFAULT_MAX_TURNS),
+        allowEarlyStop: Boolean(room.allow_early_stop)
+      };
+
+      const { data: updated, error: updateErr } = await sbClient
+        .from("rooms")
+        .update({ game_state: nextGameState })
+        .eq("id", room.id)
+        .select()
+        .single();
+
+      if (updateErr) {
+        setOnlineStatus(`版の更新に失敗しました：${updateErr.message}`);
+        return;
+      }
+
+      onlineState.edition = nextEdition;
+      setOnlineStatus(`版を「${getEditionLabel(nextEdition)}」に変更しました。`);
+      applyRoomRow(updated);
     }
 
     async function joinOnlineRoomByInput() {
@@ -3170,6 +3242,11 @@
         .single();
 
       const allowEarlyStop = room ? Boolean(room.allow_early_stop) : true;
+      const roomEdition = normalizeEdition(
+        (room && room.game_state && room.game_state.edition) ||
+        onlineState.edition ||
+        DEFAULT_EDITION
+      );
       const roomMaxTurns = normalizeTurns(
         (room && room.game_state && room.game_state.maxTurns) ||
         onlineState.maxTurns ||
@@ -3179,7 +3256,8 @@
       const gameState = createInitialGameState(
         players.map((p) => ({ id: p.clientId, name: p.name })),
         allowEarlyStop,
-        roomMaxTurns
+        roomMaxTurns,
+        roomEdition
       );
 
       const { data: updated, error } = await sbClient
@@ -3230,6 +3308,13 @@
         onlineState.gameState = room.game_state || null;
       }
 
+      const resolvedEdition = normalizeEdition(
+        (room.game_state && room.game_state.edition) ||
+        onlineState.edition ||
+        DEFAULT_EDITION
+      );
+      onlineState.edition = resolvedEdition;
+
       const resolvedMaxTurns = normalizeTurns(
         (room.game_state && room.game_state.maxTurns) ||
         onlineState.maxTurns ||
@@ -3246,13 +3331,22 @@
       document.getElementById("lobbyBox").classList.remove("hidden");
       document.getElementById("lobbyRoomCode").textContent = room.room_code || "------";
 
+      const hostEditionRow = document.getElementById("lobbyHostEditionRow");
+      const hostEditionSelect = document.getElementById("lobbyHostEditionSelect");
+      if (hostEditionRow && hostEditionSelect) {
+        const canHostChangeEdition = onlineState.isHost && room.status === "waiting";
+        hostEditionRow.classList.toggle("hidden", !canHostChangeEdition);
+        hostEditionSelect.value = resolvedEdition;
+      }
+
       const players = onlineState.members.filter((m) => m.role !== "spectator");
       const spectators = onlineState.members.filter((m) => m.role === "spectator");
       const maxPlayers = Number(room.max_players) || 4;
       const stopLabel = room.allow_early_stop ? "あり" : "なし";
+      const editionLabel = getEditionLabel(resolvedEdition);
 
       document.getElementById("lobbyRuleSummary").textContent =
-        `対局定員：${maxPlayers}人（現在${players.length}人）／ 観戦者：${spectators.length}人（全体最大${MAX_ROOM_MEMBERS}名）／ 巡数：${resolvedMaxTurns}巡 ／ 途中打ち止め：${stopLabel}`;
+        `版：${editionLabel} ／ 対局定員：${maxPlayers}人（現在${players.length}人）／ 観戦者：${spectators.length}人（全体最大${MAX_ROOM_MEMBERS}名）／ 巡数：${resolvedMaxTurns}巡 ／ 途中打ち止め：${stopLabel}`;
 
       const memberLines = onlineState.members.map((m, idx) => {
         const tag = m.role === "spectator" ? "【観戦者】" : `【${WINDS[idx] || "対局"}】`;
@@ -3266,6 +3360,8 @@
       startBtn.textContent = players.length < 2
         ? `対局開始（プレイヤーあと${2 - players.length}人必要）`
         : `対局開始（プレイヤー${players.length}人・観戦${spectators.length}人）`;
+
+      refreshEditionTextSummary();
 
       if ((room.status === "playing" || room.status === "finished") && onlineState.gameState) {
         currentMode = "online";
@@ -3310,6 +3406,7 @@
     (function init() {
       renderPlayerInputs();
       updateLocalEarlyStopLabel();
+      refreshEditionTextSummary();
       renderUnivListModalContent();
       const params = new URLSearchParams(window.location.search);
       const roomParam = params.get("room");
