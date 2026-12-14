@@ -1,1807 +1,3322 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>大学麻雀 — オンライン＆1台回し打ち</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700;900&display=swap" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./universities.js"></script>
-<style>
-  :root {
-    --bg-wood-dark: #1f120b;
-    --bg-wood-mid: #3a2114;
-    --bg-wood-light: #59331e;
-    --felt-green: #145339;
-    --felt-green-deep: #0c3826;
-    --felt-highlight: #1d6e4c;
-    --ivory-top: #fffdf7;
-    --ivory-mid: #f7efe0;
-    --ivory-bot: #e6d7be;
-    --ivory-edge: #cbb694;
-    --gold: #e5be6b;
-    --gold-bright: #ffe08a;
-    --ink: #1b1714;
-    --ink-soft: #564d44;
-    --nat-red: #b8292f;
-    --pub-blue: #1f5fa8;
-    --pri-amber: #9e5b13;
-    --danger: #c62828;
-    --ok: #1e7e46;
-    --panel-bg: rgba(16, 12, 10, 0.78);
-    --panel-border: rgba(229, 190, 107, 0.35);
-    --shadow-hard: 0 10px 26px rgba(0, 0, 0, 0.48);
-  }
-
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    min-height: 100dvh;
-    font-family: "Noto Sans JP", sans-serif;
-    color: #f8f3e6;
-    background:
-      radial-gradient(circle at 50% 25%, rgba(255, 224, 138, 0.08), transparent 55%),
-      repeating-linear-gradient(
-        90deg,
-        var(--bg-wood-dark) 0px,
-        var(--bg-wood-mid) 18px,
-        var(--bg-wood-light) 36px,
-        var(--bg-wood-mid) 54px
-      );
-    overflow-x: hidden;
-  }
-
-  .app-shell {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 12px 14px 40px;
-  }
-
-  /* トップバー */
-  .top-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: var(--panel-bg);
-    border: 1px solid var(--panel-border);
-    border-radius: 14px;
-    padding: 10px 14px;
-    box-shadow: var(--shadow-hard);
-    backdrop-filter: blur(8px);
-    margin-bottom: 14px;
-  }
-
-  .brand-group {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .brand-title {
-    font-family: "Noto Serif JP", serif;
-    font-size: 1.25rem;
-    font-weight: 900;
-    letter-spacing: 0.06em;
-    color: var(--gold-bright);
-    margin: 0;
-  }
-
-  .edition-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    background: rgba(229, 190, 107, 0.16);
-    border: 1px solid rgba(229, 190, 107, 0.5);
-    color: var(--gold-bright);
-  }
-
-  .top-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  button {
-    font-family: inherit;
-    font-weight: 700;
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: transform 0.08s ease, filter 0.15s ease, opacity 0.15s ease;
-  }
-
-  button:active:not(:disabled) {
-    transform: translateY(1px);
-  }
-
-  button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  .btn-gold {
-    background: linear-gradient(180deg, #f3d283 0%, #cfa045 100%);
-    color: #1b1208;
-    padding: 8px 14px;
-    font-size: 0.86rem;
-    box-shadow: 0 3px 0 #7a5818;
-  }
-
-  .btn-surface {
-    background: rgba(255, 253, 247, 0.12);
-    color: #fffdf7;
-    border: 1px solid rgba(255, 253, 247, 0.24);
-    padding: 8px 12px;
-    font-size: 0.84rem;
-  }
-
-  .btn-surface.active {
-    background: rgba(229, 190, 107, 0.28);
-    border-color: var(--gold-bright);
-    color: var(--gold-bright);
-  }
-
-  .btn-green {
-    background: linear-gradient(180deg, #2d9a67 0%, #196b45 100%);
-    color: #ffffff;
-    padding: 9px 16px;
-    font-size: 0.88rem;
-    box-shadow: 0 3px 0 #0d3d27;
-  }
-
-  .btn-danger {
-    background: linear-gradient(180deg, #df4545 0%, #9e1f1f 100%);
-    color: #ffffff;
-    padding: 8px 14px;
-    font-size: 0.85rem;
-    box-shadow: 0 3px 0 #5b1010;
-  }
-
-  /* カード・パネル */
-  .panel {
-    background: var(--panel-bg);
-    border: 1px solid var(--panel-border);
-    border-radius: 16px;
-    padding: 16px;
-    box-shadow: var(--shadow-hard);
-    backdrop-filter: blur(8px);
-    margin-bottom: 14px;
-  }
-
-  .panel-title {
-    font-family: "Noto Serif JP", serif;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--gold-bright);
-    margin: 0 0 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .hint-text {
-    font-size: 0.82rem;
-    color: #e4dac5;
-    line-height: 1.55;
-    margin: 0;
-  }
-
-  /* 版（全国・西日本・東日本）セレクタ */
-  .edition-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 10px;
-  }
-
-  @media (max-width: 680px) {
-    .edition-grid {
-      grid-template-columns: 1fr;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>大学麻雀</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --felt-dark: #061c14;
+      --felt-main: #0d3527;
+      --felt-light: #154c39;
+      --wood-frame: #361f11;
+      --gold: #d4af37;
+      --gold-soft: #f5e6b3;
+      --ivory-top: #fffdf7;
+      --ivory-mid: #f6efe0;
+      --ivory-bot: #e3d7be;
+      --ivory-edge: #c7b898;
+      --ivory-side: #d6cab0;
+      --bamboo-top: #268255;
+      --bamboo-mid: #165938;
+      --bamboo-bot: #0b331f;
+      --ink: #141916;
+      --ink-national: #131c2e;
+      --ink-public: #115238;
+      --ink-private: #9e1b1b;
     }
-  }
 
-  .edition-card {
-    text-align: left;
-    padding: 12px 14px;
-    border-radius: 12px;
-    background: rgba(255, 253, 247, 0.06);
-    border: 1.5px solid rgba(255, 253, 247, 0.18);
-    color: #fffdf7;
-  }
-
-  .edition-card.selected {
-    background: rgba(229, 190, 107, 0.2);
-    border-color: var(--gold-bright);
-    box-shadow: 0 0 0 1px rgba(255, 224, 138, 0.35);
-  }
-
-  .edition-card-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.96rem;
-    font-weight: 900;
-    color: var(--gold-bright);
-    margin-bottom: 4px;
-  }
-
-  .edition-card-sub {
-    font-size: 0.76rem;
-    color: #e9dec8;
-    line-height: 1.4;
-  }
-
-  /* ロビー2カラム */
-  .lobby-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  @media (max-width: 820px) {
-    .lobby-grid {
-      grid-template-columns: 1fr;
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
-  }
 
-  .field-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    margin-top: 10px;
-  }
+    body {
+      margin: 0;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+      background:
+        radial-gradient(circle at 50% 30%, var(--felt-light) 0%, var(--felt-main) 55%, var(--felt-dark) 100%);
+      color: #f5f2e9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px;
+    }
 
-  input[type="text"], select {
-    background: rgba(255, 253, 247, 0.94);
-    color: var(--ink);
-    border: 1px solid var(--ivory-edge);
-    border-radius: 9px;
-    padding: 8px 11px;
-    font-family: inherit;
-    font-size: 0.88rem;
-    font-weight: 600;
-  }
+    .sans {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    }
 
-  input[type="text"] {
-    flex: 1 1 160px;
-    min-width: 120px;
-  }
+    .app {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
 
-  .player-chip-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 10px;
-  }
+    /* 雀卓のラシャと木枠 */
+    .table-board {
+      border: 6px solid var(--wood-frame);
+      outline: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 10px;
+      background:
+        radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0) 0 0 / 6px 6px,
+        radial-gradient(circle at 50% 40%, rgba(23, 82, 61, 0.92), rgba(7, 29, 21, 0.99));
+      box-shadow:
+        inset 0 0 36px rgba(0, 0, 0, 0.78),
+        inset 0 0 0 1px rgba(212, 175, 55, 0.25),
+        0 12px 28px rgba(0, 0, 0, 0.6);
+    }
 
-  .player-chip {
-    background: rgba(255, 253, 247, 0.1);
-    border: 1px solid rgba(229, 190, 107, 0.35);
-    border-radius: 999px;
-    padding: 5px 12px;
-    font-size: 0.82rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
+    .title-emblem {
+      text-align: center;
+      padding: 12px 8px 16px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+      margin-bottom: 12px;
+    }
 
-  .player-chip button {
-    background: transparent;
-    color: #ff9c9c;
-    padding: 0 2px;
-    font-size: 0.9rem;
-  }
+    .title-emblem h1 {
+      margin: 0;
+      font-size: 1.9rem;
+      letter-spacing: 0.2em;
+      color: var(--gold-soft);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
 
-  /* 雀卓 */
-  .table-felt {
-    background:
-      radial-gradient(circle at 50% 42%, var(--felt-highlight) 0%, var(--felt-green) 58%, var(--felt-green-deep) 100%);
-    border: 5px solid #2b180e;
-    outline: 2px solid rgba(229, 190, 107, 0.45);
-    border-radius: 22px;
-    padding: 16px;
-    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45), var(--shadow-hard);
-  }
+    .title-sub {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: #c5d6ce;
+      letter-spacing: 0.08em;
+    }
 
-  .table-hud {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: rgba(8, 34, 23, 0.72);
-    border: 1px solid rgba(229, 190, 107, 0.32);
-    border-radius: 12px;
-    padding: 10px 14px;
-    margin-bottom: 14px;
-  }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
 
-  .hud-stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    font-size: 0.85rem;
-    font-weight: 700;
-  }
+    .mode-tab {
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: rgba(6, 22, 16, 0.65);
+      color: #c8dcd3;
+      min-height: 44px;
+    }
 
-  .hud-turn {
-    color: var(--gold-bright);
-    font-weight: 900;
-    font-size: 0.95rem;
-  }
+    .mode-tab.active {
+      background: linear-gradient(180deg, #277553 0%, #154933 100%);
+      color: var(--gold-soft);
+      border-color: var(--gold);
+      box-shadow: 0 2px 8px rgba(212, 175, 55, 0.25);
+    }
 
-  /* プレイヤー席一覧 */
-  .seats-strip {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 10px;
-    margin-bottom: 14px;
-  }
+    .setup-box {
+      background: rgba(8, 28, 21, 0.65);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+    }
 
-  .seat-box {
-    background: rgba(8, 34, 23, 0.68);
-    border: 1.5px solid rgba(255, 253, 247, 0.2);
-    border-radius: 12px;
-    padding: 10px 12px;
-  }
+    .sub-card {
+      background: rgba(5, 19, 14, 0.68);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
 
-  .seat-box.active-turn {
-    border-color: var(--gold-bright);
-    box-shadow: 0 0 14px rgba(255, 224, 138, 0.28);
-    background: rgba(18, 66, 45, 0.85);
-  }
+    .room-code-box {
+      background: #081d15;
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      margin: 10px 0;
+    }
 
-  .seat-name {
-    font-weight: 900;
-    font-size: 0.9rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-  }
+    .room-code-text {
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: 0.25em;
+      color: var(--gold-soft);
+    }
 
-  .seat-score {
-    color: var(--gold-bright);
-    font-size: 0.84rem;
-    margin-top: 3px;
-  }
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    }
 
-  .seat-meta {
-    font-size: 0.75rem;
-    color: #d7efe2;
-    margin-top: 2px;
-  }
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
 
-  /* 河（捨て牌・流・拾可） */
-  .river-box {
-    background: rgba(7, 29, 19, 0.65);
-    border: 1px dashed rgba(229, 190, 107, 0.35);
-    border-radius: 12px;
-    padding: 10px 12px;
-    margin-bottom: 14px;
-  }
+    .player-setup-item {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
 
-  .river-header {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--gold);
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+    .wind-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #fffdf7 0%, #e5dcc6 100%);
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 0.95rem;
+      border: 1px solid var(--gold);
+      box-shadow: 0 2px 0 #165938;
+      flex-shrink: 0;
+    }
 
-  .river-tiles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    min-height: 76px;
-    align-items: center;
-  }
+    input[type="text"], select {
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.95rem;
+      background: var(--ivory-top);
+      color: var(--ink);
+      min-height: 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    }
 
-  /* 麻雀牌（立体象牙＋縦書き／2列縦書き＋家紋バッジ＋1000点棒） */
-  .tile-card {
-    position: relative;
-    width: 68px;
-    height: 94px;
-    border-radius: 8px;
-    background: linear-gradient(180deg, var(--ivory-top) 0%, var(--ivory-mid) 58%, var(--ivory-bot) 100%);
-    border: 1px solid var(--ivory-edge);
-    box-shadow:
-      0 4px 0 #b39b74,
-      0 7px 12px rgba(0, 0, 0, 0.42);
-    color: var(--ink);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 4px 5px 5px;
-    user-select: none;
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
-  }
+    button.mj-btn {
+      border: 1px solid var(--gold);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(180deg, #277553 0%, #164c35 100%);
+      color: var(--gold-soft);
+      min-height: 40px;
+      box-shadow: 0 3px 0 #0b291c;
+      transition: transform 0.08s ease;
+    }
 
-  .tile-card.selectable {
-    cursor: pointer;
-  }
+    button.mj-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0b291c;
+    }
 
-  .tile-card.selectable:hover {
-    transform: translateY(-4px);
-  }
+    button.mj-btn.accent {
+      background: linear-gradient(180deg, #d99b26 0%, #a66f0c 100%);
+      color: #fffdf7;
+      border-color: #ffe49e;
+      box-shadow: 0 3px 0 #5e3d04;
+    }
 
-  .tile-card.selected {
-    transform: translateY(-8px);
-    outline: 2.5px solid var(--gold-bright);
-    box-shadow:
-      0 6px 0 #b39b74,
-      0 12px 18px rgba(255, 224, 138, 0.35);
-  }
+    button.mj-btn.pick {
+      background: linear-gradient(180deg, #2b6cb0 0%, #1a4373 100%);
+      color: #fff;
+      border-color: #90cdf4;
+      box-shadow: 0 3px 0 #0f2947;
+    }
 
-  .tile-card.face-down {
-    background: linear-gradient(165deg, #277854 0%, #154b33 60%, #0e3524 100%);
-    border-color: #6bc49a;
-    box-shadow:
-      0 4px 0 #0a2619,
-      0 7px 12px rgba(0, 0, 0, 0.45);
-    justify-content: center;
-    align-items: center;
-  }
+    button.mj-btn.danger {
+      background: linear-gradient(180deg, #b83232 0%, #7d1b1b 100%);
+      color: #fff;
+      border-color: #f2a2a2;
+      box-shadow: 0 3px 0 #470c0c;
+    }
 
-  .tile-card.river-tile {
-    width: 60px;
-    height: 82px;
-    padding: 3px 4px;
-  }
+    button.mj-btn.reach {
+      background: linear-gradient(180deg, #c05621 0%, #82271b 100%);
+      color: #fefcbf;
+      border-color: #f6e05e;
+      box-shadow: 0 3px 0 #4a150e;
+    }
 
-  .tile-top-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2px;
-    height: 16px;
-  }
+    button.mj-btn.stop {
+      background: linear-gradient(180deg, #4a5568 0%, #2d3748 100%);
+      color: #edf2f7;
+      border-color: #cbd5e0;
+      box-shadow: 0 3px 0 #1a202c;
+    }
 
-  .kamon-badge {
-    font-size: 0.64rem;
-    font-weight: 900;
-    line-height: 1;
-    padding: 2px 4px;
-    border-radius: 4px;
-    color: #fff;
-  }
+    button.mj-btn.ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e4ece8;
+      border-color: rgba(255, 255, 255, 0.3);
+      box-shadow: none;
+    }
 
-  .kamon-国立 { background: var(--nat-red); }
-  .kamon-公立 { background: var(--pub-blue); }
-  .kamon-私立 { background: var(--pri-amber); }
+    button.mj-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
 
-  .river-tag {
-    font-size: 0.62rem;
-    font-weight: 900;
-    padding: 1px 4px;
-    border-radius: 4px;
-    background: rgba(27, 23, 20, 0.12);
-    color: var(--ink);
-  }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 12, 9, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
 
-  .river-tag.pickable {
-    background: #1e7e46;
-    color: #fff;
-  }
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #133b2d 0%, #0b241b 100%);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 18px 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+      color: #f5f2e9;
+    }
 
-  .river-tag.flow {
-    background: #6b7280;
-    color: #fff;
-  }
+    .confirm-modal-card { max-width: 420px; }
 
-  .tile-body {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    padding: 1px 0;
-  }
+    .confirm-message {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: #edf5f1;
+      text-align: center;
+      margin: 6px 0 16px;
+    }
 
-  /* 1列縦書き */
-  .v-single {
-    writing-mode: vertical-rl;
-    text-orientation: upright;
-    font-family: "Noto Serif JP", serif;
-    font-weight: 900;
-    font-size: 0.84rem;
-    line-height: 1.08;
-    letter-spacing: 0.02em;
-    max-height: 66px;
-  }
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
 
-  .river-tile .v-single {
-    font-size: 0.74rem;
-    max-height: 54px;
-  }
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--gold-soft);
+      text-align: center;
+      letter-spacing: 0.12em;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+      margin-bottom: 12px;
+    }
 
-  /* 7文字以上：右列 → 左列の2列縦書き（末尾「大学」を左列下端に揃える） */
-  .v-two-col {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: stretch;
-    justify-content: center;
-    gap: 2px;
-    height: 100%;
-    max-height: 68px;
-  }
+    .rule-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #e6efe9;
+    }
 
-  .river-tile .v-two-col {
-    max-height: 56px;
-    gap: 1px;
-  }
+    .rule-list strong { color: var(--gold-soft); }
 
-  .v-col-right, .v-col-left {
-    writing-mode: vertical-rl;
-    text-orientation: upright;
-    font-family: "Noto Serif JP", serif;
-    font-weight: 900;
-    font-size: 0.68rem;
-    line-height: 1.02;
-    letter-spacing: -0.02em;
-  }
+    .yaku-example-card {
+      background: rgba(5, 19, 14, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
 
-  .v-col-left {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-  }
+    .yaku-example-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--gold-soft);
+      margin-bottom: 6px;
+    }
 
-  .river-tile .v-col-right,
-  .river-tile .v-col-left {
-    font-size: 0.6rem;
-  }
+    .yaku-example-combo {
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #edf5f1;
+    }
 
-  /* 1000点棒アクセント */
-  .tenbo-bar {
-    height: 4px;
-    width: 78%;
-    margin: 0 auto;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #fff 36%, #c62828 36%, #c62828 64%, #fff 64%);
-    border: 0.5px solid rgba(27, 23, 20, 0.25);
-  }
+    .univ-section {
+      background: rgba(5, 19, 14, 0.65);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
 
-  /* 手牌エリア */
-  .hand-section {
-    background: rgba(8, 34, 23, 0.75);
-    border: 1px solid rgba(229, 190, 107, 0.35);
-    border-radius: 14px;
-    padding: 12px;
-  }
+    .univ-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+    }
 
-  .hand-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
+    .univ-section-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--gold-soft);
+      letter-spacing: 0.08em;
+    }
 
-  .hand-tiles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: flex-end;
-    min-height: 102px;
-  }
+    .univ-section-count {
+      font-size: 0.75rem;
+      color: #c5d6ce;
+    }
 
-  /* モーダル */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.72);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 14px;
-    z-index: 50;
-  }
+    .univ-tile-rack {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
 
-  .modal-backdrop.open {
-    display: flex;
-  }
+    @media (min-width: 520px) {
+      .univ-tile-rack {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
 
-  .modal-card {
-    width: 100%;
-    max-width: 760px;
-    max-height: 86dvh;
-    overflow-y: auto;
-    background: #1e1611;
-    border: 1.5px solid var(--gold);
-    border-radius: 16px;
-    padding: 18px;
-    box-shadow: var(--shadow-hard);
-  }
+    .univ-mini-tile {
+      background: linear-gradient(180deg, var(--ivory-top) 0%, var(--ivory-mid) 78%, var(--ivory-bot) 100%);
+      color: var(--ink);
+      border: 1px solid var(--ivory-edge);
+      border-top: 4px solid var(--bamboo-mid);
+      border-radius: 6px;
+      box-shadow: 0 2px 0 var(--ivory-edge), 0 4px 0 var(--bamboo-mid), 0 5px 8px rgba(0, 0, 0, 0.45);
+      padding: 5px 4px 4px;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
 
-  .modal-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-    border-bottom: 1px solid rgba(229, 190, 107, 0.25);
-    padding-bottom: 8px;
-  }
+    .univ-mini-name {
+      font-size: 0.7rem;
+      font-weight: 900;
+      line-height: 1.18;
+      word-break: break-all;
+    }
 
-  .modal-title {
-    margin: 0;
-    font-family: "Noto Serif JP", serif;
-    color: var(--gold-bright);
-    font-size: 1.08rem;
-  }
+    .univ-mini-name.ink-national { color: var(--ink-national); }
+    .univ-mini-name.ink-public { color: var(--ink-public); }
+    .univ-mini-name.ink-private { color: var(--ink-private); }
 
-  .yaku-item {
-    background: rgba(255, 253, 247, 0.06);
-    border: 1px solid rgba(255, 253, 247, 0.14);
-    border-radius: 10px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
-  }
+    .univ-mini-region {
+      font-size: 0.56rem;
+      color: #565043;
+      border-top: 1px dashed #d6ccb6;
+      width: 100%;
+      padding-top: 2px;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
 
-  .yaku-name {
-    font-weight: 900;
-    color: var(--gold-bright);
-    font-size: 0.92rem;
-  }
+    /* ========== 4人円卓アリーナ（コンパクト設計） ========== */
+    .table-arena {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
 
-  .yaku-desc {
-    font-size: 0.8rem;
-    color: #ece2cf;
-    margin-top: 3px;
-  }
+    .arena-middle-row {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 1fr;
+      gap: 5px;
+      align-items: stretch;
+    }
 
-  .yaku-sample {
-    font-size: 0.78rem;
-    color: #9be7be;
-    margin-top: 4px;
-  }
+    .seat-box {
+      background: rgba(5, 19, 14, 0.75);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 10px;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
 
-  .uni-group-title {
-    font-weight: 900;
-    color: var(--gold);
-    font-size: 0.9rem;
-    margin: 12px 0 6px;
-  }
+    .seat-box.active-seat {
+      border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.42), inset 0 0 8px rgba(212, 175, 55, 0.14);
+      background: rgba(21, 70, 50, 0.85);
+    }
 
-  .uni-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-    gap: 6px;
-  }
+    .seat-box.empty-seat {
+      opacity: 0.4;
+      border-style: dashed;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      font-size: 0.68rem;
+      color: #8fb3a3;
+    }
 
-  .uni-item {
-    background: rgba(255, 253, 247, 0.06);
-    border-radius: 8px;
-    padding: 6px 8px;
-    font-size: 0.78rem;
-    display: flex;
-    justify-content: space-between;
-    gap: 6px;
-  }
+    .seat-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      font-size: 0.72rem;
+      flex-wrap: wrap;
+    }
 
-  .showdown-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 10px;
-    margin-top: 10px;
-  }
+    .seat-pos-tag {
+      font-size: 0.58rem;
+      color: #a3c2b4;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
 
-  .showdown-player {
-    background: rgba(8, 34, 23, 0.75);
-    border: 1px solid rgba(229, 190, 107, 0.35);
-    border-radius: 12px;
-    padding: 10px;
-  }
+    .seat-badges {
+      display: flex;
+      gap: 3px;
+      flex-wrap: wrap;
+      margin: 2px 0;
+    }
 
-  .status-banner {
-    font-size: 0.8rem;
-    padding: 6px 10px;
-    border-radius: 8px;
-    background: rgba(255, 253, 247, 0.08);
-    margin-top: 8px;
-  }
-</style>
+    .badge-reach {
+      background: #c05621;
+      color: #fefcbf;
+      border: 1px solid #f6e05e;
+      font-size: 0.58rem;
+      font-weight: 900;
+      padding: 0 5px;
+      border-radius: 999px;
+    }
+
+    .badge-stopped {
+      background: #4a5568;
+      color: #edf2f7;
+      border: 1px solid #cbd5e0;
+      font-size: 0.58rem;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 999px;
+    }
+
+    .badge-spectator {
+      background: #2b6cb0;
+      color: #ebf8ff;
+      border: 1px solid #90cdf4;
+      font-size: 0.58rem;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 999px;
+    }
+
+    .badge-ready {
+      background: #1e6f50;
+      color: #e6fffa;
+      border: 1px solid #9ae6b4;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .badge-sorting {
+      background: #975a16;
+      color: #fefcbf;
+      border: 1px solid #f6e05e;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* 1000点棒（千点棒）ビジュアル */
+    .tenbou-1000 {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 58px;
+      height: 9px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #e5e0d3 100%);
+      border: 1px solid #a89f8c;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+      margin-top: 2px;
+    }
+
+    .tenbou-1000::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #c53030;
+    }
+
+    .mini-backs {
+      display: flex;
+      gap: 2px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .mini-tile-back {
+      width: 9px;
+      height: 13px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--bamboo-top) 0%, var(--bamboo-mid) 75%, var(--bamboo-bot) 100%);
+      border: 1px solid #092b1a;
+      box-shadow: 0 1px 0 #dfd6bf;
+    }
+
+    /* 中央デジタル方向コンパス */
+    .center-compass {
+      background: linear-gradient(180deg, #0b241b 0%, #071812 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.85);
+    }
+
+    .compass-arrow {
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: rgba(212, 175, 55, 0.22);
+      line-height: 1;
+    }
+
+    .compass-arrow.lit {
+      color: #f6e05e;
+      text-shadow: 0 0 8px rgba(246, 224, 94, 0.9);
+    }
+
+    .compass-mid-line {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+    }
+
+    .compass-center-box {
+      flex: 1;
+      text-align: center;
+      background: radial-gradient(circle at center, #163d2e 0%, #0d261d 100%);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 8px;
+      padding: 4px;
+    }
+
+    .round-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+    }
+
+    .remain-tiles {
+      font-size: 0.72rem;
+      color: #e2eee8;
+      margin-top: 1px;
+    }
+
+    .compass-sub-stats {
+      font-size: 0.62rem;
+      color: #b8cfc5;
+      margin-top: 1px;
+    }
+
+    .spectator-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.7rem;
+      color: #cfe0d8;
+      background: rgba(5, 19, 14, 0.6);
+      border: 1px solid rgba(144, 205, 244, 0.3);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    /* 河（捨て牌エリア：一覧見やすい設計） */
+    .river-area {
+      background: rgba(4, 17, 12, 0.62);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 10px;
+      padding: 7px 8px 9px;
+      margin-bottom: 7px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .area-label {
+      font-size: 0.74rem;
+      color: var(--gold-soft);
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .river-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px 4px;
+    }
+
+    @media (min-width: 560px) {
+      .river-grid {
+        grid-template-columns: repeat(8, 1fr);
+      }
+    }
+
+    /* 河の麻雀牌 */
+    .river-tile {
+      position: relative;
+      background:
+        radial-gradient(circle at 25% 15%, rgba(255,255,255,0.95) 0%, transparent 55%),
+        linear-gradient(165deg, var(--ivory-top) 0%, var(--ivory-mid) 74%, var(--ivory-bot) 100%);
+      color: var(--ink);
+      border: 1px solid var(--ivory-edge);
+      border-radius: 5px;
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        1px 2px 0 var(--ivory-side),
+        2px 3px 0 var(--bamboo-mid),
+        2px 5px 7px rgba(0, 0, 0, 0.52);
+      padding: 3px 2px 2px;
+      height: 82px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: default;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+
+    .river-tile.pickable {
+      cursor: pointer;
+      border-color: var(--gold);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        1px 2px 0 #c9a227,
+        2px 3px 0 var(--bamboo-mid),
+        0 0 9px rgba(243, 229, 171, 0.55);
+    }
+
+    .river-tile.river-selected {
+      transform: translateY(-5px);
+      border-color: #63b3ed;
+      background: linear-gradient(180deg, #f5fbff 0%, #dbeafe 100%);
+      box-shadow:
+        1px 2px 0 #93c5fd,
+        2px 4px 0 #1e40af,
+        2px 8px 12px rgba(0, 0, 0, 0.65);
+    }
+
+    .river-tile.locked-discard {
+      opacity: 0.65;
+      background: linear-gradient(180deg, #ece8dd 0%, #dad3c2 100%);
+    }
+
+    .river-status-tag {
+      position: absolute;
+      top: -5px;
+      right: 2px;
+      font-size: 0.52rem;
+      font-weight: 900;
+      padding: 0 4px;
+      border-radius: 3px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+      z-index: 2;
+    }
+
+    .tag-own { background: #991b1b; color: #fff; }
+    .tag-expired { background: #4b5563; color: #f3f4f6; }
+    .tag-new { background: #d97706; color: #fff; }
+
+    /* 河の縦書き大学名（級数維持＋8文字以上は「大学」を下揃え二列） */
+    .river-tile-name {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-size: 0.66rem;
+      font-weight: 900;
+      line-height: 1.05;
+      max-height: 62px;
+      overflow: hidden;
+      word-break: normal;
+      overflow-wrap: normal;
+      white-space: nowrap;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.85);
+    }
+
+    .river-tile-name.split-univ {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: center;
+      gap: 1px;
+      height: 62px;
+      max-height: 62px;
+      white-space: normal;
+    }
+
+    .river-col-main {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-size: 0.66rem;
+      line-height: 1.02;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .river-col-univ {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-size: 0.66rem;
+      line-height: 1.02;
+      letter-spacing: 0;
+      white-space: nowrap;
+      margin-top: auto;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .river-tile-name.ink-national,
+    .river-tile-name.ink-national .river-col-main,
+    .river-tile-name.ink-national .river-col-univ { color: var(--ink-national); }
+    .river-tile-name.ink-public,
+    .river-tile-name.ink-public .river-col-main,
+    .river-tile-name.ink-public .river-col-univ { color: var(--ink-public); }
+    .river-tile-name.ink-private,
+    .river-tile-name.ink-private .river-col-main,
+    .river-tile-name.ink-private .river-col-univ { color: var(--ink-private); }
+
+    .river-tile-by {
+      font-size: 0.54rem;
+      color: #5c5649;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      border-top: 1px dotted #cfc6b0;
+      width: 100%;
+      padding-top: 1px;
+    }
+
+    /* 手牌ラック（理牌台：河に近づけたすっきり設計） */
+    .hand-rack {
+      background: linear-gradient(180deg, rgba(13, 46, 34, 0.94) 0%, rgba(6, 24, 18, 0.98) 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 8px 8px 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .turn-heading-bar {
+      background: rgba(0, 0, 0, 0.36);
+      border-left: 3px solid var(--gold);
+      padding: 5px 8px;
+      border-radius: 5px;
+      margin-bottom: 7px;
+      font-weight: 700;
+      color: var(--gold-soft);
+      font-size: 0.86rem;
+    }
+
+    .hand-tiles-wrap {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px 5px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .hand-tiles-wrap {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px 7px;
+      }
+    }
+
+    .mj-tile-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .mj-tile-slot.tsumo-gap {
+      padding-left: 4px;
+      border-left: 1px dashed rgba(212, 175, 55, 0.45);
+    }
+
+    /* 本格立体麻雀牌 */
+    .mj-tile {
+      position: relative;
+      width: 100%;
+      background:
+        radial-gradient(circle at 26% 14%, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.2) 48%, transparent 70%),
+        linear-gradient(165deg, var(--ivory-top) 0%, var(--ivory-mid) 74%, var(--ivory-bot) 100%);
+      color: var(--ink);
+      border: 1px solid var(--ivory-edge);
+      border-radius: 7px;
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        inset 0 -1px 2px rgba(155, 140, 108, 0.35),
+        1px 3px 0 var(--ivory-side),
+        2px 6px 0 var(--bamboo-mid),
+        2px 7px 0 var(--bamboo-bot),
+        3px 10px 13px rgba(0, 0, 0, 0.65);
+      padding: 5px 2px 4px;
+      height: 138px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .mj-tile::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(182, 166, 132, 0.42);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .mj-tile:disabled { cursor: default; }
+
+    .mj-tile.tsumo-tile {
+      border-color: var(--gold);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        1px 3px 0 #d4af37,
+        2px 6px 0 var(--bamboo-mid),
+        2px 7px 0 var(--bamboo-bot),
+        0 0 13px rgba(245, 230, 179, 0.55);
+    }
+
+    .tsumo-tag {
+      position: absolute;
+      top: -8px;
+      right: 2px;
+      background: linear-gradient(180deg, #f6e05e 0%, #d69e2e 100%);
+      color: #1a1202;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      font-size: 0.58rem;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid #fefcbf;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.45);
+      z-index: 2;
+    }
+
+    .tsumo-tag.picked-tag {
+      background: linear-gradient(180deg, #4299e1 0%, #2b6cb0 100%);
+      color: #fff;
+      border-color: #bee3f8;
+    }
+
+    .mj-tile.selected {
+      transform: translateY(-9px);
+      border-color: #e53e3e;
+      background:
+        radial-gradient(circle at 30% 15%, #ffffff 0%, transparent 55%),
+        linear-gradient(180deg, #fffafa 0%, #ffe8e8 100%);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        1px 3px 0 #feb2b2,
+        2px 7px 0 #9b2c2c,
+        2px 8px 0 #63171b,
+        3px 14px 18px rgba(0, 0, 0, 0.72);
+    }
+
+    .crest-badge-wrap {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      z-index: 1;
+    }
+
+    /* 手牌の縦書き大学名（級数維持＋8文字以上は「大学」を下揃え二列） */
+    .mj-tile-name {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-size: 0.8rem;
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: 0.02em;
+      text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.95),
+        0 -0.5px 0 rgba(0, 0, 0, 0.22);
+      max-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      word-break: normal;
+      overflow-wrap: normal;
+      white-space: nowrap;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .mj-tile-name.split-univ {
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: center;
+      gap: 2px;
+      height: 82px;
+      max-height: 82px;
+      white-space: normal;
+    }
+
+    .hand-col-main {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-size: 0.8rem;
+      line-height: 1.04;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .hand-col-univ {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-size: 0.8rem;
+      line-height: 1.04;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      margin-top: auto;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .mj-tile-name.ink-national,
+    .mj-tile-name.ink-national .hand-col-main,
+    .mj-tile-name.ink-national .hand-col-univ { color: var(--ink-national); }
+    .mj-tile-name.ink-public,
+    .mj-tile-name.ink-public .hand-col-main,
+    .mj-tile-name.ink-public .hand-col-univ { color: var(--ink-public); }
+    .mj-tile-name.ink-private,
+    .mj-tile-name.ink-private .hand-col-main,
+    .mj-tile-name.ink-private .hand-col-univ { color: var(--ink-private); }
+
+    @media (max-width: 559px) {
+      .mj-tile {
+        height: 132px;
+        padding: 4px 2px 3px;
+      }
+      .crest-badge-wrap {
+        width: 20px;
+        height: 20px;
+      }
+      .mj-tile-name {
+        font-size: 0.72rem;
+        max-height: 78px;
+        letter-spacing: 0.01em;
+      }
+      .mj-tile-name.split-univ {
+        height: 78px;
+        max-height: 78px;
+      }
+      .hand-col-main,
+      .hand-col-univ {
+        font-size: 0.72rem;
+      }
+    }
+
+    .mj-tile-footer {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      width: 100%;
+      text-align: center;
+      border-top: 1px solid rgba(186, 174, 146, 0.55);
+      padding-top: 2px;
+      font-size: 0.56rem;
+      font-weight: 700;
+      color: #4a4438;
+      z-index: 1;
+    }
+
+    .bottom-controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(4, 17, 12, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 9px;
+      padding: 6px 10px;
+    }
+
+    .reach-stop-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .hidden-hand-deck {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px 5px;
+      margin-top: 8px;
+    }
+
+    .mj-tile-back-large {
+      height: 102px;
+      border-radius: 7px;
+      background:
+        radial-gradient(circle at 35% 25%, rgba(255,255,255,0.16) 0%, transparent 50%),
+        linear-gradient(165deg, var(--bamboo-top) 0%, var(--bamboo-mid) 72%, var(--bamboo-bot) 100%);
+      border: 1.5px solid #0b331f;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.28),
+        inset 0 0 0 2px rgba(212, 175, 55, 0.22),
+        1px 4px 0 #e6dec8,
+        2px 7px 0 #bfb395,
+        3px 9px 14px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(245, 230, 179, 0.55);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    }
+
+    .status-banner {
+      font-size: 0.8rem;
+      color: #fde68a;
+      background: rgba(146, 64, 14, 0.35);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
-<div class="app-shell">
-  <!-- トップバー -->
-  <header class="top-bar">
-    <div class="brand-group">
-      <h1 class="brand-title">大学麻雀</h1>
-      <span id="headerEditionBadge" class="edition-pill">全国版（136校）</span>
-    </div>
-    <div class="top-actions">
-      <button type="button" id="btnOpenRoster" class="btn-surface">収録大学一覧</button>
-      <button type="button" id="btnOpenYaku" class="btn-surface">役の例・ルール</button>
-      <button type="button" id="btnBackLobby" class="btn-surface" style="display:none;">ロビーへ戻る</button>
-    </div>
-  </header>
-
-  <!-- ロビー画面 -->
-  <section id="lobbyScreen">
-    <div class="panel">
-      <div class="panel-title">
-        <span>1. 大学プール（版）の選択</span>
-        <span id="editionSummaryText" class="hint-text">全国実在136大学（国立30・公立25・私立81）</span>
+  <!-- 確認ポップアップモーダル -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-card confirm-modal-card sans">
+      <div id="confirmModalTitle" class="modal-title">確 認</div>
+      <div id="confirmModalMessage" class="confirm-message">本当によろしいですか？</div>
+      <div class="confirm-actions">
+        <button id="confirmCancelBtn" type="button" class="mj-btn ghost" onclick="resolveConfirmModal(false)">キャンセル</button>
+        <button id="confirmOkBtn" type="button" class="mj-btn danger" onclick="resolveConfirmModal(true)">はい</button>
       </div>
-      <div class="edition-grid" id="editionSelector">
-        <button type="button" class="edition-card selected" data-edition="national">
-          <div class="edition-card-head">
-            <span>全国版</span>
-            <span>136校</span>
-          </div>
-          <div class="edition-card-sub">全国実在136大学（国立30・公立25・私立81）</div>
-        </button>
-        <button type="button" class="edition-card" data-edition="west">
-          <div class="edition-card-head">
-            <span>西日本版</span>
-            <span>136校</span>
-          </div>
-          <div class="edition-card-sub">東海〜九州・沖縄136大学（国立30・公立25・私立81・各府県1校以上）</div>
-        </button>
-        <button type="button" class="edition-card" data-edition="east">
-          <div class="edition-card-head">
-            <span>東日本版</span>
-            <span>136校</span>
-          </div>
-          <div class="edition-card-sub">北海道・東北・関東・甲信越・北陸136大学（国立30・公立25・私立81・各道県1校以上）</div>
-        </button>
-      </div>
-    </div>
-
-    <div class="lobby-grid">
-      <!-- 1台回し打ち -->
-      <div class="panel">
-        <div class="panel-title">2. オフライン（1台回し打ち）</div>
-        <p class="hint-text">端末1台で順番に牌を引き・捨て・手牌を伏せるローカル対戦です。手牌の「起こす／伏せる」切替に対応しています。</p>
-        <div class="field-row">
-          <input type="text" id="localPlayerInput" placeholder="プレイヤー名を入力（2〜6人）" maxlength="14" />
-          <button type="button" id="btnAddLocalPlayer" class="btn-surface">追加</button>
-        </div>
-        <div id="localPlayerList" class="player-chip-list"></div>
-        <div class="field-row" style="margin-top:14px;">
-          <button type="button" id="btnStartLocalGame" class="btn-gold">このメンバーで対局開始</button>
-        </div>
-      </div>
-
-      <!-- オンライン対戦（Supabase） -->
-      <div class="panel">
-        <div class="panel-title">3. オンライン対戦（ホストが版を選択）</div>
-        <p class="hint-text">ホストが選んだ「全国版／西日本版／東日本版」で部屋を作成し、参加プレイヤーと同期します。</p>
-        <div class="field-row">
-          <input type="text" id="onlinePlayerName" placeholder="あなたの表示名" maxlength="14" />
-          <input type="text" id="onlineRoomCode" placeholder="ルームコード（例: UNI123）" maxlength="16" />
-        </div>
-        <div class="field-row">
-          <label for="hostEditionSelect" style="font-size:0.82rem;font-weight:700;">ホスト選択の版：</label>
-          <select id="hostEditionSelect">
-            <option value="national">全国版（136校）</option>
-            <option value="west">西日本版（136校）</option>
-            <option value="east">東日本版（136校）</option>
-          </select>
-        </div>
-        <div class="field-row" style="margin-top:12px;">
-          <button type="button" id="btnCreateRoom" class="btn-green">部屋を作成（ホスト）</button>
-          <button type="button" id="btnJoinRoom" class="btn-surface">部屋に参加</button>
-        </div>
-        <div id="onlineStatusBanner" class="status-banner">Supabase設定反映済み。ルームコードを入力して作成または参加できます。</div>
-        <div class="field-row" style="margin-top:8px;">
-          <button type="button" id="btnOpenSupabaseConfig" class="btn-surface">Supabase接続設定</button>
-          <button type="button" id="btnStartOnlineGame" class="btn-gold" disabled>オンライン対局を開始（ホスト）</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 対局画面 -->
-  <section id="gameScreen" style="display:none;">
-    <div class="table-felt">
-      <div class="table-hud">
-        <div class="hud-stats">
-          <span id="hudEdition" class="edition-pill">全国版（136校）</span>
-          <span id="hudMode">モード：1台回し打ち</span>
-          <span id="hudRemaining">山残り：—枚</span>
-        </div>
-        <div class="hud-turn" id="hudTurn">現在の手番：—</div>
-      </div>
-
-      <div id="seatsStrip" class="seats-strip"></div>
-
-      <div class="river-box">
-        <div class="river-header">
-          <span>河（捨て牌・流・拾可）</span>
-          <span id="riverHint" style="font-weight:500;color:#e9dec8;">捨て牌の「拾可」をクリックすると手牌に加えられます</span>
-        </div>
-        <div id="riverTiles" class="river-tiles"></div>
-      </div>
-
-      <div class="hand-section">
-        <div class="hand-toolbar">
-          <div>
-            <strong id="activeHandOwner" style="color:var(--gold-bright);">手牌</strong>
-            <span id="handSubInfo" style="font-size:0.78rem;color:#d7efe2;margin-left:8px;"></span>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button type="button" id="btnToggleFace" class="btn-surface">牌を起こす／伏せる</button>
-            <button type="button" id="btnSortHand" class="btn-surface">並び替え（種別・地域）</button>
-            <button type="button" id="btnDrawTile" class="btn-green">山から1枚引く</button>
-            <button type="button" id="btnDiscardSelected" class="btn-gold" disabled>選択牌を捨てる</button>
-            <button type="button" id="btnConfirmOrder" class="btn-gold">並び順を確定</button>
-            <button type="button" id="btnEndMatchConfirm" class="btn-danger">打ち止め／終局</button>
-          </div>
-        </div>
-        <div id="handTiles" class="hand-tiles"></div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- 収録大学一覧モーダル -->
-<div id="rosterModal" class="modal-backdrop" role="dialog" aria-modal="true">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h2 class="modal-title" id="rosterModalTitle">収録大学一覧</h2>
-      <button type="button" id="btnCloseRoster" class="btn-surface">閉じる</button>
-    </div>
-    <div class="field-row" style="margin-top:0;margin-bottom:10px;">
-      <button type="button" class="btn-surface roster-tab active" data-edition="national">全国版</button>
-      <button type="button" class="btn-surface roster-tab" data-edition="west">西日本版</button>
-      <button type="button" class="btn-surface roster-tab" data-edition="east">東日本版</button>
-    </div>
-    <div id="rosterContent"></div>
-  </div>
-</div>
-
-<!-- 役の例・ルールモーダル -->
-<div id="yakuModal" class="modal-backdrop" role="dialog" aria-modal="true">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h2 class="modal-title">役の例・ローカルルール（版別対応）</h2>
-      <button type="button" id="btnCloseYaku" class="btn-surface">閉じる</button>
-    </div>
-    <div class="field-row" style="margin-top:0;margin-bottom:10px;">
-      <button type="button" class="btn-surface yaku-tab active" data-edition="national">全国版の役の例</button>
-      <button type="button" class="btn-surface yaku-tab" data-edition="west">西日本版の役の例</button>
-      <button type="button" class="btn-surface yaku-tab" data-edition="east">東日本版の役の例</button>
-    </div>
-    <div id="yakuContent"></div>
-  </div>
-</div>
-
-<!-- 終局・手牌オープン（ショーダウン）モーダル -->
-<div id="showdownModal" class="modal-backdrop" role="dialog" aria-modal="true">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h2 class="modal-title">終局・手牌オープン</h2>
-      <button type="button" id="btnShowdownToLobby" class="btn-gold">ロビーへ戻る</button>
-    </div>
-    <p class="hint-text">各プレイヤーの確定した手牌一覧です。役や大学群の組み合わせを確認して得点精算を行ってください。</p>
-    <div id="showdownContent" class="showdown-grid"></div>
-  </div>
-</div>
-
-<!-- Supabase設定モーダル -->
-<div id="supabaseModal" class="modal-backdrop" role="dialog" aria-modal="true">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h2 class="modal-title">Supabase 接続設定</h2>
-      <button type="button" id="btnCloseSupabase" class="btn-surface">閉じる</button>
-    </div>
-    <p class="hint-text">ブラウザ内に保存されます（<code>university_mahjong_rooms</code> テーブル想定：<code>room_code</code> 主キー、<code>host_edition</code>、<code>state_json</code>、<code>updated_at</code>）。</p>
-    <div class="field-row">
-      <input type="text" id="sbUrlInput" placeholder="https://xxxx.supabase.co" />
-    </div>
-    <div class="field-row">
-      <input type="text" id="sbKeyInput" placeholder="Supabase anon public key" />
-    </div>
-    <div class="field-row" style="margin-top:14px;">
-      <button type="button" id="btnSaveSupabase" class="btn-gold">保存して接続</button>
     </div>
   </div>
-</div>
 
-<script>
-(function () {
-  "use strict";
+  <!-- ルール確認モーダル -->
+  <div id="rulesModal" class="modal-backdrop hidden">
+    <div class="modal-card sans">
+      <div class="modal-title">大 学 麻 雀   対 局 ル ー ル</div>
+      <ul class="rule-list">
+        <li><strong>基本構成：</strong>日本全国の実在する<strong>136大学</strong>（国立30・公立25・私立81）を各1枚ずつ使用します。大学ごとの強さや優劣はありません。</li>
+        <li><strong>配牌と進行：</strong>最初に各自<strong>10枚</strong>が配られます。順番に「1枚獲得 → 1枚捨てる」を<strong>設定した巡数（5〜12巡・既定8巡）</strong>行い、常に手牌10枚を保ちます。</li>
+        <li><strong>ツモと拾得の制限：</strong>自分の番では「山札から1枚引く（ツモ）」か「直近1巡の間に<strong>他家が捨てた牌</strong>を河から1枚拾う」かを選べます。</li>
+        <li><strong>拾得禁止ルール：</strong>①<strong>自分が捨てた牌（自捨）は永久に拾えません</strong>。②他家が捨てた牌も、<strong>次の自分の番を過ぎると（自分の次の番が1回巡った後は「流」）拾えなくなります</strong>。</li>
+        <li><strong>リーチと打ち止め：</strong>自分の番で<strong>「リーチ宣言」</strong>ができます。また「途中打ち止め：あり」の設定では、任意のタイミングで<strong>「この手で打ち止め」</strong>を宣言して以降をスキップできます。</li>
+        <li><strong>並べ替えと手牌オープン：</strong>手牌はいつでも「← 左へ」「→ 右へ」で並べ替え可能です。全プレイヤーの巡目・打ち止め終了後は各自が並び順を整えて<strong>「並び順を確定」</strong>し、<strong>全員が完了したら手牌オープン</strong>で一斉公開します！</li>
+        <li><strong>勝敗の決め方：</strong>手牌オープン後、手元の牌を使って「オリジナル役」と物語を作ります。<strong>3・3・4のような組み合わせでも、手牌ぜんぶで一つの役にしてもOK。役の数や組み合わせも完全自由</strong>です。勝敗を分けるのは、<strong>発想・知識・そしてプレゼン</strong>（芸術点）です！</li>
+      </ul>
+      <div class="row" style="margin-top: 16px;">
+        <button class="mj-btn accent" style="width: 100%;" onclick="closeRulesModal()">理解して対局へ進む</button>
+      </div>
+    </div>
+  </div>
 
-  const FALLBACK_UNIVERSITIES = [
-    { id: 1, name: "北海道大学", type: "国立", region: "北海道・東北", prefecture: "北海道", note: "" },
-    { id: 2, name: "東北大学", type: "国立", region: "北海道・東北", prefecture: "宮城県", note: "" },
-    { id: 3, name: "東京大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
-    { id: 4, name: "早稲田大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-    { id: 5, name: "慶應義塾大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
-    { id: 6, name: "名古屋大学", type: "国立", region: "東海", prefecture: "愛知県", note: "" },
-    { id: 7, name: "京都大学", type: "国立", region: "関西", prefecture: "京都府", note: "" },
-    { id: 8, name: "大阪大学", type: "国立", region: "関西", prefecture: "大阪府", note: "" },
-    { id: 9, name: "関西学院大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
-    { id: 10, name: "九州大学", type: "国立", region: "九州・沖縄", prefecture: "福岡県", note: "" }
-  ];
+  <!-- 役の例モーダル -->
+  <div id="yakuExamplesModal" class="modal-backdrop hidden">
+    <div class="modal-card sans">
+      <div class="modal-title">オ リ ジ ナ ル 役 の 例</div>
+      <div style="font-size: 0.78rem; color: #c5d6ce; margin-bottom: 10px; text-align: center;">
+        手元の大学牌を組み合わせて、自分だけのテーマと物語を作りましょう。
+      </div>
 
-  const FALLBACK_META = {
-    national: {
-      key: "national",
-      label: "全国版",
-      shortLabel: "全国版（136校）",
-      description: "全国実在136大学（国立30・公立25・私立81）"
-    },
-    west: {
-      key: "west",
-      label: "西日本版",
-      shortLabel: "西日本版（136校）",
-      description: "東海〜九州・沖縄136大学（国立30・公立25・私立81・各府県1校以上）"
-    },
-    east: {
-      key: "east",
-      label: "東日本版",
-      shortLabel: "東日本版（136校）",
-      description: "北海道・東北・関東・甲信越・北陸136大学（国立30・公立25・私立81・各道県1校以上）"
-    }
-  };
+      <div class="yaku-example-card">
+        <div class="yaku-example-title">① ブランド縛り — 例</div>
+        <div class="yaku-example-combo">
+          <strong>組み合わせ例：</strong>早稲田大学、慶應義塾大学、上智大学、明治大学、青山学院大学、立教大学、中央大学、法政大学 ＋ 残り2〜3枚（東京理科大学・日本大学・東洋大学など）
+        </div>
+      </div>
 
-  function getDataApi() {
-    return window.UniversityMahjongData || null;
-  }
+      <div class="yaku-example-card">
+        <div class="yaku-example-title">② 地域・ご当地縛り — 日本縦断</div>
+        <div class="yaku-example-combo">
+          <strong>組み合わせ例：</strong>北海道大学、東北大学、東京大学、新潟大学、名古屋大学、京都大学、広島大学、九州大学、沖縄国際大学 ＋ 残り1〜2枚（別府大学・鹿児島大学など）
+        </div>
+      </div>
 
-  function normalizeEdition(editionKey) {
-    const api = getDataApi();
-    if (api && typeof api.normalizeEdition === "function") {
-      return api.normalizeEdition(editionKey);
-    }
-    if (editionKey === "west" || editionKey === "east" || editionKey === "national") {
-      return editionKey;
-    }
-    return "national";
-  }
+      <div class="yaku-example-card">
+        <div class="yaku-example-title">③ 響き縛り — 学院・学園</div>
+        <div class="yaku-example-combo">
+          <strong>組み合わせ例：</strong>明治学院大学、関西学院大学、追手門学院大学、神戸学院大学、北海学園大学、熊本学園大学、四国学院大学、愛知学院大学 ＋ 残り2〜3枚
+        </div>
+      </div>
 
-  function getEditionMeta(editionKey) {
-    const key = normalizeEdition(editionKey);
-    const api = getDataApi();
-    if (api && api.EDITION_META && api.EDITION_META[key]) {
-      return api.EDITION_META[key];
-    }
-    return FALLBACK_META[key];
-  }
+      <div class="row" style="margin-top: 14px;">
+        <button class="mj-btn accent" style="width: 100%;" onclick="closeYakuExamplesModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
 
-  function getUniversitiesForEdition(editionKey) {
-    const key = normalizeEdition(editionKey);
-    const api = getDataApi();
-    if (api && typeof api.getUniversitiesByEdition === "function") {
-      return api.getUniversitiesByEdition(key);
-    }
-    return FALLBACK_UNIVERSITIES.slice();
-  }
+  <!-- 収録大学一覧モーダル -->
+  <div id="univListModal" class="modal-backdrop hidden">
+    <div class="modal-card sans">
+      <div class="modal-title">収 録 大 学 一 覧（全136校・北 → 南）</div>
+      <div style="font-size: 0.78rem; color: #c5d6ce; margin-bottom: 10px; text-align: center;">
+        国立・公立・私立の3区分ごとに、北の地方から南の地方へ並べ、表示順に#1から連番を振っています。
+      </div>
+      <div id="univListContent"></div>
+      <div class="row" style="margin-top: 14px;">
+        <button class="mj-btn accent" style="width: 100%;" onclick="closeUnivListModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
 
-  function getSortedByType(editionKey) {
-    const key = normalizeEdition(editionKey);
-    const api = getDataApi();
-    if (api && typeof api.getSortedUniversitiesByType === "function") {
-      return api.getSortedUniversitiesByType(key);
-    }
-    const list = getUniversitiesForEdition(key);
-    return ["国立", "公立", "私立"].map((typeName) => ({
-      typeName,
-      list: list.filter((u) => u.type === typeName)
-    }));
-  }
+  <div class="app">
+    <div id="setupView" class="table-board">
+      <div class="title-emblem">
+        <h1>大 学 麻 雀</h1>
+        <div class="title-sub sans">全国実在136大学牌 ・ 1台ローカル＆複数端末オンライン対応</div>
+      </div>
 
-  function splitNameForTile(name) {
-    const api = getDataApi();
-    if (api && typeof api.splitLongUniversityName === "function") {
-      return api.splitLongUniversityName(name);
-    }
-    const str = String(name || "").trim();
-    const threshold = (api && api.LONG_NAME_THRESHOLD) || 7;
-    if ([...str].length >= threshold) {
-      const chars = [...str];
-      const mid = Math.ceil(chars.length / 2);
+      <div class="setup-box sans">
+        <div class="mode-tabs">
+          <button id="tabOnline" class="mode-tab active" onclick="switchMode('online')">複数端末（オンライン）</button>
+          <button id="tabLocal" class="mode-tab" onclick="switchMode('local')">1台の携帯（回し打ち）</button>
+        </div>
+
+        <div id="onlinePanel">
+          <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+            <span style="font-size: 0.85rem; color: #cfe0d8;">部屋コードまたは招待URLで参加（最大6名）</span>
+            <div class="row" style="gap: 6px;">
+              <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openRulesModal()">ルール確認</button>
+              <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openYakuExamplesModal()">役の例</button>
+              <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openUnivListModal()">収録大学一覧</button>
+            </div>
+          </div>
+
+          <div class="player-setup-item">
+            <span class="wind-badge">名</span>
+            <input type="text" id="onlinePlayerName" value="対局者" maxlength="14" placeholder="あなたの表示名" style="flex:1;" />
+          </div>
+
+          <div class="player-setup-item" style="flex-direction: column; align-items: stretch; gap: 4px;">
+            <div class="row" style="gap: 8px;">
+              <span class="wind-badge">枠</span>
+              <label for="onlineRoleSelect" style="font-size: 0.85rem;">参加枠：</label>
+              <select id="onlineRoleSelect" style="flex: 1;">
+                <option value="player" selected>プレイヤーとして参加</option>
+                <option value="spectator">観戦者として参加</option>
+              </select>
+            </div>
+            <div style="font-size: 0.74rem; color: #b8cfc5; padding-left: 36px;">
+              ※ 対局者・観戦者合わせて最大6名まで
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <div style="font-weight: 700; color: var(--gold-soft); margin-bottom: 8px; font-size: 0.9rem;">新しく部屋を作る</div>
+            <div class="row" style="margin-bottom: 8px;">
+              <label for="onlineMaxPlayers" style="font-size: 0.85rem;">対局定員：</label>
+              <select id="onlineMaxPlayers">
+                <option value="2">2人</option>
+                <option value="3">3人</option>
+                <option value="4" selected>4人</option>
+              </select>
+
+              <label for="onlineMaxTurns" style="font-size: 0.85rem; margin-left: 6px;">巡数：</label>
+              <select id="onlineMaxTurns">
+                <option value="5">5巡</option>
+                <option value="6">6巡</option>
+                <option value="7">7巡</option>
+                <option value="8" selected>8巡</option>
+                <option value="9">9巡</option>
+                <option value="10">10巡</option>
+                <option value="11">11巡</option>
+                <option value="12">12巡</option>
+              </select>
+
+              <label for="onlineAllowEarlyStop" style="font-size: 0.85rem; margin-left: 6px;">途中打ち止め：</label>
+              <select id="onlineAllowEarlyStop">
+                <option value="true" selected>あり</option>
+                <option value="false">なし</option>
+              </select>
+            </div>
+            <div style="font-size: 0.74rem; color: #b8cfc5; margin-bottom: 8px;">
+              ※ プレイヤー（2〜4人）＋観戦者で1部屋あたり合計最大6名まで入室できます。巡数は5〜12巡（既定8巡）から選べます。
+            </div>
+            <div class="row">
+              <button class="mj-btn accent" style="width: 100%;" onclick="createOnlineRoom()">部屋を作成する</button>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <div style="font-weight: 700; color: var(--gold-soft); margin-bottom: 8px; font-size: 0.9rem;">部屋コードで参加する</div>
+            <div class="row">
+              <input type="text" id="joinRoomCodeInput" maxlength="6" placeholder="6桁の部屋コード（例: AB12CD）" style="flex: 1; text-transform: uppercase;" />
+              <button class="mj-btn pick" onclick="joinOnlineRoomByInput()">参加する</button>
+            </div>
+          </div>
+
+          <div id="lobbyBox" class="sub-card hidden">
+            <div style="font-weight: 700; color: var(--gold-soft); font-size: 0.92rem;">対局待機ロビー</div>
+            <div class="room-code-box">
+              <div style="font-size: 0.75rem; color: #b8cfc5;">部屋コード</div>
+              <div id="lobbyRoomCode" class="room-code-text">------</div>
+              <div id="lobbyRuleSummary" style="font-size: 0.76rem; color: #fde68a; margin-top: 4px;"></div>
+              <div class="row" style="justify-content: center; margin-top: 8px;">
+                <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 12px; font-size: 0.8rem;" onclick="copyInviteUrl()">招待URLをコピー</button>
+              </div>
+            </div>
+            <div id="lobbyMembersList" style="font-size: 0.85rem; line-height: 1.6;"></div>
+            <div class="row" style="margin-top: 12px;">
+              <button id="startOnlineGameBtn" class="mj-btn accent" style="width: 100%;" onclick="startOnlineMatch()" disabled>全員揃ったら対局開始</button>
+            </div>
+          </div>
+
+          <div id="onlineStatusMsg" class="status-banner hidden"></div>
+        </div>
+
+        <div id="localPanel" class="hidden">
+          <div class="setting-row">
+            <div class="row">
+              <label for="playerCount"><strong>対局人数：</strong></label>
+              <select id="playerCount" onchange="renderPlayerInputs()">
+                <option value="2">2人打ち</option>
+                <option value="3">3人打ち</option>
+                <option value="4" selected>4人打ち</option>
+              </select>
+            </div>
+
+            <div class="row">
+              <label for="localMaxTurns"><strong>巡数：</strong></label>
+              <select id="localMaxTurns" onchange="updateLocalEarlyStopLabel()">
+                <option value="5">5巡</option>
+                <option value="6">6巡</option>
+                <option value="7">7巡</option>
+                <option value="8" selected>8巡</option>
+                <option value="9">9巡</option>
+                <option value="10">10巡</option>
+                <option value="11">11巡</option>
+                <option value="12">12巡</option>
+              </select>
+            </div>
+
+            <div class="row">
+              <label for="allowEarlyStop"><strong>途中打ち止め：</strong></label>
+              <select id="allowEarlyStop">
+                <option value="true" selected>あり（任意で打ち止め可）</option>
+                <option value="false" id="earlyStopNoneOption">なし（全員8巡まで進行）</option>
+              </select>
+            </div>
+
+            <div class="row" style="gap: 6px;">
+              <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openRulesModal()">ルール確認</button>
+              <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openYakuExamplesModal()">役の例</button>
+              <button class="mj-btn ghost" style="min-height: 36px; padding: 6px 10px; font-size: 0.8rem;" onclick="openUnivListModal()">収録大学一覧</button>
+            </div>
+          </div>
+
+          <div id="playerInputs"></div>
+
+          <div class="row" style="margin-top: 14px;">
+            <button class="mj-btn accent" style="width: 100%;" onclick="startLocalGame()">対局開始（配牌する）</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="gameView" class="table-board hidden">
+      <div id="tableArena" class="table-arena sans"></div>
+
+      <div class="river-area">
+        <div class="area-label sans">
+          <span>河（捨て牌）<span style="color:#b8cfc5; font-size:0.68rem;">※直近1巡の他家牌のみ拾得可</span></span>
+          <span id="discardCountLabel">0枚</span>
+        </div>
+        <div id="discardArea" class="river-grid"></div>
+      </div>
+
+      <div class="hand-rack">
+        <div id="phaseText" class="turn-heading-bar sans">-</div>
+
+        <div class="row sans">
+          <button id="revealBtn" class="mj-btn ghost" onclick="toggleHandVisibility()">牌を起こす</button>
+          <button id="drawBtn" class="mj-btn accent" disabled>ツモ（山から1枚）</button>
+          <button id="pickRiverBtn" class="mj-btn pick" disabled>河から拾う</button>
+          <button id="discardBtn" class="mj-btn danger" disabled>打牌（捨てる）</button>
+        </div>
+
+        <div id="handArea"></div>
+
+        <div class="bottom-controls-stack sans">
+          <div class="sort-bar">
+            <span style="font-size: 0.74rem; color: #d6e4de;">並べ替え：</span>
+            <div class="row" style="gap: 6px;">
+              <button id="moveLeftBtn" class="mj-btn ghost" style="min-height: 36px; padding: 4px 14px; font-size: 0.8rem;" onclick="moveSelectedHandTile(-1)" disabled>← 左へ</button>
+              <button id="moveRightBtn" class="mj-btn ghost" style="min-height: 36px; padding: 4px 14px; font-size: 0.8rem;" onclick="moveSelectedHandTile(1)" disabled>→ 右へ</button>
+            </div>
+          </div>
+
+          <div class="reach-stop-bar">
+            <button id="reachBtn" class="mj-btn reach" disabled>リーチ宣言</button>
+            <button id="stopBtn" class="mj-btn stop" disabled>この手で打ち止め</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row sans" style="justify-content: space-between; margin-top: 8px;">
+        <div class="row" style="gap: 6px;">
+          <button class="mj-btn ghost" style="min-height: 34px; padding: 5px 10px; font-size: 0.78rem;" onclick="openRulesModal()">ルール説明</button>
+          <button class="mj-btn ghost" style="min-height: 34px; padding: 5px 10px; font-size: 0.78rem;" onclick="openYakuExamplesModal()">役の例</button>
+          <button class="mj-btn ghost" style="min-height: 34px; padding: 5px 10px; font-size: 0.78rem;" onclick="openUnivListModal()">収録大学一覧</button>
+        </div>
+        <button class="mj-btn ghost" style="min-height: 34px; padding: 5px 10px; font-size: 0.78rem;" onclick="requestReturnToSetup()">ロビー・設定へ戻る</button>
+      </div>
+    </div>
+
+    <div id="finishedView" class="table-board hidden">
+      <div class="title-emblem">
+        <h1 id="finishedTitle">終 局 ・ 並 び 順 整 理</h1>
+        <div id="finishedSubTitle" class="title-sub sans">牌をタップして選び、下の「← 左へ」「→ 右へ」で並び順を整えてください。</div>
+      </div>
+      <div id="finalHandsArea"></div>
+
+      <div id="finishedSortBar" class="bottom-controls-stack sans" style="margin-top: 8px;">
+        <div class="sort-bar">
+          <span style="font-size: 0.74rem; color: #d6e4de;">並べ替え（牌をタップして選択）：</span>
+          <div class="row" style="gap: 6px;">
+            <button id="finishedMoveLeftBtn" class="mj-btn ghost" style="min-height: 36px; padding: 4px 14px; font-size: 0.8rem;" onclick="moveSelectedHandTile(-1)" disabled>← 左へ</button>
+            <button id="finishedMoveRightBtn" class="mj-btn ghost" style="min-height: 36px; padding: 4px 14px; font-size: 0.8rem;" onclick="moveSelectedHandTile(1)" disabled>→ 右へ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row sans" style="margin-top: 14px;">
+        <button class="mj-btn accent" style="width: 100%;" onclick="requestStartNewMatch()">新しい対局を始める</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://nsozoztmoapjtwxkaqjj.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_T0he9QlpXCvrRrjbmbzj1g_7TVFugwW";
+
+    const MAX_ROOM_MEMBERS = 6;
+    const MIN_TURNS = 5;
+    const DEFAULT_MAX_TURNS = 8;
+    const MAX_TURNS_LIMIT = 12;
+    const MOVE_COOLDOWN_MS = 110;
+    const LONG_NAME_THRESHOLD = 8;
+
+    const REGION_ORDER = [
+      "北海道・東北",
+      "関東",
+      "甲信越・北陸",
+      "東海",
+      "関西",
+      "中国・四国",
+      "九州・沖縄"
+    ];
+
+    const hasSupabaseConfig =
+      SUPABASE_URL.startsWith("https://") &&
+      !SUPABASE_URL.includes("YOUR_") &&
+      SUPABASE_ANON_KEY.length > 10 &&
+      !SUPABASE_ANON_KEY.includes("YOUR_");
+
+    const sbClient = hasSupabaseConfig
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const UNIVERSITIES = [
+      { id: 1, name: "北海道大学", type: "国立", region: "北海道・東北", prefecture: "北海道", note: "" },
+      { id: 2, name: "東北大学", type: "国立", region: "北海道・東北", prefecture: "宮城県", note: "" },
+      { id: 3, name: "弘前大学", type: "国立", region: "北海道・東北", prefecture: "青森県", note: "" },
+      { id: 4, name: "岩手大学", type: "国立", region: "北海道・東北", prefecture: "岩手県", note: "" },
+      { id: 5, name: "秋田大学", type: "国立", region: "北海道・東北", prefecture: "秋田県", note: "" },
+      { id: 6, name: "山形大学", type: "国立", region: "北海道・東北", prefecture: "山形県", note: "" },
+      { id: 7, name: "福島大学", type: "国立", region: "北海道・東北", prefecture: "福島県", note: "" },
+      { id: 8, name: "筑波大学", type: "国立", region: "関東", prefecture: "茨城県", note: "" },
+      { id: 9, name: "千葉大学", type: "国立", region: "関東", prefecture: "千葉県", note: "" },
+      { id: 10, name: "東京大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 11, name: "東京科学大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 12, name: "東京外国語大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 13, name: "東京学芸大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 14, name: "一橋大学", type: "国立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 15, name: "横浜国立大学", type: "国立", region: "関東", prefecture: "神奈川県", note: "" },
+      { id: 16, name: "新潟大学", type: "国立", region: "甲信越・北陸", prefecture: "新潟県", note: "" },
+      { id: 17, name: "金沢大学", type: "国立", region: "甲信越・北陸", prefecture: "石川県", note: "" },
+      { id: 18, name: "信州大学", type: "国立", region: "甲信越・北陸", prefecture: "長野県", note: "" },
+      { id: 19, name: "静岡大学", type: "国立", region: "東海", prefecture: "静岡県", note: "" },
+      { id: 20, name: "名古屋大学", type: "国立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 21, name: "名古屋工業大学", type: "国立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 22, name: "京都大学", type: "国立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 23, name: "大阪大学", type: "国立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 24, name: "神戸大学", type: "国立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 25, name: "岡山大学", type: "国立", region: "中国・四国", prefecture: "岡山県", note: "" },
+      { id: 26, name: "広島大学", type: "国立", region: "中国・四国", prefecture: "広島県", note: "" },
+      { id: 27, name: "徳島大学", type: "国立", region: "中国・四国", prefecture: "徳島県", note: "" },
+      { id: 28, name: "九州大学", type: "国立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
+      { id: 29, name: "熊本大学", type: "国立", region: "九州・沖縄", prefecture: "熊本県", note: "" },
+      { id: 30, name: "鹿児島大学", type: "国立", region: "九州・沖縄", prefecture: "鹿児島県", note: "" },
+
+      { id: 31, name: "札幌市立大学", type: "公立", region: "北海道・東北", prefecture: "北海道", note: "" },
+      { id: 32, name: "釧路公立大学", type: "公立", region: "北海道・東北", prefecture: "北海道", note: "" },
+      { id: 33, name: "青森公立大学", type: "公立", region: "北海道・東北", prefecture: "青森県", note: "" },
+      { id: 34, name: "岩手県立大学", type: "公立", region: "北海道・東北", prefecture: "岩手県", note: "" },
+      { id: 35, name: "宮城大学", type: "公立", region: "北海道・東北", prefecture: "宮城県", note: "" },
+      { id: 36, name: "秋田県立大学", type: "公立", region: "北海道・東北", prefecture: "秋田県", note: "" },
+      { id: 37, name: "国際教養大学", type: "公立", region: "北海道・東北", prefecture: "秋田県", note: "" },
+      { id: 38, name: "会津大学", type: "公立", region: "北海道・東北", prefecture: "福島県", note: "" },
+      { id: 39, name: "前橋工科大学", type: "公立", region: "関東", prefecture: "群馬県", note: "" },
+      { id: 40, name: "東京都立大学", type: "公立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 41, name: "横浜市立大学", type: "公立", region: "関東", prefecture: "神奈川県", note: "" },
+      { id: 42, name: "長野大学", type: "公立", region: "甲信越・北陸", prefecture: "長野県", note: "" },
+      { id: 43, name: "金沢美術工芸大学", type: "公立", region: "甲信越・北陸", prefecture: "石川県", note: "" },
+      { id: 44, name: "福井県立大学", type: "公立", region: "甲信越・北陸", prefecture: "福井県", note: "" },
+      { id: 45, name: "静岡県立大学", type: "公立", region: "東海", prefecture: "静岡県", note: "" },
+      { id: 46, name: "名古屋市立大学", type: "公立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 47, name: "滋賀県立大学", type: "公立", region: "関西", prefecture: "滋賀県", note: "" },
+      { id: 48, name: "京都府立大学", type: "公立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 49, name: "大阪公立大学", type: "公立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 50, name: "神戸市外国語大学", type: "公立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 51, name: "兵庫県立大学", type: "公立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 52, name: "奈良県立大学", type: "公立", region: "関西", prefecture: "奈良県", note: "" },
+      { id: 53, name: "岡山県立大学", type: "公立", region: "中国・四国", prefecture: "岡山県", note: "" },
+      { id: 54, name: "広島市立大学", type: "公立", region: "中国・四国", prefecture: "広島県", note: "" },
+      { id: 55, name: "北九州市立大学", type: "公立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
+
+      { id: 56, name: "早稲田大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 57, name: "慶應義塾大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 58, name: "明治大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 59, name: "青山学院大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 60, name: "立教大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 61, name: "中央大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 62, name: "法政大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 63, name: "学習院大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 64, name: "上智大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 65, name: "国際基督教大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 66, name: "東京理科大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 67, name: "日本大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 68, name: "東洋大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 69, name: "駒澤大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 70, name: "専修大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 71, name: "成蹊大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 72, name: "成城大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 73, name: "明治学院大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 74, name: "武蔵大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 75, name: "國學院大學", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 76, name: "津田塾大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 77, name: "日本女子大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 78, name: "東京女子大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 79, name: "昭和女子大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 80, name: "芝浦工業大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 81, name: "東京都市大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 82, name: "東京電機大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 83, name: "工学院大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 84, name: "順天堂大学", type: "私立", region: "関東", prefecture: "東京都", note: "" },
+      { id: 85, name: "千葉工業大学", type: "私立", region: "関東", prefecture: "千葉県", note: "" },
+      { id: 86, name: "同志社大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 87, name: "立命館大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 88, name: "関西大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 89, name: "関西学院大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 90, name: "京都産業大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 91, name: "近畿大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 92, name: "甲南大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 93, name: "龍谷大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 94, name: "京都女子大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 95, name: "同志社女子大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 96, name: "武庫川女子大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 97, name: "神戸女学院大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 98, name: "大阪工業大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 99, name: "大阪芸術大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 100, name: "京都芸術大学", type: "私立", region: "関西", prefecture: "京都府", note: "" },
+      { id: 101, name: "関西外国語大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 102, name: "大阪経済大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 103, name: "神戸学院大学", type: "私立", region: "関西", prefecture: "兵庫県", note: "" },
+      { id: 104, name: "摂南大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 105, name: "追手門学院大学", type: "私立", region: "関西", prefecture: "大阪府", note: "" },
+      { id: 106, name: "北海学園大学", type: "私立", region: "北海道・東北", prefecture: "北海道", note: "" },
+      { id: 107, name: "北星学園大学", type: "私立", region: "北海道・東北", prefecture: "北海道", note: "" },
+      { id: 108, name: "酪農学園大学", type: "私立", region: "北海道・東北", prefecture: "北海道", note: "" },
+      { id: 109, name: "北海道科学大学", type: "私立", region: "北海道・東北", prefecture: "北海道", note: "" },
+      { id: 110, name: "東北学院大学", type: "私立", region: "北海道・東北", prefecture: "宮城県", note: "" },
+      { id: 111, name: "東北福祉大学", type: "私立", region: "北海道・東北", prefecture: "宮城県", note: "" },
+      { id: 112, name: "東北工業大学", type: "私立", region: "北海道・東北", prefecture: "宮城県", note: "" },
+      { id: 113, name: "宮城学院女子大学", type: "私立", region: "北海道・東北", prefecture: "宮城県", note: "" },
+      { id: 114, name: "新潟医療福祉大学", type: "私立", region: "甲信越・北陸", prefecture: "新潟県", note: "" },
+      { id: 115, name: "金沢工業大学", type: "私立", region: "甲信越・北陸", prefecture: "石川県", note: "" },
+      { id: 116, name: "金沢星稜大学", type: "私立", region: "甲信越・北陸", prefecture: "石川県", note: "" },
+      { id: 117, name: "北陸大学", type: "私立", region: "甲信越・北陸", prefecture: "石川県", note: "" },
+      { id: 118, name: "別府大学", type: "私立", region: "九州・沖縄", prefecture: "大分県", note: "" },
+      { id: 119, name: "南山大学", type: "私立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 120, name: "名城大学", type: "私立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 121, name: "中京大学", type: "私立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 122, name: "愛知大学", type: "私立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 123, name: "愛知学院大学", type: "私立", region: "東海", prefecture: "愛知県", note: "" },
+      { id: 124, name: "岡山理科大学", type: "私立", region: "中国・四国", prefecture: "岡山県", note: "" },
+      { id: 125, name: "広島修道大学", type: "私立", region: "中国・四国", prefecture: "広島県", note: "" },
+      { id: 126, name: "広島経済大学", type: "私立", region: "中国・四国", prefecture: "広島県", note: "" },
+      { id: 127, name: "松山大学", type: "私立", region: "中国・四国", prefecture: "愛媛県", note: "" },
+      { id: 128, name: "四国学院大学", type: "私立", region: "中国・四国", prefecture: "香川県", note: "" },
+      { id: 129, name: "西南学院大学", type: "私立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
+      { id: 130, name: "福岡大学", type: "私立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
+      { id: 131, name: "久留米大学", type: "私立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
+      { id: 132, name: "九州産業大学", type: "私立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
+      { id: 133, name: "福岡工業大学", type: "私立", region: "九州・沖縄", prefecture: "福岡県", note: "" },
+      { id: 134, name: "崇城大学", type: "私立", region: "九州・沖縄", prefecture: "熊本県", note: "" },
+      { id: 135, name: "熊本学園大学", type: "私立", region: "九州・沖縄", prefecture: "熊本県", note: "" },
+      { id: 136, name: "沖縄国際大学", type: "私立", region: "九州・沖縄", prefecture: "沖縄県", note: "" }
+    ];
+
+    const WINDS = ["東", "南", "西", "北"];
+    const INITIAL_HAND_SIZE = 10;
+
+    let currentMode = "online";
+    let localState = null;
+    let selectedHandIndex = null;
+    let selectedFinishedHandIndex = null;
+    let localArrangeHandRevealed = false;
+    let selectedRiverDiscardId = null;
+    let handRevealed = false;
+    let lastTurnOwnerKey = null;
+    let pendingConfirmResolver = null;
+    let lastMoveTimestamp = 0;
+
+    let onlineState = {
+      clientId: getOrCreateClientId(),
+      roomId: null,
+      roomCode: null,
+      role: "player",
+      isHost: false,
+      maxTurns: DEFAULT_MAX_TURNS,
+      members: [],
+      gameState: null,
+      pollTimer: null,
+      isSyncing: false
+    };
+
+    function splitLongUniversityName(name) {
+      const str = String(name || "");
+      if (str.length < LONG_NAME_THRESHOLD) {
+        return { isSplit: false, mainText: str, bottomText: "" };
+      }
+      if (str.endsWith("大学") && str.length > 2) {
+        return {
+          isSplit: true,
+          mainText: str.slice(0, -2),
+          bottomText: "大学"
+        };
+      }
+      const mid = Math.ceil(str.length / 2);
       return {
-        isTwoCol: true,
-        rightText: chars.slice(0, mid).join(""),
-        leftText: chars.slice(mid).join("")
+        isSplit: true,
+        mainText: str.slice(0, mid),
+        bottomText: str.slice(mid)
       };
     }
-    return { isTwoCol: false, rightText: str, leftText: "" };
-  }
 
-  const YAKU_EXAMPLES_BY_EDITION = {
-    national: [
-      {
-        title: "全国・三大都市圏制覇",
-        desc: "関東・東海・関西など異なる地方の大学をバランスよく手牌に揃える役。",
-        sample: "例：東京大学 ＋ 名古屋大学 ＋ 京都大学 ＋ 九州大学"
-      },
-      {
-        title: "国公私三色同順（国立・公立・私立）",
-        desc: "国立・公立・私立の3種別の牌をすべて揃えて構成する基本役。",
-        sample: "例：東京大学（国立）＋ 東京都立大学（公立）＋ 早稲田大学（私立）"
-      },
-      {
-        title: "旧帝・難関大ネットワーク",
-        desc: "各地の基幹大学・有力校をまとめて手役を作る高打点狙いの構成。",
-        sample: "例：北海道大学 ＋ 東北大学 ＋ 大阪大学 ＋ 九州大学"
+    function renderVerticalTileNameHtml(name, type, context = "hand") {
+      const info = splitLongUniversityName(name);
+      const colorCls = inkClass(type);
+      const baseCls = context === "river" ? "river-tile-name" : "mj-tile-name";
+
+      if (!info.isSplit) {
+        return `<span class="${baseCls} ${colorCls}">${escapeHtml(name)}</span>`;
       }
-    ],
-    west: [
-      {
-        title: "西日本縦断（東海〜九州・沖縄）",
-        desc: "東海・関西・中国四国・九州沖縄の広域から複数エリアの大学を集める西日本版ならではの役。",
-        sample: "例：名古屋大学 ＋ 京都大学 ＋ 広島大学 ＋ 九州大学"
-      },
-      {
-        title: "京阪神・西日本私学連合",
-        desc: "関西・東海・九州の私立大学を軸に手牌を固める構成。",
-        sample: "例：同志社大学 ＋ 立命館大学 ＋ 関西大学 ＋ 西南学院大学"
-      },
-      {
-        title: "西国公立・地方拠点役",
-        desc: "西日本各府県の公立・国立大学を組み合わせる役。",
-        sample: "例：大阪公立大学 ＋ 神戸市外国語大学 ＋ 岡山県立大学 ＋ 北九州市立大学"
-      }
-    ],
-    east: [
-      {
-        title: "東日本縦断（北の大地〜関東・北陸）",
-        desc: "北海道・東北・関東・甲信越北陸から複数地方の大学を集める東日本版ならではの役。",
-        sample: "例：北海道大学 ＋ 東北大学 ＋ 東京大学 ＋ 新潟大学"
-      },
-      {
-        title: "東京六大学・首都圏私学役",
-        desc: "首都圏・関東の私立大学を中心に揃える東日本版ならではの構成。",
-        sample: "例：早稲田大学 ＋ 慶應義塾大学 ＋ 明治大学 ＋ 立教大学"
-      },
-      {
-        title: "北国・東国公設役",
-        desc: "北海道・東北・甲信越北陸・関東の公立大学を組み合わせる役。",
-        sample: "例：札幌市立大学 ＋ 国際教養大学 ＋ 会津大学 ＋ 横浜市立大学"
-      }
-    ]
-  };
 
-  // アプリ状態
-  const appState = {
-    selectedEdition: "national",
-    localPlayers: ["プレイヤー1", "プレイヤー2", "プレイヤー3"],
-    mode: "local", // "local" | "online"
-    onlineRole: null, // "host" | "guest" | null
-    roomCode: "",
-    myName: "",
-    sbClient: null,
-    pollTimer: null,
-    game: null,
-    selectedHandIndex: null,
-    confirmedByPlayer: {}
-  };
+      const mainCls = context === "river" ? "river-col-main" : "hand-col-main";
+      const univCls = context === "river" ? "river-col-univ" : "hand-col-univ";
 
-  function shuffleArray(arr) {
-    const copy = arr.slice();
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
-  }
-
-  function createTileInstance(uni, idx) {
-    return {
-      uid: `${uni.id}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
-      id: uni.id,
-      name: uni.name,
-      type: uni.type,
-      region: uni.region,
-      prefecture: uni.prefecture
-    };
-  }
-
-  function buildInitialGame(editionKey, playerNames, modeLabel) {
-    const edition = normalizeEdition(editionKey);
-    const pool = getUniversitiesForEdition(edition);
-    const deck = shuffleArray(pool.map((u, idx) => createTileInstance(u, idx)));
-    const players = playerNames.map((name, i) => ({
-      id: `p-${i}`,
-      name,
-      score: 25000,
-      hand: deck.splice(0, 7),
-      faceDown: false
-    }));
-
-    return {
-      edition,
-      modeLabel,
-      turnIndex: 0,
-      turnCount: 1,
-      deck,
-      river: [], // { tile, discardedBy, status: "self" | "flow" | "pickable" }
-      players,
-      finished: false
-    };
-  }
-
-  function renderTileElement(tile, options = {}) {
-    const {
-      faceDown = false,
-      riverItem = null,
-      selected = false,
-      selectable = false,
-      onClick = null
-    } = options;
-
-    const card = document.createElement("div");
-    card.className = "tile-card";
-    if (riverItem) card.classList.add("river-tile");
-    if (selected) card.classList.add("selected");
-    if (selectable) card.classList.add("selectable");
-
-    if (faceDown) {
-      card.classList.add("face-down");
-      const mark = document.createElement("span");
-      mark.style.cssText = "color:#ffe08a;font-family:'Noto Serif JP',serif;font-weight:900;font-size:0.85rem;";
-      mark.textContent = "大";
-      card.appendChild(mark);
-      if (onClick) card.addEventListener("click", onClick);
-      return card;
-    }
-
-    const topRow = document.createElement("div");
-    topRow.className = "tile-top-row";
-
-    const badge = document.createElement("span");
-    badge.className = `kamon-badge kamon-${tile.type}`;
-    badge.textContent = tile.type;
-    topRow.appendChild(badge);
-
-    if (riverItem) {
-      const tag = document.createElement("span");
-      tag.className = "river-tag";
-      if (riverItem.status === "pickable") {
-        tag.classList.add("pickable");
-        tag.textContent = "拾可";
-      } else if (riverItem.status === "flow") {
-        tag.classList.add("flow");
-        tag.textContent = "流";
-      } else {
-        tag.textContent = "自捨";
-      }
-      topRow.appendChild(tag);
-    }
-
-    card.appendChild(topRow);
-
-    const body = document.createElement("div");
-    body.className = "tile-body";
-    const split = splitNameForTile(tile.name);
-
-    if (split.isTwoCol) {
-      const twoCol = document.createElement("div");
-      twoCol.className = "v-two-col";
-      const rightEl = document.createElement("span");
-      rightEl.className = "v-col-right";
-      rightEl.textContent = split.rightText;
-
-      const leftEl = document.createElement("span");
-      leftEl.className = "v-col-left";
-      leftEl.textContent = split.leftText;
-
-      twoCol.appendChild(rightEl);
-      twoCol.appendChild(leftEl);
-      body.appendChild(twoCol);
-    } else {
-      const singleEl = document.createElement("span");
-      singleEl.className = "v-single";
-      singleEl.textContent = split.rightText;
-      body.appendChild(singleEl);
-    }
-
-    card.appendChild(body);
-
-    const tenbo = document.createElement("div");
-    tenbo.className = "tenbo-bar";
-    card.appendChild(tenbo);
-
-    if (onClick) {
-      card.addEventListener("click", onClick);
-    }
-    return card;
-  }
-
-  function syncEditionUI() {
-    const edition = normalizeEdition(appState.selectedEdition);
-    const meta = getEditionMeta(edition);
-
-    document.getElementById("headerEditionBadge").textContent = meta.shortLabel;
-    document.getElementById("editionSummaryText").textContent = meta.description;
-
-    document.querySelectorAll("#editionSelector .edition-card").forEach((btn) => {
-      btn.classList.toggle("selected", btn.dataset.edition === edition);
-    });
-
-    const hostSelect = document.getElementById("hostEditionSelect");
-    if (hostSelect && hostSelect.value !== edition) {
-      hostSelect.value = edition;
-    }
-  }
-
-  function renderLocalPlayers() {
-    const listEl = document.getElementById("localPlayerList");
-    listEl.innerHTML = "";
-    appState.localPlayers.forEach((name, idx) => {
-      const chip = document.createElement("div");
-      chip.className = "player-chip";
-      const span = document.createElement("span");
-      span.textContent = `${idx + 1}. ${name}`;
-      chip.appendChild(span);
-
-      if (appState.localPlayers.length > 2) {
-        const rmBtn = document.createElement("button");
-        rmBtn.type = "button";
-        rmBtn.textContent = "×";
-        rmBtn.title = "削除";
-        rmBtn.addEventListener("click", () => {
-          appState.localPlayers.splice(idx, 1);
-          renderLocalPlayers();
-        });
-        chip.appendChild(rmBtn);
-      }
-      listEl.appendChild(chip);
-    });
-  }
-
-  function getActivePlayerIndex() {
-    if (!appState.game) return 0;
-    if (appState.mode === "online" && appState.myName) {
-      const idx = appState.game.players.findIndex((p) => p.name === appState.myName);
-      if (idx !== -1) return idx;
-    }
-    return appState.game.turnIndex;
-  }
-
-  function renderGameScreen() {
-    const g = appState.game;
-    if (!g) return;
-
-    const meta = getEditionMeta(g.edition);
-    document.getElementById("hudEdition").textContent = meta.shortLabel;
-    document.getElementById("hudMode").textContent = `モード：${g.modeLabel}`;
-    document.getElementById("hudRemaining").textContent = `山残り：${g.deck.length}枚`;
-
-    const currentPlayer = g.players[g.turnIndex];
-    document.getElementById("hudTurn").textContent =
-      `第${g.turnCount}巡 ／ 手番：${currentPlayer ? currentPlayer.name : "—"}`;
-
-    // 席一覧
-    const seatsEl = document.getElementById("seatsStrip");
-    seatsEl.innerHTML = "";
-    g.players.forEach((p, i) => {
-      const box = document.createElement("div");
-      box.className = "seat-box" + (i === g.turnIndex ? " active-turn" : "");
-      const confirmedMark = appState.confirmedByPlayer[p.id] ? "（並び確定済）" : "";
-      box.innerHTML = `
-        <div class="seat-name"><span>${p.name}</span><span>${p.hand.length}枚</span></div>
-        <div class="seat-score">${p.score.toLocaleString()}点</div>
-        <div class="seat-meta">${p.faceDown ? "手牌：伏せ中" : "手牌：起き"} ${confirmedMark}</div>
+      return `
+        <span class="${baseCls} split-univ ${colorCls}">
+          <span class="${mainCls}">${escapeHtml(info.mainText)}</span>
+          <span class="${univCls}">${escapeHtml(info.bottomText)}</span>
+        </span>
       `;
-      seatsEl.appendChild(box);
-    });
+    }
 
-    // 河
-    const riverEl = document.getElementById("riverTiles");
-    riverEl.innerHTML = "";
-    if (g.river.length === 0) {
-      const empty = document.createElement("span");
-      empty.className = "hint-text";
-      empty.textContent = "まだ捨て牌はありません。";
-      riverEl.appendChild(empty);
-    } else {
-      g.river.forEach((item, rIdx) => {
-        const canPick = item.status === "pickable" && !g.finished;
-        const tileEl = renderTileElement(item.tile, {
-          riverItem: item,
-          selectable: canPick,
-          onClick: canPick ? () => handlePickRiverTile(rIdx) : null
-        });
-        riverEl.appendChild(tileEl);
+    function renderCrestSvg(type, size = 21) {
+      if (type === "国立") {
+        return `
+          <svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-label="国立">
+            <polygon points="12,1 15,4 20,4 20,9 23,12 20,15 20,20 15,20 12,23 9,20 4,20 4,15 1,12 4,9 4,4 9,4" fill="none" stroke="#131c2e" stroke-width="1.6"/>
+            <circle cx="12" cy="12" r="6.6" fill="#131c2e"/>
+            <text x="12" y="15.2" text-anchor="middle" font-size="8.6" font-weight="900" fill="#fffdf7" font-family="serif">国</text>
+          </svg>
+        `;
+      }
+      if (type === "公立") {
+        return `
+          <svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-label="公立">
+            <polygon points="12,1.5 21,6.5 21,17.5 12,22.5 3,17.5 3,6.5" fill="none" stroke="#115238" stroke-width="1.6"/>
+            <polygon points="12,4 18.8,7.8 18.8,16.2 12,20 5.2,16.2 5.2,7.8" fill="#115238"/>
+            <text x="12" y="15.2" text-anchor="middle" font-size="8.6" font-weight="900" fill="#fffdf7" font-family="serif">公</text>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-label="私立">
+          <polygon points="12,1 23,12 12,23 1,12" fill="none" stroke="#9e1b1b" stroke-width="1.6"/>
+          <polygon points="12,4 20,12 12,20 4,12" fill="#9e1b1b"/>
+          <text x="12" y="15.2" text-anchor="middle" font-size="8.6" font-weight="900" fill="#fffdf7" font-family="serif">私</text>
+        </svg>
+      `;
+    }
+
+    function getOrCreateClientId() {
+      const key = "univ_mj_client_id";
+      let id = localStorage.getItem(key);
+      if (!id) {
+        id = "u_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+        localStorage.setItem(key, id);
+      }
+      return id;
+    }
+
+    function canTriggerMoveNow() {
+      const now = Date.now();
+      if (now - lastMoveTimestamp < MOVE_COOLDOWN_MS) {
+        return false;
+      }
+      lastMoveTimestamp = now;
+      return true;
+    }
+
+    function openConfirmModal(options = {}) {
+      const {
+        title = "確 認",
+        message = "本当によろしいですか？",
+        okLabel = "はい",
+        cancelLabel = "キャンセル"
+      } = options;
+
+      if (pendingConfirmResolver) {
+        const prevResolve = pendingConfirmResolver;
+        pendingConfirmResolver = null;
+        prevResolve(false);
+      }
+
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalMessage").textContent = message;
+      document.getElementById("confirmOkBtn").textContent = okLabel;
+      document.getElementById("confirmCancelBtn").textContent = cancelLabel;
+      document.getElementById("confirmModal").classList.remove("hidden");
+
+      return new Promise((resolve) => {
+        pendingConfirmResolver = resolve;
       });
     }
 
-    // 手牌
-    const viewIdx = getActivePlayerIndex();
-    const viewPlayer = g.players[viewIdx] || g.players[0];
-    document.getElementById("activeHandOwner").textContent = `${viewPlayer.name} の手牌`;
-    document.getElementById("handSubInfo").textContent =
-      viewIdx === g.turnIndex ? "あなたの番です（1枚選択して捨てるか、山から引けます）" : "待機中";
+    function resolveConfirmModal(accepted) {
+      document.getElementById("confirmModal").classList.add("hidden");
+      const resolver = pendingConfirmResolver;
+      pendingConfirmResolver = null;
+      if (resolver) {
+        resolver(Boolean(accepted));
+      }
+    }
 
-    const handEl = document.getElementById("handTiles");
-    handEl.innerHTML = "";
+    async function requestReturnToSetup() {
+      const state = getActiveGameState();
+      const shouldConfirm = Boolean(state && !isShowdownReady(state));
 
-    const hideOthersInLocal = appState.mode === "local" && viewPlayer.faceDown;
-    viewPlayer.hand.forEach((tile, hIdx) => {
-      const isSelected = appState.selectedHandIndex === hIdx;
-      const tileEl = renderTileElement(tile, {
-        faceDown: hideOthersInLocal,
-        selected: isSelected,
-        selectable: !hideOthersInLocal,
-        onClick: () => {
-          if (hideOthersInLocal) return;
-          appState.selectedHandIndex = isSelected ? null : hIdx;
-          renderGameScreen();
+      if (shouldConfirm) {
+        const message = currentMode === "online"
+          ? "対局・整列の途中ですが、ロビー・設定画面へ戻っても本当によろしいですか？"
+          : "対局・整列の途中ですが、ロビー・設定画面へ戻っても本当によろしいですか？現在の進行状況は破棄されます。";
+        const ok = await openConfirmModal({
+          title: "ロビーへ戻りますか？",
+          message,
+          okLabel: "戻る",
+          cancelLabel: "対局を続ける"
+        });
+        if (!ok) return;
+      }
+
+      resetToSetup();
+    }
+
+    async function requestStartNewMatch() {
+      const state = getActiveGameState();
+      const shouldConfirm = Boolean(state && !isShowdownReady(state));
+
+      if (shouldConfirm) {
+        const ok = await openConfirmModal({
+          title: "新しい対局を始めますか？",
+          message: "まだ全員の並び順が確定していませんが、新しい対局を始める画面へ進んでも本当によろしいですか？",
+          okLabel: "新しい対局へ",
+          cancelLabel: "整列を続ける"
+        });
+        if (!ok) return;
+      }
+
+      resetToSetup();
+    }
+
+    function normalizeTurns(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return DEFAULT_MAX_TURNS;
+      return Math.min(MAX_TURNS_LIMIT, Math.max(MIN_TURNS, Math.round(num)));
+    }
+
+    function getStateMaxTurns(state) {
+      if (!state) return DEFAULT_MAX_TURNS;
+      if (typeof state.maxTurns === "number") {
+        return normalizeTurns(state.maxTurns);
+      }
+      if (currentMode === "online" && typeof onlineState.maxTurns === "number") {
+        return normalizeTurns(onlineState.maxTurns);
+      }
+      return DEFAULT_MAX_TURNS;
+    }
+
+    function updateLocalEarlyStopLabel() {
+      const turns = normalizeTurns(document.getElementById("localMaxTurns").value);
+      const opt = document.getElementById("earlyStopNoneOption");
+      if (opt) {
+        opt.textContent = `なし（全員${turns}巡まで進行）`;
+      }
+    }
+
+    function openRulesModal() {
+      document.getElementById("rulesModal").classList.remove("hidden");
+    }
+
+    function closeRulesModal() {
+      document.getElementById("rulesModal").classList.add("hidden");
+    }
+
+    function openYakuExamplesModal() {
+      document.getElementById("yakuExamplesModal").classList.remove("hidden");
+    }
+
+    function closeYakuExamplesModal() {
+      document.getElementById("yakuExamplesModal").classList.add("hidden");
+    }
+
+    function getRegionSortRank(region) {
+      const idx = REGION_ORDER.indexOf(region);
+      return idx === -1 ? REGION_ORDER.length : idx;
+    }
+
+    function getSortedUniversitiesWithDisplayNumbers() {
+      const types = ["国立", "公立", "私立"];
+      let displaySeq = 1;
+
+      return types.map((typeName) => {
+        const sortedList = UNIVERSITIES
+          .filter((u) => u.type === typeName)
+          .slice()
+          .sort((a, b) => {
+            const rDiff = getRegionSortRank(a.region) - getRegionSortRank(b.region);
+            if (rDiff !== 0) return rDiff;
+            return a.id - b.id;
+          })
+          .map((u) => ({
+            ...u,
+            displayNumber: displaySeq++
+          }));
+
+        return {
+          typeName,
+          list: sortedList
+        };
+      });
+    }
+
+    function renderUnivListModalContent() {
+      const container = document.getElementById("univListContent");
+      const sections = getSortedUniversitiesWithDisplayNumbers();
+
+      container.innerHTML = sections.map(({ typeName, list }) => {
+        const tilesHtml = list.map((u) => `
+          <div class="univ-mini-tile">
+            <div>${renderCrestSvg(u.type, 17)}</div>
+            <div class="univ-mini-name ${inkClass(u.type)}">${escapeHtml(u.name)}</div>
+            <div class="univ-mini-region">#${u.displayNumber} ${escapeHtml(u.prefecture)}</div>
+          </div>
+        `).join("");
+
+        return `
+          <div class="univ-section">
+            <div class="univ-section-header">
+              <span class="univ-section-title">${typeName}大学</span>
+              <span class="univ-section-count">${list.length}校</span>
+            </div>
+            <div class="univ-tile-rack">
+              ${tilesHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openUnivListModal() {
+      renderUnivListModalContent();
+      document.getElementById("univListModal").classList.remove("hidden");
+    }
+
+    function closeUnivListModal() {
+      document.getElementById("univListModal").classList.add("hidden");
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById("tabOnline").classList.toggle("active", mode === "online");
+      document.getElementById("tabLocal").classList.toggle("active", mode === "local");
+      document.getElementById("onlinePanel").classList.toggle("hidden", mode !== "online");
+      document.getElementById("localPanel").classList.toggle("hidden", mode !== "local");
+    }
+
+    function renderPlayerInputs() {
+      const count = Number(document.getElementById("playerCount").value);
+      const wrap = document.getElementById("playerInputs");
+      const defaults = ["対局者A", "対局者B", "対局者C", "対局者D"];
+      wrap.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const row = document.createElement("div");
+        row.className = "player-setup-item";
+        row.innerHTML = `
+          <span class="wind-badge">${WINDS[i]}</span>
+          <input type="text" id="pName_${i}" value="${defaults[i]}" maxlength="14" placeholder="${WINDS[i]}家の名前" style="flex:1;" />
+        `;
+        wrap.appendChild(row);
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function inkClass(type) {
+      if (type === "国立") return "ink-national";
+      if (type === "公立") return "ink-public";
+      return "ink-private";
+    }
+
+    function createInitialGameState(playersMeta, allowEarlyStop, maxTurns = DEFAULT_MAX_TURNS) {
+      const normalizedTurns = normalizeTurns(maxTurns);
+      const deck = shuffleArray(UNIVERSITIES);
+      const players = playersMeta.map((p, idx) => ({
+        id: p.id,
+        name: p.name,
+        wind: WINDS[idx],
+        hand: deck.splice(0, INITIAL_HAND_SIZE),
+        turnsTaken: 0,
+        isReach: false,
+        hasStopped: false,
+        orderConfirmed: false,
+        lastDrawnTileId: null,
+        lastActionSource: null
+      }));
+
+      return {
+        players,
+        deck,
+        discards: [],
+        turnIndex: 0,
+        phase: "draw",
+        showdownRevealed: false,
+        maxTurns: normalizedTurns,
+        allowEarlyStop,
+        discardSeq: 0,
+        statusMessage: `${players[0].name}（${players[0].wind}）の番です`
+      };
+    }
+
+    function isFinalPhase(phase) {
+      return phase === "arrange" || phase === "showdown" || phase === "finished";
+    }
+
+    function isShowdownReady(state) {
+      if (!state || !Array.isArray(state.players) || state.players.length === 0) return false;
+      return state.players.every((p) => Boolean(p.orderConfirmed));
+    }
+
+    function getNextUnconfirmedPlayerIndex(state) {
+      if (!state || !Array.isArray(state.players)) return -1;
+      return state.players.findIndex((p) => !Boolean(p.orderConfirmed));
+    }
+
+    function syncShowdownTransition(state) {
+      if (!state || !isFinalPhase(state.phase)) return;
+      if (isShowdownReady(state)) {
+        state.phase = "showdown";
+        state.showdownRevealed = true;
+        selectedFinishedHandIndex = null;
+        selectedHandIndex = null;
+        localArrangeHandRevealed = false;
+        state.statusMessage = "全員が並び順を確定しました！手牌オープンです。各自の役と物語をプレゼンしましょう！";
+      } else {
+        state.phase = "arrange";
+        state.showdownRevealed = false;
+        const confirmedCount = state.players.filter((p) => p.orderConfirmed).length;
+        if (currentMode === "local") {
+          const nextIdx = getNextUnconfirmedPlayerIndex(state);
+          if (nextIdx >= 0 && (!Number.isInteger(selectedFinishedHandIndex) || state.players[selectedFinishedHandIndex]?.orderConfirmed)) {
+            selectedFinishedHandIndex = nextIdx;
+            selectedHandIndex = null;
+            localArrangeHandRevealed = false;
+          }
+          const activeLocalPlayer = state.players[selectedFinishedHandIndex];
+          state.statusMessage = activeLocalPlayer
+            ? (localArrangeHandRevealed
+                ? `${activeLocalPlayer.name}（${activeLocalPlayer.wind}）が並び順を整えています。牌をタップして選び、下の「← 左へ」「→ 右へ」で移動できます（確定済み：${confirmedCount} / ${state.players.length}人）。`
+                : `次は${activeLocalPlayer.name}（${activeLocalPlayer.wind}）の番です。他の人に見られないよう端末を受け取り、「手牌を起こして整える」を押してください（確定済み：${confirmedCount} / ${state.players.length}人）。`)
+            : `終局しました。手牌の並び順を整えて「並び順を確定」を押してください（確定済み：${confirmedCount} / ${state.players.length}人）。`;
+        } else {
+          state.statusMessage = `終局しました。牌をタップして選び、下の「← 左へ」「→ 右へ」で並び順を整えて「並び順を確定」を押してください（確定済み：${confirmedCount} / ${state.players.length}人）。`;
+        }
+      }
+    }
+
+    function enterArrangePhase(state, finishMessage) {
+      selectedHandIndex = null;
+      selectedRiverDiscardId = null;
+      localArrangeHandRevealed = false;
+      state.phase = "arrange";
+      state.showdownRevealed = false;
+      state.players.forEach((p) => {
+        if (typeof p.orderConfirmed !== "boolean") {
+          p.orderConfirmed = false;
         }
       });
-      handEl.appendChild(tileEl);
-    });
-
-    document.getElementById("btnDiscardSelected").disabled =
-      appState.selectedHandIndex === null || g.finished;
-  }
-
-  async function pushOnlineState() {
-    if (appState.mode !== "online" || !appState.sbClient || !appState.roomCode || !appState.game) return;
-    try {
-      await appState.sbClient
-        .from("university_mahjong_rooms")
-        .upsert({
-          room_code: appState.roomCode,
-          host_edition: appState.game.edition,
-          state_json: appState.game,
-          updated_at: new Date().toISOString()
-        }, { onConflict: "room_code" });
-    } catch (e) {
-      console.warn("Online sync error:", e);
-    }
-  }
-
-  function advanceTurn() {
-    const g = appState.game;
-    if (!g) return;
-    // 直前の「拾可」を「流」へ更新
-    g.river.forEach((r) => {
-      if (r.status === "pickable") {
-        r.status = "flow";
+      selectedFinishedHandIndex = getNextUnconfirmedPlayerIndex(state);
+      syncShowdownTransition(state);
+      if (!isShowdownReady(state) && finishMessage) {
+        const confirmedCount = state.players.filter((p) => p.orderConfirmed).length;
+        const activeLocalPlayer = currentMode === "local" ? state.players[selectedFinishedHandIndex] : null;
+        const turnGuide = activeLocalPlayer
+          ? `次は${activeLocalPlayer.name}（${activeLocalPlayer.wind}）が端末を受け取って牌を整えてください。`
+          : "手牌を整えて「並び順を確定」を押してください。";
+        state.statusMessage = `${finishMessage} ${turnGuide}（${confirmedCount}/${state.players.length}人確定）。`;
       }
-    });
-    g.turnIndex = (g.turnIndex + 1) % g.players.length;
-    if (g.turnIndex === 0) {
-      g.turnCount += 1;
     }
-    appState.selectedHandIndex = null;
-  }
 
-  function handleDrawTile() {
-    const g = appState.game;
-    if (!g || g.finished) return;
-    if (g.deck.length === 0) {
-      alert("山牌がなくなりました。打ち止め／終局を押して手牌をオープンできます。");
-      return;
+    function revealLocalArrangeHand(playerIdx) {
+      const state = getActiveGameState();
+      if (!state || currentMode !== "local" || isCurrentUserSpectator()) return;
+      if (state.phase === "showdown" || state.showdownRevealed) return;
+      const player = state.players[playerIdx];
+      if (!player || player.orderConfirmed) return;
+
+      selectedFinishedHandIndex = playerIdx;
+      selectedHandIndex = null;
+      localArrangeHandRevealed = true;
+      syncShowdownTransition(state);
+      renderAll();
     }
-    const p = g.players[g.turnIndex];
-    const drawn = g.deck.pop();
-    p.hand.push(drawn);
-    appState.selectedHandIndex = p.hand.length - 1;
-    renderGameScreen();
-    pushOnlineState();
-  }
 
-  function handleDiscardSelected() {
-    const g = appState.game;
-    if (!g || g.finished || appState.selectedHandIndex === null) return;
-    const p = g.players[g.turnIndex];
-    const idx = appState.selectedHandIndex;
-    if (idx < 0 || idx >= p.hand.length) return;
+    function hideLocalArrangeHand() {
+      if (currentMode !== "local") return;
+      localArrangeHandRevealed = false;
+      selectedHandIndex = null;
+      const state = getActiveGameState();
+      if (state && !isShowdownReady(state)) {
+        syncShowdownTransition(state);
+      }
+      renderAll();
+    }
 
-    const [discarded] = p.hand.splice(idx, 1);
-    g.river.push({
-      tile: discarded,
-      discardedBy: p.name,
-      status: "pickable"
-    });
-    advanceTurn();
-    renderGameScreen();
-    pushOnlineState();
-  }
+    function isPlayerFinishedTurnCycle(player, maxTurns = DEFAULT_MAX_TURNS) {
+      return player.hasStopped || player.turnsTaken >= normalizeTurns(maxTurns);
+    }
 
-  function handlePickRiverTile(riverIdx) {
-    const g = appState.game;
-    if (!g || g.finished) return;
-    const item = g.river[riverIdx];
-    if (!item || item.status !== "pickable") return;
+    function areAllPlayersDone(state) {
+      const maxTurns = getStateMaxTurns(state);
+      return state.players.every((p) => isPlayerFinishedTurnCycle(p, maxTurns));
+    }
 
-    const p = g.players[g.turnIndex];
-    p.hand.push(item.tile);
-    g.river.splice(riverIdx, 1);
-    appState.selectedHandIndex = p.hand.length - 1;
-    renderGameScreen();
-    pushOnlineState();
-  }
+    function findNextActivePlayerIndex(state, fromIndex) {
+      const maxTurns = getStateMaxTurns(state);
+      const count = state.players.length;
+      for (let offset = 1; offset <= count; offset++) {
+        const idx = (fromIndex + offset) % count;
+        if (!isPlayerFinishedTurnCycle(state.players[idx], maxTurns)) {
+          return idx;
+        }
+      }
+      return -1;
+    }
 
-  function handleToggleFace() {
-    const g = appState.game;
-    if (!g) return;
-    const idx = getActivePlayerIndex();
-    const p = g.players[idx];
-    if (!p) return;
-    p.faceDown = !p.faceDown;
-    renderGameScreen();
-    pushOnlineState();
-  }
+    function getDiscardAvailability(state, discardItem, currentPlayer) {
+      if (!currentPlayer || state.phase !== "draw") {
+        return { pickable: false, tagText: "", tagClass: "" };
+      }
+      if (discardItem.discardedById === currentPlayer.id) {
+        return { pickable: false, tagText: "自捨", tagClass: "tag-own" };
+      }
+      const actorTurn = typeof discardItem.actorTurnAtDiscard === "number"
+        ? discardItem.actorTurnAtDiscard
+        : 0;
+      if (currentPlayer.turnsTaken > actorTurn) {
+        return { pickable: false, tagText: "流", tagClass: "tag-expired" };
+      }
+      return { pickable: true, tagText: "拾可", tagClass: "tag-new" };
+    }
 
-  function handleSortHand() {
-    const g = appState.game;
-    if (!g) return;
-    const idx = getActivePlayerIndex();
-    const p = g.players[idx];
-    if (!p) return;
-    const typeRank = { "国立": 0, "公立": 1, "私立": 2 };
-    p.hand.sort((a, b) => {
-      const tDiff = (typeRank[a.type] ?? 9) - (typeRank[b.type] ?? 9);
-      if (tDiff !== 0) return tDiff;
-      return String(a.prefecture).localeCompare(String(b.prefecture), "ja") ||
-             String(a.name).localeCompare(String(b.name), "ja");
-    });
-    appState.selectedHandIndex = null;
-    renderGameScreen();
-    pushOnlineState();
-  }
+    function startLocalGame() {
+      const count = Number(document.getElementById("playerCount").value);
+      const maxTurns = normalizeTurns(document.getElementById("localMaxTurns").value);
+      const allowEarlyStop = document.getElementById("allowEarlyStop").value === "true";
+      const playersMeta = [];
 
-  function openShowdownModal() {
-    const g = appState.game;
-    if (!g) return;
-    g.finished = true;
-    const container = document.getElementById("showdownContent");
-    container.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const raw = document.getElementById(`pName_${i}`).value.trim();
+        playersMeta.push({
+          id: "local_" + i,
+          name: raw || `${WINDS[i]}家`
+        });
+      }
 
-    g.players.forEach((p) => {
-      const box = document.createElement("div");
-      box.className = "showdown-player";
-      const title = document.createElement("div");
-      title.style.cssText = "font-weight:900;color:#ffe08a;margin-bottom:8px;";
-      title.textContent = `${p.name}（${p.score.toLocaleString()}点・${p.hand.length}枚）`;
-      box.appendChild(title);
+      localState = createInitialGameState(playersMeta, allowEarlyStop, maxTurns);
+      selectedHandIndex = null;
+      selectedFinishedHandIndex = null;
+      localArrangeHandRevealed = false;
+      selectedRiverDiscardId = null;
+      handRevealed = false;
+      lastTurnOwnerKey = `${localState.turnIndex}_0`;
 
-      const row = document.createElement("div");
-      row.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;";
-      p.hand.forEach((t) => {
-        row.appendChild(renderTileElement(t, { faceDown: false }));
+      showGameView();
+      renderAll();
+    }
+
+    function showSetupView() {
+      document.getElementById("setupView").classList.remove("hidden");
+      document.getElementById("gameView").classList.add("hidden");
+      document.getElementById("finishedView").classList.add("hidden");
+    }
+
+    function showGameView() {
+      document.getElementById("setupView").classList.add("hidden");
+      document.getElementById("gameView").classList.remove("hidden");
+      document.getElementById("finishedView").classList.add("hidden");
+    }
+
+    function showFinishedView() {
+      document.getElementById("setupView").classList.add("hidden");
+      document.getElementById("gameView").classList.add("hidden");
+      document.getElementById("finishedView").classList.remove("hidden");
+    }
+
+    function resetToSetup() {
+      stopOnlinePolling();
+      localState = null;
+      onlineState.roomId = null;
+      onlineState.roomCode = null;
+      onlineState.isHost = false;
+      onlineState.maxTurns = DEFAULT_MAX_TURNS;
+      onlineState.members = [];
+      onlineState.gameState = null;
+      onlineState.isSyncing = false;
+      selectedHandIndex = null;
+      selectedFinishedHandIndex = null;
+      localArrangeHandRevealed = false;
+      selectedRiverDiscardId = null;
+      handRevealed = false;
+      lastTurnOwnerKey = null;
+      document.getElementById("lobbyBox").classList.add("hidden");
+      showSetupView();
+    }
+
+    function getActiveGameState() {
+      return currentMode === "online" ? onlineState.gameState : localState;
+    }
+
+    function isCurrentUserSpectator() {
+      return currentMode === "online" && onlineState.role === "spectator";
+    }
+
+    function getPerspectivePlayerIndex(state) {
+      if (currentMode === "online") {
+        if (isCurrentUserSpectator()) {
+          return Math.max(0, state.turnIndex);
+        }
+        const idx = state.players.findIndex((p) => p.id === onlineState.clientId);
+        return idx >= 0 ? idx : 0;
+      }
+      return state.turnIndex;
+    }
+
+    function canCurrentUserAct(state) {
+      if (!state || isFinalPhase(state.phase)) return false;
+      if (isCurrentUserSpectator()) return false;
+      const currentPlayer = state.players[state.turnIndex];
+      if (!currentPlayer) return false;
+      if (currentMode === "online") {
+        return currentPlayer.id === onlineState.clientId;
+      }
+      return true;
+    }
+
+    function getSortablePlayer(state) {
+      if (!state || isCurrentUserSpectator()) return null;
+      if (isFinalPhase(state.phase)) {
+        if (state.phase === "showdown" || state.showdownRevealed) return null;
+        if (currentMode === "online") {
+          return state.players.find((p) => p.id === onlineState.clientId) || null;
+        }
+        if (!localArrangeHandRevealed) return null;
+        const idx = Number.isInteger(selectedFinishedHandIndex)
+          ? selectedFinishedHandIndex
+          : getNextUnconfirmedPlayerIndex(state);
+        return state.players[idx] || null;
+      }
+      if (currentMode === "online") {
+        return state.players.find((p) => p.id === onlineState.clientId) || null;
+      }
+      if (!handRevealed) return null;
+      return state.players[state.turnIndex] || null;
+    }
+
+    function movePlayerHandTile(player, index, delta) {
+      if (!player || !Array.isArray(player.hand)) return null;
+      const targetIndex = index + delta;
+      if (index < 0 || index >= player.hand.length) return null;
+      if (targetIndex < 0 || targetIndex >= player.hand.length) return null;
+
+      const copy = player.hand.slice();
+      const [moved] = copy.splice(index, 1);
+      copy.splice(targetIndex, 0, moved);
+      player.hand = copy;
+      return targetIndex;
+    }
+
+    function moveSelectedHandTile(delta) {
+      if (!canTriggerMoveNow()) return;
+      const state = getActiveGameState();
+      if (!state || isCurrentUserSpectator()) return;
+      const player = getSortablePlayer(state);
+      if (!player || selectedHandIndex === null) return;
+
+      const nextIndex = movePlayerHandTile(player, selectedHandIndex, delta);
+      if (nextIndex === null) return;
+
+      selectedHandIndex = nextIndex;
+      if (isFinalPhase(state.phase)) {
+        if (currentMode === "online") {
+          player.orderConfirmed = false;
+        }
+        syncShowdownTransition(state);
+      }
+      commitStateChange(state);
+    }
+
+    function onSelectFinishedHandTile(playerIdx, tileIdx) {
+      const state = getActiveGameState();
+      if (!state || isCurrentUserSpectator() || !isFinalPhase(state.phase)) return;
+      if (state.phase === "showdown" || state.showdownRevealed) return;
+
+      const player = state.players[playerIdx];
+      if (!player) return;
+
+      if (currentMode === "online") {
+        if (player.id !== onlineState.clientId) return;
+      } else {
+        if (player.orderConfirmed || !localArrangeHandRevealed) return;
+        selectedFinishedHandIndex = playerIdx;
+      }
+
+      selectedHandIndex = (selectedHandIndex === tileIdx) ? null : tileIdx;
+      renderAll();
+    }
+
+    function confirmPlayerOrder(playerIdx) {
+      const state = getActiveGameState();
+      if (!state || isCurrentUserSpectator()) return;
+      const player = state.players[playerIdx];
+      if (!player) return;
+
+      if (currentMode === "online" && player.id !== onlineState.clientId) return;
+
+      player.orderConfirmed = true;
+      selectedHandIndex = null;
+      if (currentMode === "local") {
+        localArrangeHandRevealed = false;
+        selectedFinishedHandIndex = getNextUnconfirmedPlayerIndex(state);
+      }
+      syncShowdownTransition(state);
+      commitStateChange(state);
+    }
+
+    function unconfirmPlayerOrder(playerIdx) {
+      const state = getActiveGameState();
+      if (!state || isCurrentUserSpectator()) return;
+      if (state.phase === "showdown" || state.showdownRevealed) return;
+
+      const player = state.players[playerIdx];
+      if (!player) return;
+
+      if (currentMode === "online" && player.id !== onlineState.clientId) return;
+
+      player.orderConfirmed = false;
+      if (currentMode === "local") {
+        selectedFinishedHandIndex = playerIdx;
+        localArrangeHandRevealed = true;
+      }
+      syncShowdownTransition(state);
+      commitStateChange(state);
+    }
+
+    function toggleHandVisibility() {
+      if (currentMode === "online") return;
+      if (isCurrentUserSpectator()) {
+        handRevealed = true;
+        renderAll();
+        return;
+      }
+      handRevealed = !handRevealed;
+      selectedHandIndex = null;
+      renderAll();
+    }
+
+    function handleDrawFromDeck() {
+      const state = getActiveGameState();
+      if (!canCurrentUserAct(state) || state.phase !== "draw") return;
+      const player = state.players[state.turnIndex];
+
+      if (state.deck.length === 0) {
+        enterArrangePhase(state, "山札がなくなったため終局しました。");
+        commitStateChange(state);
+        return;
+      }
+
+      const drawnTile = state.deck.pop();
+      player.hand.push(drawnTile);
+      player.lastDrawnTileId = drawnTile.id;
+      player.lastActionSource = "tsumo";
+      state.phase = "discard";
+      selectedHandIndex = player.hand.length - 1;
+      selectedRiverDiscardId = null;
+      if (currentMode === "local") {
+        handRevealed = true;
+      }
+      lastTurnOwnerKey = `${state.turnIndex}_${player.turnsTaken}`;
+      state.statusMessage = `${player.name}が「${drawnTile.name}」をツモしました`;
+
+      commitStateChange(state);
+    }
+
+    function handlePickFromRiver() {
+      const state = getActiveGameState();
+      if (!canCurrentUserAct(state) || state.phase !== "draw") return;
+      if (selectedRiverDiscardId === null) return;
+
+      const player = state.players[state.turnIndex];
+      const discardIdx = state.discards.findIndex((d) => d.discardId === selectedRiverDiscardId);
+      if (discardIdx < 0) return;
+
+      const targetDiscard = state.discards[discardIdx];
+      const availability = getDiscardAvailability(state, targetDiscard, player);
+      if (!availability.pickable) {
+        renderAll();
+        return;
+      }
+
+      state.discards.splice(discardIdx, 1);
+      const pickedTile = targetDiscard.tile;
+      player.hand.push(pickedTile);
+      player.lastDrawnTileId = pickedTile.id;
+      player.lastActionSource = "river";
+      state.phase = "discard";
+      selectedHandIndex = player.hand.length - 1;
+      selectedRiverDiscardId = null;
+      if (currentMode === "local") {
+        handRevealed = true;
+      }
+      lastTurnOwnerKey = `${state.turnIndex}_${player.turnsTaken}`;
+      state.statusMessage = `${player.name}が「${pickedTile.name}」を拾いました`;
+
+      commitStateChange(state);
+    }
+
+    function handleDiscardTile() {
+      const state = getActiveGameState();
+      if (!canCurrentUserAct(state) || state.phase !== "discard") return;
+      const player = state.players[state.turnIndex];
+      if (selectedHandIndex === null || selectedHandIndex < 0 || selectedHandIndex >= player.hand.length) {
+        return;
+      }
+
+      const [discardedTile] = player.hand.splice(selectedHandIndex, 1);
+      state.discardSeq += 1;
+      state.discards.push({
+        discardId: state.discardSeq,
+        tile: discardedTile,
+        discardedById: player.id,
+        discardedByName: player.name,
+        actorTurnAtDiscard: player.turnsTaken
       });
-      box.appendChild(row);
-      container.appendChild(box);
-    });
 
-    document.getElementById("showdownModal").classList.add("open");
-    pushOnlineState();
-  }
+      player.turnsTaken += 1;
+      player.lastDrawnTileId = null;
+      player.lastActionSource = null;
+      selectedHandIndex = null;
+      selectedRiverDiscardId = null;
 
-  function handleConfirmOrder() {
-    const g = appState.game;
-    if (!g) return;
-    const idx = getActivePlayerIndex();
-    const p = g.players[idx];
-    if (!p) return;
-    appState.confirmedByPlayer[p.id] = true;
-    renderGameScreen();
+      if (areAllPlayersDone(state)) {
+        enterArrangePhase(state, "全員の対局が終了しました！");
+        commitStateChange(state);
+        return;
+      }
 
-    const allConfirmed = g.players.every((pl) => !!appState.confirmedByPlayer[pl.id]);
-    if (allConfirmed) {
-      openShowdownModal();
-    } else {
-      alert(`${p.name} の並び順を確定しました。全員が確定すると手牌がオープンされます。`);
+      const nextIdx = findNextActivePlayerIndex(state, state.turnIndex);
+      if (nextIdx === -1) {
+        enterArrangePhase(state, "対局が終了しました！");
+      } else {
+        state.turnIndex = nextIdx;
+        state.phase = "draw";
+        const nextPlayer = state.players[nextIdx];
+        state.statusMessage = `次は${nextPlayer.name}（${nextPlayer.wind}）の番です`;
+      }
+
+      if (currentMode === "local") {
+        handRevealed = false;
+        lastTurnOwnerKey = `${state.turnIndex}_${state.players[state.turnIndex] ? state.players[state.turnIndex].turnsTaken : 0}`;
+      }
+
+      commitStateChange(state);
     }
-  }
 
-  function enterGameScreen(gameObj) {
-    appState.game = gameObj;
-    appState.selectedHandIndex = null;
-    appState.confirmedByPlayer = {};
-    document.getElementById("lobbyScreen").style.display = "none";
-    document.getElementById("gameScreen").style.display = "block";
-    document.getElementById("btnBackLobby").style.display = "inline-block";
-    renderGameScreen();
-  }
-
-  function backToLobby() {
-    if (appState.pollTimer) {
-      clearInterval(appState.pollTimer);
-      appState.pollTimer = null;
+    function handleDeclareReach() {
+      const state = getActiveGameState();
+      if (!canCurrentUserAct(state)) return;
+      const player = state.players[state.turnIndex];
+      if (player.isReach) return;
+      player.isReach = true;
+      state.statusMessage = `${player.name}（${player.wind}）がリーチ宣言！`;
+      commitStateChange(state);
     }
-    appState.game = null;
-    appState.mode = "local";
-    appState.onlineRole = null;
-    document.getElementById("showdownModal").classList.remove("open");
-    document.getElementById("gameScreen").style.display = "none";
-    document.getElementById("lobbyScreen").style.display = "block";
-    document.getElementById("btnBackLobby").style.display = "none";
-  }
 
-  // 収録大学一覧モーダル描画
-  function renderRosterModal(editionKey) {
-    const key = normalizeEdition(editionKey);
-    const meta = getEditionMeta(key);
-    document.getElementById("rosterModalTitle").textContent = `収録大学一覧 — ${meta.shortLabel}`;
-    document.querySelectorAll(".roster-tab").forEach((b) => {
-      b.classList.toggle("active", b.dataset.edition === key);
-    });
+    async function handleEarlyStop() {
+      const state = getActiveGameState();
+      if (!canCurrentUserAct(state) || !state.allowEarlyStop) return;
+      const player = state.players[state.turnIndex];
+      if (!player || player.hasStopped) return;
 
-    const groups = getSortedByType(key);
-    const content = document.getElementById("rosterContent");
-    content.innerHTML = "";
-
-    groups.forEach((grp) => {
-      const heading = document.createElement("div");
-      heading.className = "uni-group-title";
-      heading.textContent = `${grp.typeName}（${grp.list.length}校）`;
-      content.appendChild(heading);
-
-      const grid = document.createElement("div");
-      grid.className = "uni-grid";
-      grp.list.forEach((u, idx) => {
-        const item = document.createElement("div");
-        item.className = "uni-item";
-        const num = u.displayNumber || (idx + 1);
-        item.innerHTML = `<span><strong>${num}.</strong> ${u.name}</span><span style="color:#e5be6b;">${u.prefecture}</span>`;
-        grid.appendChild(item);
+      const ok = await openConfirmModal({
+        title: "打ち止めの確認",
+        message: `${player.name}（${player.wind}）：本当にこの手で打ち止めを宣言しますか？宣言後は終局まで手牌を変更できません。`,
+        okLabel: "打ち止めする",
+        cancelLabel: "キャンセル"
       });
-      content.appendChild(grid);
-    });
-  }
+      if (!ok) return;
 
-  // 役の例モーダル描画
-  function renderYakuModal(editionKey) {
-    const key = normalizeEdition(editionKey);
-    document.querySelectorAll(".yaku-tab").forEach((b) => {
-      b.classList.toggle("active", b.dataset.edition === key);
-    });
-    const list = YAKU_EXAMPLES_BY_EDITION[key] || YAKU_EXAMPLES_BY_EDITION.national;
-    const content = document.getElementById("yakuContent");
-    content.innerHTML = "";
-    list.forEach((y) => {
-      const box = document.createElement("div");
-      box.className = "yaku-item";
-      box.innerHTML = `
-        <div class="yaku-name">${y.title}</div>
-        <div class="yaku-desc">${y.desc}</div>
-        <div class="yaku-sample">${y.sample}</div>
+      const latestState = getActiveGameState();
+      if (!canCurrentUserAct(latestState) || !latestState.allowEarlyStop) return;
+      const latestPlayer = latestState.players[latestState.turnIndex];
+      if (!latestPlayer || latestPlayer.hasStopped) return;
+
+      latestPlayer.hasStopped = true;
+      selectedHandIndex = null;
+      selectedRiverDiscardId = null;
+
+      if (areAllPlayersDone(latestState)) {
+        enterArrangePhase(latestState, `${latestPlayer.name}の打ち止め宣言により全員終了しました！`);
+        commitStateChange(latestState);
+        return;
+      }
+
+      const nextIdx = findNextActivePlayerIndex(latestState, latestState.turnIndex);
+      if (nextIdx === -1) {
+        enterArrangePhase(latestState, "対局が終了しました！");
+      } else {
+        latestState.turnIndex = nextIdx;
+        latestState.phase = "draw";
+        const nextPlayer = latestState.players[nextIdx];
+        latestState.statusMessage = `次は${nextPlayer.name}（${nextPlayer.wind}）の番です`;
+      }
+
+      if (currentMode === "local") {
+        handRevealed = false;
+        lastTurnOwnerKey = `${latestState.turnIndex}_${latestState.players[latestState.turnIndex] ? latestState.players[latestState.turnIndex].turnsTaken : 0}`;
+      }
+
+      commitStateChange(latestState);
+    }
+
+    function commitStateChange(state) {
+      if (currentMode === "online") {
+        syncOnlineGameState(state);
+      } else {
+        renderAll();
+      }
+    }
+
+    function renderAll() {
+      const state = getActiveGameState();
+      if (!state) return;
+
+      if (isFinalPhase(state.phase)) {
+        showFinishedView();
+        renderFinalHands(state);
+        return;
+      }
+
+      showGameView();
+      renderTableArena(state);
+      renderRiver(state);
+      renderHandAndControls(state);
+    }
+
+    function getRelativeSeatsMapping(state) {
+      const count = state.players.length;
+      const selfIdx = getPerspectivePlayerIndex(state);
+
+      if (count === 2) {
+        return {
+          selfIdx,
+          shimochaIdx: null,
+          toimenIdx: (selfIdx + 1) % 2,
+          kamichaIdx: null
+        };
+      }
+      if (count === 3) {
+        return {
+          selfIdx,
+          shimochaIdx: (selfIdx + 1) % 3,
+          toimenIdx: null,
+          kamichaIdx: (selfIdx + 2) % 3
+        };
+      }
+      return {
+        selfIdx,
+        shimochaIdx: (selfIdx + 1) % 4,
+        toimenIdx: (selfIdx + 2) % 4,
+        kamichaIdx: (selfIdx + 3) % 4
+      };
+    }
+
+    function renderSeatCardHtml(state, playerIdx, positionLabel, emptyLabel) {
+      if (playerIdx === null || playerIdx === undefined || !state.players[playerIdx]) {
+        return `<div class="seat-box empty-seat">${escapeHtml(emptyLabel)}</div>`;
+      }
+
+      const p = state.players[playerIdx];
+      const maxTurns = getStateMaxTurns(state);
+      const isTurn = playerIdx === state.turnIndex;
+      const backs = Array.from({ length: Math.min(p.hand.length, 11) })
+        .map(() => `<span class="mini-tile-back"></span>`)
+        .join("");
+
+      return `
+        <div class="seat-box ${isTurn ? "active-seat" : ""}">
+          <div class="seat-top-row">
+            <span><strong>${p.wind}</strong> ${escapeHtml(p.name)}</span>
+            <span class="seat-pos-tag">${escapeHtml(positionLabel)}・${p.turnsTaken}/${maxTurns}巡</span>
+          </div>
+          <div class="seat-badges">
+            ${p.isReach ? `<span class="badge-reach">リーチ</span>` : ""}
+            ${p.hasStopped ? `<span class="badge-stopped">打ち止め</span>` : ""}
+            ${isTurn ? `<span class="badge-reach" style="background:#1e6f50;border-color:#9ae6b4;">手番</span>` : ""}
+          </div>
+          ${p.isReach ? `<div class="tenbou-1000" title="リーチ棒（1000点）"></div>` : ""}
+          <div class="mini-backs">${backs}</div>
+        </div>
       `;
-      content.appendChild(box);
-    });
-  }
-
-  // Supabase設定（デフォルト値）
-  const SUPABASE_URL = "https://nsozoztmoapjtwxkaqjj.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_T0he9QlpXCvrRrjbmbzj1g_7TVFugwW";
-
-  // Supabase 接続処理
-  function loadSavedSupabase() {
-    const url = localStorage.getItem("uni_mj_sb_url") || SUPABASE_URL;
-    const key = localStorage.getItem("uni_mj_sb_key") || SUPABASE_ANON_KEY;
-    document.getElementById("sbUrlInput").value = url;
-    document.getElementById("sbKeyInput").value = key;
-    if (url && key && window.supabase && typeof window.supabase.createClient === "function") {
-      appState.sbClient = window.supabase.createClient(url, key);
-      document.getElementById("onlineStatusBanner").textContent = "Supabase 接続準備完了。ルーム作成または参加ができます。";
     }
-  }
 
-  function startRoomPolling(roomCode) {
-    if (appState.pollTimer) clearInterval(appState.pollTimer);
-    appState.pollTimer = setInterval(async () => {
-      if (!appState.sbClient || !roomCode) return;
-      const { data, error } = await appState.sbClient
-        .from("university_mahjong_rooms")
+    function renderTableArena(state) {
+      const arena = document.getElementById("tableArena");
+      const maxTurns = getStateMaxTurns(state);
+      const maxTurnsTaken = Math.max(0, ...state.players.map((p) => p.turnsTaken));
+      const displayRound = Math.min(maxTurns, maxTurnsTaken + 1);
+      const usedTilesCount = UNIVERSITIES.length - state.deck.length;
+      const spectator = isCurrentUserSpectator();
+
+      const { selfIdx, shimochaIdx, toimenIdx, kamichaIdx } = getRelativeSeatsMapping(state);
+      const turnIdx = state.turnIndex;
+
+      const isToimenTurn = toimenIdx !== null && turnIdx === toimenIdx;
+      const isKamichaTurn = kamichaIdx !== null && turnIdx === kamichaIdx;
+      const isShimochaTurn = shimochaIdx !== null && turnIdx === shimochaIdx;
+      const isSelfTurn = turnIdx === selfIdx;
+
+      const roomTitle = currentMode === "online"
+        ? (spectator ? `部屋 ${onlineState.roomCode || ""}（観戦）` : `部屋 ${onlineState.roomCode || ""}`)
+        : "大学一局（回し打ち）";
+
+      const topSeatHtml = renderSeatCardHtml(state, toimenIdx, "対面", "対面（空席）");
+      const leftSeatHtml = renderSeatCardHtml(state, kamichaIdx, "上家", "上家（空席）");
+      const rightSeatHtml = renderSeatCardHtml(state, shimochaIdx, "下家", "下家（空席）");
+      const bottomSeatHtml = renderSeatCardHtml(state, selfIdx, spectator ? "注目席" : "自分", "自分");
+
+      const spectators = currentMode === "online"
+        ? onlineState.members.filter((m) => m.role === "spectator")
+        : [];
+      const spectatorStripHtml = spectators.length > 0
+        ? `<div class="spectator-strip"><strong>観戦者：</strong>${spectators.map((m) => escapeHtml(m.name)).join("、")}</div>`
+        : "";
+
+      arena.innerHTML = `
+        ${topSeatHtml}
+        <div class="arena-middle-row">
+          ${leftSeatHtml}
+          <div class="center-compass">
+            <div class="compass-arrow ${isToimenTurn ? "lit" : ""}">▲ 対面</div>
+            <div class="compass-mid-line">
+              <div class="compass-arrow ${isKamichaTurn ? "lit" : ""}">◀</div>
+              <div class="compass-center-box">
+                <div class="round-title">${escapeHtml(roomTitle)}</div>
+                <div class="remain-tiles"><strong>${displayRound}/${maxTurns}巡</strong> ・ 残<strong>${state.deck.length}</strong>枚</div>
+                <div class="compass-sub-stats">登場 ${usedTilesCount} / 136</div>
+              </div>
+              <div class="compass-arrow ${isShimochaTurn ? "lit" : ""}">▶</div>
+            </div>
+            <div class="compass-arrow ${isSelfTurn ? "lit" : ""}">▼ 手前</div>
+          </div>
+          ${rightSeatHtml}
+        </div>
+        ${bottomSeatHtml}
+        ${spectatorStripHtml}
+      `;
+    }
+
+    function renderRiver(state) {
+      const area = document.getElementById("discardArea");
+      const countLabel = document.getElementById("discardCountLabel");
+      countLabel.textContent = `${state.discards.length}枚`;
+
+      if (state.discards.length === 0) {
+        area.innerHTML = `<div style="grid-column: 1 / -1; font-size:0.76rem; color:#9ab5a9; padding:6px 0;">まだ捨て牌はありません。</div>`;
+        return;
+      }
+
+      const canAct = canCurrentUserAct(state);
+      const currentPlayer = state.players[state.turnIndex];
+
+      area.innerHTML = state.discards.map((d) => {
+        const av = canAct ? getDiscardAvailability(state, d, currentPlayer) : { pickable: false, tagText: "", tagClass: "" };
+        const isSelected = selectedRiverDiscardId === d.discardId;
+        const classes = [
+          "river-tile",
+          av.pickable ? "pickable" : "locked-discard",
+          isSelected ? "river-selected" : ""
+        ].filter(Boolean).join(" ");
+
+        return `
+          <div class="${classes}" onclick="onClickRiverTile(${d.discardId})">
+            ${av.tagText ? `<span class="river-status-tag ${av.tagClass}">${av.tagText}</span>` : ""}
+            ${renderVerticalTileNameHtml(d.tile.name, d.tile.type, "river")}
+            <span class="river-tile-by">${escapeHtml(d.discardedByName)}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function onClickRiverTile(discardId) {
+      const state = getActiveGameState();
+      if (!canCurrentUserAct(state) || state.phase !== "draw") return;
+      const player = state.players[state.turnIndex];
+      const item = state.discards.find((d) => d.discardId === discardId);
+      if (!item) return;
+
+      const av = getDiscardAvailability(state, item, player);
+      if (!av.pickable) return;
+
+      selectedRiverDiscardId = (selectedRiverDiscardId === discardId) ? null : discardId;
+      renderAll();
+    }
+
+    function renderHandAndControls(state) {
+      const isOnline = currentMode === "online";
+      const spectator = isCurrentUserSpectator();
+      const canAct = canCurrentUserAct(state);
+      const currentPlayer = state.players[state.turnIndex];
+      const perspectiveIdx = getPerspectivePlayerIndex(state);
+      const viewPlayer = state.players[perspectiveIdx];
+
+      const turnOwnerKey = `${state.turnIndex}_${currentPlayer ? currentPlayer.turnsTaken : 0}`;
+      if (!isOnline && turnOwnerKey !== lastTurnOwnerKey) {
+        handRevealed = false;
+        lastTurnOwnerKey = turnOwnerKey;
+      }
+
+      document.getElementById("phaseText").textContent = spectator
+        ? `【観戦中】${currentPlayer ? currentPlayer.name : "-"}（${currentPlayer ? currentPlayer.wind : "-"}）の番`
+        : (canAct
+            ? (state.phase === "draw"
+                ? `あなたの番（${currentPlayer.wind}）：ツモ または 河から拾う`
+                : `あなたの番（${currentPlayer.wind}）：1枚選んで打牌`)
+            : `待機中：${currentPlayer ? currentPlayer.name : "-"}（${currentPlayer ? currentPlayer.wind : "-"}）の番`);
+
+      const revealBtn = document.getElementById("revealBtn");
+      const drawBtn = document.getElementById("drawBtn");
+      const pickRiverBtn = document.getElementById("pickRiverBtn");
+      const discardBtn = document.getElementById("discardBtn");
+      const reachBtn = document.getElementById("reachBtn");
+      const stopBtn = document.getElementById("stopBtn");
+
+      if (isOnline) {
+        revealBtn.classList.add("hidden");
+      } else {
+        revealBtn.classList.remove("hidden");
+        revealBtn.disabled = false;
+        revealBtn.textContent = handRevealed ? "牌を伏せる" : "牌を起こす";
+      }
+
+      drawBtn.disabled = !canAct || state.phase !== "draw";
+      pickRiverBtn.disabled = !canAct || state.phase !== "draw" || selectedRiverDiscardId === null;
+      discardBtn.disabled = !canAct || state.phase !== "discard" || selectedHandIndex === null;
+      reachBtn.disabled = !canAct || !currentPlayer || currentPlayer.isReach;
+      stopBtn.disabled = !canAct || !state.allowEarlyStop || !currentPlayer || currentPlayer.hasStopped;
+
+      drawBtn.onclick = handleDrawFromDeck;
+      pickRiverBtn.onclick = handlePickFromRiver;
+      discardBtn.onclick = handleDiscardTile;
+      reachBtn.onclick = handleDeclareReach;
+      stopBtn.onclick = handleEarlyStop;
+
+      const handArea = document.getElementById("handArea");
+      const shouldShowTiles = spectator ? true : (isOnline ? true : handRevealed);
+
+      const sortablePlayer = getSortablePlayer(state);
+      const canMoveInGame = Boolean(
+        sortablePlayer &&
+        selectedHandIndex !== null &&
+        selectedHandIndex >= 0 &&
+        selectedHandIndex < sortablePlayer.hand.length
+      );
+      document.getElementById("moveLeftBtn").disabled = !canMoveInGame || selectedHandIndex <= 0;
+      document.getElementById("moveRightBtn").disabled = !canMoveInGame || selectedHandIndex >= sortablePlayer.hand.length - 1;
+
+      if (!viewPlayer || !shouldShowTiles) {
+        const backs = Array.from({ length: viewPlayer ? viewPlayer.hand.length : 10 })
+          .map(() => `<div class="mj-tile-back-large">大學牌</div>`)
+          .join("");
+        handArea.innerHTML = `<div class="hidden-hand-deck">${backs}</div>`;
+        return;
+      }
+
+      const canSelectForSort = !spectator && (isOnline ? (viewPlayer.id === onlineState.clientId) : handRevealed);
+      const canSelectForDiscard = canAct && state.phase === "discard";
+
+      const tilesHtml = viewPlayer.hand.map((tile, idx) => {
+        const isSelected = (canSelectForDiscard || canSelectForSort) && selectedHandIndex === idx;
+        const isLastDrawn = viewPlayer.lastDrawnTileId === tile.id;
+        const isTsumoGap = isLastDrawn && idx === viewPlayer.hand.length - 1 && viewPlayer.hand.length === 11;
+        const tagClass = viewPlayer.lastActionSource === "river" ? "tsumo-tag picked-tag" : "tsumo-tag";
+        const tagLabel = viewPlayer.lastActionSource === "river" ? "拾牌" : "ツモ";
+
+        return `
+          <div class="mj-tile-slot ${isTsumoGap ? "tsumo-gap" : ""}">
+            <button
+              type="button"
+              class="mj-tile ${isSelected ? "selected" : ""} ${isLastDrawn ? "tsumo-tile" : ""}"
+              ${(!canSelectForDiscard && !canSelectForSort) ? "disabled" : ""}
+              onclick="onSelectHandTile(${idx})"
+            >
+              ${isLastDrawn ? `<span class="${tagClass}">${tagLabel}</span>` : ""}
+              <span class="crest-badge-wrap">${renderCrestSvg(tile.type, 20)}</span>
+              ${renderVerticalTileNameHtml(tile.name, tile.type, "hand")}
+              <span class="mj-tile-footer">${escapeHtml(tile.prefecture || tile.region)}</span>
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      handArea.innerHTML = `<div class="hand-tiles-wrap">${tilesHtml}</div>`;
+    }
+
+    function onSelectHandTile(index) {
+      const state = getActiveGameState();
+      if (!state || isCurrentUserSpectator()) return;
+      const isOnline = currentMode === "online";
+      const perspectiveIdx = getPerspectivePlayerIndex(state);
+      const viewPlayer = state.players[perspectiveIdx];
+      const canSelect = isOnline ? (viewPlayer && viewPlayer.id === onlineState.clientId) : handRevealed;
+      if (!canSelect) return;
+
+      selectedHandIndex = (selectedHandIndex === index) ? null : index;
+      renderAll();
+    }
+
+    function renderPlayerHandCardHtml(p, pIdx, options) {
+      const {
+        canControl,
+        revealTiles,
+        showConfirmButton,
+        isConfirmed,
+        confirmLabel,
+        unconfirmLabel,
+        hiddenPromptText,
+        revealActionButtonHtml
+      } = options;
+
+      const cards = p.hand.map((tile, tIdx) => {
+        if (!revealTiles) {
+          return `
+            <div class="mj-tile-back-large" style="height:132px;display:flex;flex-direction:column;gap:6px;">
+              <span>大學牌</span>
+              <span style="font-size:0.65rem;">${escapeHtml(hiddenPromptText || "確定後に公開")}</span>
+            </div>
+          `;
+        }
+
+        const isSelected = canControl && selectedHandIndex === tIdx;
+
+        return `
+          <div class="mj-tile-slot">
+            <button
+              type="button"
+              class="mj-tile ${isSelected ? "selected" : ""}"
+              ${!canControl ? "disabled" : ""}
+              onclick="onSelectFinishedHandTile(${pIdx}, ${tIdx})"
+            >
+              <span class="crest-badge-wrap">${renderCrestSvg(tile.type, 20)}</span>
+              ${renderVerticalTileNameHtml(tile.name, tile.type, "hand")}
+              <span class="mj-tile-footer">${escapeHtml(tile.prefecture || tile.region)}</span>
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      let confirmActionHtml = "";
+      if (showConfirmButton) {
+        confirmActionHtml = isConfirmed
+          ? `<button type="button" class="mj-btn ghost" style="min-height:36px;padding:6px 12px;font-size:0.78rem;" onclick="unconfirmPlayerOrder(${pIdx})">${escapeHtml(unconfirmLabel)}</button>`
+          : `<button type="button" class="mj-btn accent" style="min-height:38px;padding:6px 14px;font-size:0.82rem;" onclick="confirmPlayerOrder(${pIdx})">${escapeHtml(confirmLabel)}</button>`;
+      }
+
+      const statusBadgeHtml = isConfirmed
+        ? `<span class="badge-ready" style="margin-left:6px;">並び順確定済</span>`
+        : `<span class="badge-sorting" style="margin-left:6px;">整列中</span>`;
+
+      return `
+        <div class="sub-card sans" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div style="font-weight:700; color:var(--gold-soft);">
+              ${p.wind}家：${escapeHtml(p.name)}（${p.hand.length}枚）
+              ${p.isReach ? `<span class="badge-reach" style="margin-left:6px;">リーチ</span>` : ""}
+              ${p.hasStopped ? `<span class="badge-stopped" style="margin-left:6px;">打ち止め</span>` : ""}
+              ${statusBadgeHtml}
+            </div>
+            <div class="row" style="gap:6px;">${revealActionButtonHtml || ""}${confirmActionHtml}</div>
+          </div>
+          <div class="hand-tiles-wrap">${cards}</div>
+        </div>
+      `;
+    }
+
+    function updateFinishedSortButtons(state) {
+      const sortBarEl = document.getElementById("finishedSortBar");
+      const leftBtn = document.getElementById("finishedMoveLeftBtn");
+      const rightBtn = document.getElementById("finishedMoveRightBtn");
+
+      if (!state || state.phase === "showdown" || state.showdownRevealed || isCurrentUserSpectator()) {
+        sortBarEl.classList.add("hidden");
+        leftBtn.disabled = true;
+        rightBtn.disabled = true;
+        return;
+      }
+
+      sortBarEl.classList.remove("hidden");
+      const sortablePlayer = getSortablePlayer(state);
+      const canMove = Boolean(
+        sortablePlayer &&
+        selectedHandIndex !== null &&
+        selectedHandIndex >= 0 &&
+        selectedHandIndex < sortablePlayer.hand.length
+      );
+      leftBtn.disabled = !canMove || selectedHandIndex <= 0;
+      rightBtn.disabled = !canMove || selectedHandIndex >= sortablePlayer.hand.length - 1;
+    }
+
+    function renderFinalHands(state) {
+      const area = document.getElementById("finalHandsArea");
+      const titleEl = document.getElementById("finishedTitle");
+      const subEl = document.getElementById("finishedSubTitle");
+      const isOnline = currentMode === "online";
+      const spectator = isCurrentUserSpectator();
+      const confirmedCount = state.players.filter((p) => Boolean(p.orderConfirmed)).length;
+      const allConfirmed = isShowdownReady(state);
+
+      if (allConfirmed) {
+        titleEl.textContent = "手 牌 オ ー プ ン ・ 役 発 表";
+        subEl.textContent = "全員が並び順を確定しました！手牌オープンです。それぞれのオリジナル役と物語を発表しましょう。";
+        area.innerHTML = state.players.map((p, pIdx) => renderPlayerHandCardHtml(p, pIdx, {
+          canControl: false,
+          revealTiles: true,
+          showConfirmButton: false,
+          isConfirmed: Boolean(p.orderConfirmed),
+          confirmLabel: "並び順を確定",
+          unconfirmLabel: "確定を解除"
+        })).join("");
+        updateFinishedSortButtons(state);
+        return;
+      }
+
+      if (!isOnline) {
+        const nextIdx = getNextUnconfirmedPlayerIndex(state);
+        const activeIdx = (Number.isInteger(selectedFinishedHandIndex) && !state.players[selectedFinishedHandIndex]?.orderConfirmed)
+          ? selectedFinishedHandIndex
+          : nextIdx;
+        const activePlayer = state.players[activeIdx];
+
+        titleEl.textContent = "終 局 ・ 個 別 並 び 順 整 理";
+        subEl.textContent = `他の人に見られないよう伏せた状態で端末を渡し、1人ずつ整えます（確定済み：${confirmedCount} / ${state.players.length}人）。全員完了で手牌オープン！`;
+
+        const progressListHtml = state.players.map((p, idx) => {
+          const isCurrent = idx === activeIdx;
+          const badge = p.orderConfirmed
+            ? `<span class="badge-ready">確定済</span>`
+            : (isCurrent ? `<span class="badge-sorting">整列番</span>` : `<span class="badge-stopped">待機中</span>`);
+          return `
+            <span style="display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,0.28);padding:4px 8px;border-radius:8px;font-size:0.75rem;">
+              <strong>${p.wind}</strong> ${escapeHtml(p.name)} ${badge}
+            </span>
+          `;
+        }).join("");
+
+        const revealBtnHtml = activePlayer && !localArrangeHandRevealed
+          ? `<button type="button" class="mj-btn pick" style="min-height:38px;padding:6px 14px;font-size:0.82rem;" onclick="revealLocalArrangeHand(${activeIdx})">${escapeHtml(activePlayer.name)}の手牌を起こして整える</button>`
+          : (activePlayer
+              ? `<button type="button" class="mj-btn ghost" style="min-height:36px;padding:6px 12px;font-size:0.78rem;" onclick="hideLocalArrangeHand()">手牌を伏せる</button>`
+              : "");
+
+        const activeCardHtml = activePlayer
+          ? renderPlayerHandCardHtml(activePlayer, activeIdx, {
+              canControl: localArrangeHandRevealed,
+              revealTiles: localArrangeHandRevealed,
+              showConfirmButton: localArrangeHandRevealed,
+              isConfirmed: false,
+              confirmLabel: `${activePlayer.name}の並び順を確定`,
+              unconfirmLabel: "確定を解除",
+              hiddenPromptText: "起こすまで非表示",
+              revealActionButtonHtml: revealBtnHtml
+            })
+          : "";
+
+        area.innerHTML = `
+          <div class="sub-card sans" style="margin-bottom:10px;">
+            <div style="font-size:0.78rem;color:#c5d6ce;margin-bottom:6px;">確定状況（${confirmedCount} / ${state.players.length}人）</div>
+            <div class="row" style="gap:6px;">${progressListHtml}</div>
+          </div>
+          ${activeCardHtml}
+        `;
+        updateFinishedSortButtons(state);
+        return;
+      }
+
+      titleEl.textContent = "終 局 ・ 並 び 順 整 理";
+      subEl.textContent = `牌をタップして選び、下の「← 左へ」「→ 右へ」で並び順を整えて「並び順を確定」を押してください（確定済み：${confirmedCount} / ${state.players.length}人）。全員完了で手牌オープン！`;
+
+      area.innerHTML = state.players.map((p, pIdx) => {
+        const isConfirmed = Boolean(p.orderConfirmed);
+        const canControlThisPlayer = !spectator && p.id === onlineState.clientId;
+        const canRevealTiles = spectator || p.id === onlineState.clientId;
+
+        return renderPlayerHandCardHtml(p, pIdx, {
+          canControl: canControlThisPlayer,
+          revealTiles: canRevealTiles,
+          showConfirmButton: canControlThisPlayer,
+          isConfirmed,
+          confirmLabel: "並び順を確定",
+          unconfirmLabel: "確定を解除して並び直す"
+        });
+      }).join("");
+      updateFinishedSortButtons(state);
+    }
+
+    function setOnlineStatus(msg) {
+      const el = document.getElementById("onlineStatusMsg");
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+      } else {
+        el.classList.remove("hidden");
+        el.textContent = msg;
+      }
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function getInviteUrl(roomCode) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("room", roomCode);
+      return url.toString();
+    }
+
+    function copyInviteUrl() {
+      if (!onlineState.roomCode) return;
+      const url = getInviteUrl(onlineState.roomCode);
+      navigator.clipboard?.writeText(url).then(() => {
+        setOnlineStatus(`招待URLをコピーしました：${url}`);
+      }).catch(() => {
+        setOnlineStatus(`招待URL：${url}`);
+      });
+    }
+
+    async function createOnlineRoom() {
+      if (!hasSupabaseConfig || !sbClient) {
+        setOnlineStatus("Supabaseの設定が未完了です。");
+        return;
+      }
+
+      const name = document.getElementById("onlinePlayerName").value.trim() || "対局者";
+      const role = document.getElementById("onlineRoleSelect").value === "spectator" ? "spectator" : "player";
+      const maxPlayers = Number(document.getElementById("onlineMaxPlayers").value);
+      const maxTurns = normalizeTurns(document.getElementById("onlineMaxTurns").value);
+      const allowEarlyStop = document.getElementById("onlineAllowEarlyStop").value === "true";
+      const roomCode = generateRoomCode();
+
+      const initialMember = {
+        clientId: onlineState.clientId,
+        name,
+        role,
+        isHost: true
+      };
+
+      const initialGameState = {
+        maxTurns,
+        allowEarlyStop
+      };
+
+      const { data, error } = await sbClient
+        .from("rooms")
+        .insert({
+          room_code: roomCode,
+          max_players: maxPlayers,
+          allow_early_stop: allowEarlyStop,
+          status: "waiting",
+          members: [initialMember],
+          game_state: initialGameState
+        })
+        .select()
+        .single();
+
+      if (error) {
+        setOnlineStatus(`部屋の作成に失敗しました：${error.message}`);
+        return;
+      }
+
+      onlineState.roomId = data.id;
+      onlineState.roomCode = data.room_code;
+      onlineState.role = role;
+      onlineState.isHost = true;
+      onlineState.maxTurns = maxTurns;
+      setOnlineStatus("");
+      applyRoomRow(data);
+      startOnlinePolling();
+    }
+
+    async function joinOnlineRoomByInput() {
+      const rawCode = document.getElementById("joinRoomCodeInput").value.trim().toUpperCase();
+      if (!rawCode) {
+        setOnlineStatus("6桁の部屋コードを入力してください。");
+        return;
+      }
+      await joinOnlineRoomByCode(rawCode);
+    }
+
+    async function joinOnlineRoomByCode(roomCode) {
+      if (!hasSupabaseConfig || !sbClient) {
+        setOnlineStatus("Supabaseの設定が未完了です。");
+        return;
+      }
+
+      const name = document.getElementById("onlinePlayerName").value.trim() || "対局者";
+      const requestedRole = document.getElementById("onlineRoleSelect").value === "spectator" ? "spectator" : "player";
+
+      const { data: room, error: fetchError } = await sbClient
+        .from("rooms")
         .select("*")
         .eq("room_code", roomCode)
         .single();
-      if (error || !data) return;
 
-      if (data.host_edition) {
-        const ed = normalizeEdition(data.host_edition);
-        appState.selectedEdition = ed;
-        syncEditionUI();
-        document.getElementById("onlineStatusBanner").textContent =
-          `ルーム「${roomCode}」接続中 ／ ホスト選択版：${getEditionMeta(ed).shortLabel}`;
+      if (fetchError || !room) {
+        setOnlineStatus(`部屋コード「${roomCode}」が見つかりませんでした。`);
+        return;
       }
 
-      if (data.state_json && data.state_json.players) {
-        if (!appState.game) {
-          enterGameScreen(data.state_json);
-        } else {
-          appState.game = data.state_json;
-          renderGameScreen();
+      const members = Array.isArray(room.members) ? room.members.slice() : [];
+      const existingIdx = members.findIndex((m) => m.clientId === onlineState.clientId);
+
+      if (existingIdx >= 0) {
+        members[existingIdx] = {
+          ...members[existingIdx],
+          name,
+          role: members[existingIdx].role || requestedRole
+        };
+      } else {
+        if (members.length >= MAX_ROOM_MEMBERS) {
+          setOnlineStatus(`この部屋は合計最大${MAX_ROOM_MEMBERS}名（プレイヤー＋観戦者）に達しているため入室できません。`);
+          return;
         }
+
+        const currentPlayersCount = members.filter((m) => m.role !== "spectator").length;
+        const maxPlayers = Number(room.max_players) || 4;
+
+        let assignedRole = requestedRole;
+        if (requestedRole === "player" && currentPlayersCount >= maxPlayers) {
+          assignedRole = "spectator";
+          setOnlineStatus(`対局枠（${maxPlayers}人）が満席のため、観戦者枠として参加しました。`);
+        } else {
+          setOnlineStatus("");
+        }
+
+        members.push({
+          clientId: onlineState.clientId,
+          name,
+          role: assignedRole,
+          isHost: members.length === 0
+        });
       }
-    }, 2000);
-  }
 
-  // イベント登録
-  document.querySelectorAll("#editionSelector .edition-card").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      appState.selectedEdition = normalizeEdition(btn.dataset.edition);
-      syncEditionUI();
-    });
-  });
+      const { data: updated, error: updateError } = await sbClient
+        .from("rooms")
+        .update({ members })
+        .eq("id", room.id)
+        .select()
+        .single();
 
-  document.getElementById("hostEditionSelect").addEventListener("change", (e) => {
-    appState.selectedEdition = normalizeEdition(e.target.value);
-    syncEditionUI();
-  });
+      if (updateError) {
+        setOnlineStatus(`入室処理に失敗しました：${updateError.message}`);
+        return;
+      }
 
-  document.getElementById("btnAddLocalPlayer").addEventListener("click", () => {
-    const input = document.getElementById("localPlayerInput");
-    const name = input.value.trim();
-    if (!name) return;
-    if (appState.localPlayers.length >= 6) {
-      alert("1台回し打ちは最大6人までです。");
-      return;
-    }
-    appState.localPlayers.push(name);
-    input.value = "";
-    renderLocalPlayers();
-  });
+      const me = updated.members.find((m) => m.clientId === onlineState.clientId);
+      onlineState.roomId = updated.id;
+      onlineState.roomCode = updated.room_code;
+      onlineState.role = me ? (me.role || "player") : requestedRole;
+      onlineState.isHost = Boolean(me && me.isHost);
 
-  document.getElementById("btnStartLocalGame").addEventListener("click", () => {
-    if (appState.localPlayers.length < 2) {
-      alert("2人以上のプレイヤーが必要です。");
-      return;
-    }
-    appState.mode = "local";
-    appState.onlineRole = null;
-    const game = buildInitialGame(appState.selectedEdition, appState.localPlayers, "1台回し打ち");
-    enterGameScreen(game);
-  });
-
-  document.getElementById("btnOpenSupabaseConfig").addEventListener("click", () => {
-    document.getElementById("supabaseModal").classList.add("open");
-  });
-
-  document.getElementById("btnCloseSupabase").addEventListener("click", () => {
-    document.getElementById("supabaseModal").classList.remove("open");
-  });
-
-  document.getElementById("btnSaveSupabase").addEventListener("click", () => {
-    const url = document.getElementById("sbUrlInput").value.trim();
-    const key = document.getElementById("sbKeyInput").value.trim();
-    localStorage.setItem("uni_mj_sb_url", url);
-    localStorage.setItem("uni_mj_sb_key", key);
-    loadSavedSupabase();
-    document.getElementById("supabaseModal").classList.remove("open");
-  });
-
-  document.getElementById("btnCreateRoom").addEventListener("click", async () => {
-    const name = document.getElementById("onlinePlayerName").value.trim() || "ホスト";
-    const room = (document.getElementById("onlineRoomCode").value.trim() || "ROOM01").toUpperCase();
-    const hostEdition = normalizeEdition(document.getElementById("hostEditionSelect").value);
-
-    appState.selectedEdition = hostEdition;
-    syncEditionUI();
-    appState.mode = "online";
-    appState.onlineRole = "host";
-    appState.myName = name;
-    appState.roomCode = room;
-
-    document.getElementById("btnStartOnlineGame").disabled = false;
-    document.getElementById("onlineStatusBanner").textContent =
-      `ルーム「${room}」をホスト作成（版：${getEditionMeta(hostEdition).shortLabel}）。参加者を待っています。`;
-
-    if (appState.sbClient) {
-      await appState.sbClient
-        .from("university_mahjong_rooms")
-        .upsert({
-          room_code: room,
-          host_edition: hostEdition,
-          state_json: null,
-          updated_at: new Date().toISOString()
-        }, { onConflict: "room_code" });
-      startRoomPolling(room);
-    }
-  });
-
-  document.getElementById("btnJoinRoom").addEventListener("click", async () => {
-    const name = document.getElementById("onlinePlayerName").value.trim() || "ゲスト";
-    const room = (document.getElementById("onlineRoomCode").value.trim() || "ROOM01").toUpperCase();
-
-    appState.mode = "online";
-    appState.onlineRole = "guest";
-    appState.myName = name;
-    appState.roomCode = room;
-
-    if (!appState.sbClient) {
-      document.getElementById("onlineStatusBanner").textContent =
-        "Supabase未接続のためローカルテスト表示になります。接続設定からURLとKEYを設定してください。";
-      return;
+      applyRoomRow(updated);
+      startOnlinePolling();
     }
 
-    const { data, error } = await appState.sbClient
-      .from("university_mahjong_rooms")
-      .select("*")
-      .eq("room_code", room)
-      .single();
+    async function startOnlineMatch() {
+      if (!onlineState.roomId || !hasSupabaseConfig || !sbClient) return;
+      const players = onlineState.members.filter((m) => m.role !== "spectator");
+      const spectators = onlineState.members.filter((m) => m.role === "spectator");
 
-    if (error || !data) {
-      document.getElementById("onlineStatusBanner").textContent = `ルーム「${room}」が見つかりませんでした。`;
-      return;
+      if (players.length < 2) {
+        setOnlineStatus("対局を開始するにはプレイヤーが2人以上必要です。");
+        return;
+      }
+      if (onlineState.members.length > MAX_ROOM_MEMBERS) {
+        setOnlineStatus(`部屋全体の上限（最大${MAX_ROOM_MEMBERS}名）を超えています。`);
+        return;
+      }
+
+      const { data: room } = await sbClient
+        .from("rooms")
+        .select("*")
+        .eq("id", onlineState.roomId)
+        .single();
+
+      const allowEarlyStop = room ? Boolean(room.allow_early_stop) : true;
+      const roomMaxTurns = normalizeTurns(
+        (room && room.game_state && room.game_state.maxTurns) ||
+        onlineState.maxTurns ||
+        DEFAULT_MAX_TURNS
+      );
+
+      const gameState = createInitialGameState(
+        players.map((p) => ({ id: p.clientId, name: p.name })),
+        allowEarlyStop,
+        roomMaxTurns
+      );
+
+      const { data: updated, error } = await sbClient
+        .from("rooms")
+        .update({
+          status: "playing",
+          game_state: gameState
+        })
+        .eq("id", onlineState.roomId)
+        .select()
+        .single();
+
+      if (error) {
+        setOnlineStatus(`対局開始に失敗しました：${error.message}`);
+        return;
+      }
+
+      if (spectators.length > 0) {
+        setOnlineStatus(`プレイヤー${players.length}人・観戦者${spectators.length}人で対局を開始しました。`);
+      }
+      applyRoomRow(updated);
     }
 
-    const ed = normalizeEdition(data.host_edition);
-    appState.selectedEdition = ed;
-    syncEditionUI();
-    document.getElementById("onlineStatusBanner").textContent =
-      `ルーム「${room}」に参加しました（ホスト選択版：${getEditionMeta(ed).shortLabel}）。`;
-    startRoomPolling(room);
-  });
+    async function syncOnlineGameState(newGameState) {
+      if (!onlineState.roomId || !hasSupabaseConfig || !sbClient) return;
+      onlineState.gameState = newGameState;
+      renderAll();
 
-  document.getElementById("btnStartOnlineGame").addEventListener("click", () => {
-    const hostEdition = normalizeEdition(document.getElementById("hostEditionSelect").value);
-    const names = [appState.myName || "ホスト", "ゲスト1"];
-    const game = buildInitialGame(hostEdition, names, `オンライン（${appState.roomCode}）`);
-    enterGameScreen(game);
-    pushOnlineState();
-  });
-
-  document.getElementById("btnDrawTile").addEventListener("click", handleDrawTile);
-  document.getElementById("btnDiscardSelected").addEventListener("click", handleDiscardSelected);
-  document.getElementById("btnToggleFace").addEventListener("click", handleToggleFace);
-  document.getElementById("btnSortHand").addEventListener("click", handleSortHand);
-  document.getElementById("btnConfirmOrder").addEventListener("click", handleConfirmOrder);
-  document.getElementById("btnEndMatchConfirm").addEventListener("click", () => {
-    if (confirm("対局を打ち止めて手牌をオープンしますか？")) {
-      openShowdownModal();
+      onlineState.isSyncing = true;
+      try {
+        const nextStatus = isFinalPhase(newGameState.phase) ? "finished" : "playing";
+        await sbClient
+          .from("rooms")
+          .update({
+            status: nextStatus,
+            game_state: newGameState
+          })
+          .eq("id", onlineState.roomId);
+      } finally {
+        onlineState.isSyncing = false;
+      }
     }
-  });
 
-  document.getElementById("btnBackLobby").addEventListener("click", () => {
-    if (confirm("ロビーへ戻りますか？進行中の対局画面は終了します。")) {
-      backToLobby();
+    function applyRoomRow(room) {
+      if (!room) return;
+      onlineState.members = Array.isArray(room.members) ? room.members : [];
+      if (!onlineState.isSyncing) {
+        onlineState.gameState = room.game_state || null;
+      }
+
+      const resolvedMaxTurns = normalizeTurns(
+        (room.game_state && room.game_state.maxTurns) ||
+        onlineState.maxTurns ||
+        DEFAULT_MAX_TURNS
+      );
+      onlineState.maxTurns = resolvedMaxTurns;
+
+      const me = onlineState.members.find((m) => m.clientId === onlineState.clientId);
+      if (me) {
+        onlineState.role = me.role || "player";
+        onlineState.isHost = Boolean(me.isHost);
+      }
+
+      document.getElementById("lobbyBox").classList.remove("hidden");
+      document.getElementById("lobbyRoomCode").textContent = room.room_code || "------";
+
+      const players = onlineState.members.filter((m) => m.role !== "spectator");
+      const spectators = onlineState.members.filter((m) => m.role === "spectator");
+      const maxPlayers = Number(room.max_players) || 4;
+      const stopLabel = room.allow_early_stop ? "あり" : "なし";
+
+      document.getElementById("lobbyRuleSummary").textContent =
+        `対局定員：${maxPlayers}人（現在${players.length}人）／ 観戦者：${spectators.length}人（全体最大${MAX_ROOM_MEMBERS}名）／ 巡数：${resolvedMaxTurns}巡 ／ 途中打ち止め：${stopLabel}`;
+
+      const memberLines = onlineState.members.map((m, idx) => {
+        const tag = m.role === "spectator" ? "【観戦者】" : `【${WINDS[idx] || "対局"}】`;
+        const hostMark = m.isHost ? "（ホスト）" : "";
+        return `<div>${tag} ${escapeHtml(m.name)}${hostMark}</div>`;
+      }).join("");
+      document.getElementById("lobbyMembersList").innerHTML = memberLines || "<div>参加者なし</div>";
+
+      const startBtn = document.getElementById("startOnlineGameBtn");
+      startBtn.disabled = players.length < 2 || onlineState.members.length > MAX_ROOM_MEMBERS;
+      startBtn.textContent = players.length < 2
+        ? `対局開始（プレイヤーあと${2 - players.length}人必要）`
+        : `対局開始（プレイヤー${players.length}人・観戦${spectators.length}人）`;
+
+      if ((room.status === "playing" || room.status === "finished") && onlineState.gameState) {
+        currentMode = "online";
+        renderAll();
+      }
     }
-  });
 
-  document.getElementById("btnShowdownToLobby").addEventListener("click", backToLobby);
+    function startOnlinePolling() {
+      stopOnlinePolling();
+      if (!hasSupabaseConfig || !sbClient || !onlineState.roomId) return;
 
-  document.getElementById("btnOpenRoster").addEventListener("click", () => {
-    renderRosterModal(appState.selectedEdition);
-    document.getElementById("rosterModal").classList.add("open");
-  });
+      onlineState.pollTimer = setInterval(async () => {
+        if (!onlineState.roomId || onlineState.isSyncing) return;
+        const { data, error } = await sbClient
+          .from("rooms")
+          .select("*")
+          .eq("id", onlineState.roomId)
+          .single();
 
-  document.getElementById("btnCloseRoster").addEventListener("click", () => {
-    document.getElementById("rosterModal").classList.remove("open");
-  });
+        if (!error && data && !onlineState.isSyncing) {
+          applyRoomRow(data);
+        }
+      }, 1800);
+    }
 
-  document.querySelectorAll(".roster-tab").forEach((btn) => {
-    btn.addEventListener("click", () => renderRosterModal(btn.dataset.edition));
-  });
+    function stopOnlinePolling() {
+      if (onlineState.pollTimer) {
+        clearInterval(onlineState.pollTimer);
+        onlineState.pollTimer = null;
+      }
+    }
 
-  document.getElementById("btnOpenYaku").addEventListener("click", () => {
-    renderYakuModal(appState.selectedEdition);
-    document.getElementById("yakuModal").classList.add("open");
-  });
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
-  document.getElementById("btnCloseYaku").addEventListener("click", () => {
-    document.getElementById("yakuModal").classList.remove("open");
-  });
-
-  document.querySelectorAll(".yaku-tab").forEach((btn) => {
-    btn.addEventListener("click", () => renderYakuModal(btn.dataset.edition));
-  });
-
-  // 初期化
-  syncEditionUI();
-  renderLocalPlayers();
-  loadSavedSupabase();
-})();
-</script>
+    (function init() {
+      renderPlayerInputs();
+      updateLocalEarlyStopLabel();
+      renderUnivListModalContent();
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get("room");
+      if (roomParam) {
+        document.getElementById("joinRoomCodeInput").value = roomParam.toUpperCase();
+      }
+    })();
+  </script>
 </body>
 </html>
