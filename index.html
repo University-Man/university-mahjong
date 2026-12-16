@@ -1227,13 +1227,13 @@
     <div id="setupView" class="table-board">
       <div class="title-emblem">
         <h1>大 学 麻 雀</h1>
-        <div id="titleSubText" class="title-sub sans">全国版（実在136大学牌） ・ 1台ローカル＆複数端末オンライン対応</div>
+        <div id="titleSubText" class="title-sub sans">全国版（実在136大学牌） ・ ローカル＆オンライン対応</div>
       </div>
 
       <div class="setup-box sans">
         <div class="mode-tabs">
-          <button id="tabOnline" class="mode-tab active" onclick="switchMode('online')">複数端末（オンライン）</button>
-          <button id="tabLocal" class="mode-tab" onclick="switchMode('local')">1台の携帯（回し打ち）</button>
+          <button id="tabOnline" class="mode-tab active" onclick="switchMode('online')">オンラインで打つ</button>
+          <button id="tabLocal" class="mode-tab" onclick="switchMode('local')">1台で打つ（回し打ち）</button>
         </div>
 
         <div id="onlinePanel">
@@ -1301,7 +1301,7 @@
               </select>
             </div>
             <div style="font-size: 0.74rem; color: #b8cfc5; margin-bottom: 8px;">
-              ※ プレイヤー（2〜4人）＋観戦者で1部屋あたり合計最大6名まで入室できます。版と巡数（5〜12巡・既定8巡）は部屋作成者（ホスト）が選択します。
+              ※ プレイヤー（2〜4人）＋観戦者で1部屋あたり合計最大6名まで入室できます。版と巡数（5〜12巡・既定8巡）は部屋作成者（ホスト）が選択。
             </div>
             <div class="row">
               <button class="mj-btn accent" style="width: 100%;" onclick="createOnlineRoom()">部屋を作成する</button>
@@ -1561,7 +1561,7 @@
 
       const titleSub = document.getElementById("titleSubText");
       if (titleSub) {
-        titleSub.textContent = `${label}（実在${count}大学牌） ・ 1台ローカル＆複数端末オンライン対応`;
+        titleSub.textContent = `${label}（実在${count}大学牌） ・ ローカル＆オンライン対応`;
       }
       const ruleCount = document.getElementById("ruleDeckCountText");
       if (ruleCount) {
