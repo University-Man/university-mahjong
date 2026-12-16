@@ -1993,6 +1993,7 @@
         wind: WINDS[idx],
         hand: deck.splice(0, INITIAL_HAND_SIZE),
         turnsTaken: 0,
+        lastOwnTurnEndSeq: 0,
         isReach: false,
         hasStopped: false,
         orderConfirmed: false,
@@ -2131,19 +2132,25 @@
       return -1;
     }
 
-    function getDiscardAvailability(state, discardItem, currentPlayer) {
+  function getDiscardAvailability(state, discardItem, currentPlayer) {
       if (!currentPlayer || state.phase !== "draw") {
         return { pickable: false, tagText: "", tagClass: "" };
       }
       if (discardItem.discardedById === currentPlayer.id) {
         return { pickable: false, tagText: "自捨", tagClass: "tag-own" };
       }
-      const actorTurn = typeof discardItem.actorTurnAtDiscard === "number"
-        ? discardItem.actorTurnAtDiscard
+
+      const lastOwnTurnEndSeq = typeof currentPlayer.lastOwnTurnEndSeq === "number"
+        ? currentPlayer.lastOwnTurnEndSeq
         : 0;
-      if (currentPlayer.turnsTaken > actorTurn) {
+      const discardedAtSeq = typeof discardItem.discardedAtSeq === "number"
+        ? discardItem.discardedAtSeq
+        : (typeof discardItem.discardId === "number" ? discardItem.discardId : 0);
+
+      if (discardedAtSeq <= lastOwnTurnEndSeq) {
         return { pickable: false, tagText: "流", tagClass: "tag-expired" };
       }
+
       return { pickable: true, tagText: "拾可", tagClass: "tag-new" };
     }
 
@@ -2433,17 +2440,21 @@
         return;
       }
 
-      const [discardedTile] = player.hand.splice(selectedHandIndex, 1);
+     const [discardedTile] = player.hand.splice(selectedHandIndex, 1);
       state.discardSeq += 1;
+      const currentSeq = state.discardSeq;
+
       state.discards.push({
-        discardId: state.discardSeq,
+        discardId: currentSeq,
         tile: discardedTile,
         discardedById: player.id,
         discardedByName: player.name,
-        actorTurnAtDiscard: player.turnsTaken
+        actorTurnAtDiscard: player.turnsTaken,
+        discardedAtSeq: currentSeq
       });
 
       player.turnsTaken += 1;
+      player.lastOwnTurnEndSeq = currentSeq;
       player.lastDrawnTileId = null;
       player.lastActionSource = null;
       selectedHandIndex = null;
